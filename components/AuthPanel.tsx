@@ -4,11 +4,30 @@ import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   type User,
 } from "firebase/auth";
 import { auth, firebaseConfigured } from "@/lib/firebase";
+import { saveUserProfile } from "@/lib/users";
+
+const MESSAGES: Record<string, string> = {
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/missing-email": "Enter your email address first.",
+  "auth/email-already-in-use": "That email already has an account. Try signing in.",
+  "auth/weak-password": "Use a password with at least 6 characters.",
+  "auth/password-does-not-meet-requirements": "Choose a stronger password.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+  "auth/network-request-failed": "Network problem. Check your connection and try again.",
+  "auth/user-disabled": "This account has been disabled.",
+};
+
+function friendly(err: unknown) {
+  const code = (err as { code?: string })?.code ?? "";
+  return MESSAGES[code] ?? "Something went wrong. Please try again.";
+}
 
 export default function AuthPanel() {
   const [user, setUser] = useState<User | null>(null);
@@ -17,10 +36,15 @@ export default function AuthPanel() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (!auth) return;
-    return onAuthStateChanged(auth, setUser);
+    return onAuthStateChanged(auth, (next) => {
+      setUser(next);
+      // A failed profile write must not block signing in.
+      if (next) saveUserProfile(next).catch(console.error);
+    });
   }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -28,6 +52,7 @@ export default function AuthPanel() {
     if (!auth) return;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       if (mode === "signup") {
         await createUserWithEmailAndPassword(auth, email.trim(), password);
@@ -36,7 +61,26 @@ export default function AuthPanel() {
       }
       setPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(friendly(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resetPassword() {
+    if (!auth) return;
+    setError("");
+    setNotice("");
+    if (!email.trim()) {
+      setError(MESSAGES["auth/missing-email"]);
+      return;
+    }
+    setBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setNotice("If that email has an account, a reset link is on its way. Check spam too.");
+    } catch (err) {
+      setError(friendly(err));
     } finally {
       setBusy(false);
     }
@@ -74,11 +118,15 @@ export default function AuthPanel() {
         <label>Email<input style={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password<input style={field} type="password" minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
+        {notice && <p role="status">{notice}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
+      {mode === "signin" && (
+        <p><button type="button" onClick={resetPassword} disabled={busy} style={{ border: 0, background: "none", padding: 0, color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>Forgot password?</button></p>
+      )}
       <p style={{ marginTop: 18 }}>
         {mode === "signup" ? "Already have an account?" : "New to MoboMV?"}{" "}
-        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }} style={{ border: 0, background: "none", color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>
+        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setNotice(""); }} style={{ border: 0, background: "none", color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>
           {mode === "signup" ? "Sign in" : "Create an account"}
         </button>
       </p>
