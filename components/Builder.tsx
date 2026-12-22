@@ -14,7 +14,7 @@ export default function Builder() {
       <div className="stage" aria-label="3D view of your PC">
         <Scene sel={sel} />
         <div className={"badge" + (problems ? " bad" : "")} role="status">
-          <span className={problems ? "ic-bad" : ""}>{problems ? <AlertIcon /> : <CheckIcon />}</span>
+          <span className="ic">{problems ? <AlertIcon /> : <CheckIcon />}</span>
           {status}
         </div>
         <p className="stage-hint">Drag to rotate. Pinch or scroll to zoom.</p>
@@ -23,8 +23,8 @@ export default function Builder() {
         <ul className="checks" aria-label="Compatibility checks">
           {list.map((x, i) => (
             <li key={i} className={x.ok ? "ok" : "no"}>
-              <span className={x.ok ? "" : "ic-bad"}>{x.ok ? <CheckIcon /> : <AlertIcon />}</span>
-              <span>{x.text}</span>
+              <span className="ic">{x.ok ? <CheckIcon /> : <AlertIcon />}</span>
+              <span>{x.ok ? x.text : <><b>{x.title}: doesn’t fit.</b> {x.text}</>}</span>
             </li>
           ))}
         </ul>

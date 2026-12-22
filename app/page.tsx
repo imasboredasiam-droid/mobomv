@@ -37,16 +37,18 @@ export default function Home() {
       </div>
 
       <main>
-        <section className="band" id="checks">
-          <h2>Five things it checks for you</h2>
-          <dl className="rules">
-            {checks.map(([t, d]) => (
-              <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
-            ))}
-          </dl>
+        <section className="redband" id="checks">
+          <div className="cream-card">
+            <h2>Five things it checks for you</h2>
+            <dl className="rules">
+              {checks.map(([t, d]) => (
+                <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
+              ))}
+            </dl>
+          </div>
         </section>
 
-        <section className="band alt" id="parts">
+        <section className="band" id="parts">
           <h2>Parts you can pick</h2>
           <ul className="partlist">
             {parts.map(([n, s]) => (
@@ -55,12 +57,14 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="band" id="shops">
-          <h2>Selling PC parts in the Maldives?</h2>
-          <p className="lead">
-            We are connecting with local shops so builders can see real stock and prices in
-            rufiyaa. If you run a shop and want your parts listed, get in touch.
-          </p>
+        <section className="redband" id="shops">
+          <div className="cream-card">
+            <h2>Selling PC parts in the Maldives?</h2>
+            <p className="lead">
+              We are connecting with local shops so builders can see real stock and prices in
+              rufiyaa. If you run a shop and want your parts listed, get in touch.
+            </p>
+          </div>
         </section>
       </main>
 

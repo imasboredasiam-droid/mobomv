@@ -49,17 +49,17 @@ export const get = (sel: Sel, c: Cat): Part => CATS[c].o.find((o) => o.id === se
 export function check(sel: Sel) {
   const c = get(sel, "cpu"), b = get(sel, "board"), r = get(sel, "ram"), g = get(sel, "gpu"), u = get(sel, "psu"), k = get(sel, "case");
   const bad: Partial<Record<Cat, boolean>> = {};
-  const list: { ok: boolean; text: string }[] = [];
-  const add = (ok: boolean, good: string, fail: string, keys: Cat[]) => {
-    list.push({ ok, text: ok ? good : fail });
+  const list: { ok: boolean; title: string; text: string }[] = [];
+  const add = (ok: boolean, title: string, good: string, fail: string, keys: Cat[]) => {
+    list.push({ ok, title, text: ok ? good : fail });
     if (!ok) keys.forEach((x) => (bad[x] = true));
   };
-  add(c.sock === b.sock, `Socket matches (${b.sock})`, `Socket mismatch: CPU ${c.sock}, board ${b.sock}`, ["cpu", "board"]);
-  add(r.type === b.ram, `Memory type matches (${r.type})`, `Memory is ${r.type}, board needs ${b.ram}`, ["ram", "board"]);
-  add(!!k.ffs?.includes(b.ff!), `${b.ff} board fits the case`, `Case can’t hold an ${b.ff} board`, ["board", "case"]);
-  add(g.len! <= k.max!, `Graphics card fits (${g.len} of ${k.max} mm)`, `Graphics card too long: ${g.len} mm, max ${k.max} mm`, ["gpu", "case"]);
+  add(c.sock === b.sock, "Socket", `Socket matches (${b.sock})`, `Socket mismatch: CPU ${c.sock}, board ${b.sock}`, ["cpu", "board"]);
+  add(r.type === b.ram, "Memory type", `Memory type matches (${r.type})`, `Memory is ${r.type}, board needs ${b.ram}`, ["ram", "board"]);
+  add(!!k.ffs?.includes(b.ff!), "Board size", `${b.ff} board fits the case`, `Case can’t hold an ${b.ff} board`, ["board", "case"]);
+  add(g.len! <= k.max!, "Graphics card length", `Graphics card fits (${g.len} of ${k.max} mm)`, `Graphics card too long: ${g.len} mm, max ${k.max} mm`, ["gpu", "case"]);
   const need = Math.round(((c.w! + g.w! + 100) * 1.2) / 50) * 50;
-  add(u.w! >= need, `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
+  add(u.w! >= need, "Power", `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
   return { list, bad, problems: list.filter((x) => !x.ok).length };
 }
 

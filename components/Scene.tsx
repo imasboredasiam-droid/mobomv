@@ -6,38 +6,18 @@ import * as THREE from "three";
 import { check, get, type Sel } from "@/lib/parts";
 
 type V3 = [number, number, number];
-const PAL = {
-  dark: { line: "#F7F5F0", glass: "#ffffff", back: "#222222", board: "#3b3b3b", cpu: "#bdbbb5", cooler: "#5c5c5c", ram: "#8e8c86", psu: "#303030", gpu: "#4d4d4d", fan: "#101010" },
-  light: { line: "#0A0A0A", glass: "#000000", back: "#e9e7e1", board: "#cfccc4", cpu: "#8a8780", cooler: "#6e6c66", ram: "#3a3a3a", psu: "#b9b6ae", gpu: "#2a2a2a", fan: "#111111" },
-};
-const ERR = "#D92D20";
-function useDark() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const read = () => {
-      const a = document.documentElement.getAttribute("data-theme");
-      setDark(a ? a === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
-    };
-    read();
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", read);
-    const mo = new MutationObserver(read);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => { mq.removeEventListener("change", read); mo.disconnect(); };
-  }, []);
-  return dark;
-}
+const P = { line: "#0099FF", glass: "#ffffff", back: "#0a2c4d", board: "#16436e", cpu: "#c9d6e6", cooler: "#2a5b8c", ram: "#7fb4e6", psu: "#123a63", gpu: "#1f4f80", fan: "#06182b" };
+const FLAG = "#FFF4D6"; // a part that does not fit shows in cream, like the error cards
 function Box({ size, pos, color, bad }: { size: V3; pos: V3; color: string; bad?: boolean }) {
   return (
     <mesh position={pos}>
       <boxGeometry args={size} />
-      <meshStandardMaterial color={bad ? ERR : color} roughness={0.75} metalness={0.1} />
+      <meshStandardMaterial color={bad ? FLAG : color} roughness={0.75} metalness={0.1} />
     </mesh>
   );
 }
 
-function Pc({ sel, dark }: { sel: Sel; dark: boolean }) {
-  const P = dark ? PAL.dark : PAL.light;
+function Pc({ sel }: { sel: Sel }) {
   const { bad } = check(sel);
   const c = get(sel, "case"), b = get(sel, "board"), r = get(sel, "ram"), g = get(sel, "gpu");
   const Dp = c.max! / 100 + 0.6, H = c.h!, T = 2.3, z0 = -T / 2;
@@ -51,8 +31,8 @@ function Pc({ sel, dark }: { sel: Sel; dark: boolean }) {
   const nf = g.len! > 260 ? 3 : 2;
   return (
     <group>
-      <lineSegments geometry={edges}><lineBasicMaterial color={bad.case ? ERR : P.line} /></lineSegments>
-      <mesh geometry={caseGeo}><meshStandardMaterial color={P.glass} transparent opacity={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+      <lineSegments geometry={edges}><lineBasicMaterial color={bad.case ? FLAG : P.line} /></lineSegments>
+      <mesh geometry={caseGeo}><meshStandardMaterial color={P.glass} transparent opacity={0.06} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <Box size={[Dp, H, 0.06]} pos={[0, 0, z0]} color={P.back} />
       <Box size={[bw, bh, 0.06]} pos={[bx, by, bz]} color={P.board} bad={bad.board} />
       <Box size={[0.55, 0.55, 0.08]} pos={[cx, cy, bz + 0.07]} color={P.cpu} bad={bad.cpu} />
@@ -65,7 +45,7 @@ function Pc({ sel, dark }: { sel: Sel; dark: boolean }) {
       {Array.from({ length: nf }).map((_, i) => (
         <mesh key={i} rotation={[Math.PI / 2, 0, 0]} position={[gx - gl / 2 + 0.5 + ((gl - 1) * (i + 0.5)) / nf, gy, z0 + 0.2 + th + 0.01]}>
           <cylinderGeometry args={[0.4, 0.4, 0.03, 28]} />
-          <meshStandardMaterial color={bad.gpu ? ERR : P.fan} roughness={0.8} />
+          <meshStandardMaterial color={bad.gpu ? FLAG : P.fan} roughness={0.8} />
         </mesh>
       ))}
     </group>
@@ -73,7 +53,6 @@ function Pc({ sel, dark }: { sel: Sel; dark: boolean }) {
 }
 
 export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }) {
-  const dark = useDark();
   const [calm, setCalm] = useState(true);
   useEffect(() => setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
   return (
@@ -81,7 +60,7 @@ export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }
       <ambientLight intensity={1.1} />
       <directionalLight position={[6, 7, 9]} intensity={1.6} />
       <directionalLight position={[-6, -2, 5]} intensity={0.6} />
-      <Pc sel={sel} dark={dark} />
+      <Pc sel={sel} />
       <OrbitControls enablePan={false} minDistance={7} maxDistance={20} autoRotate={spin && !calm} autoRotateSpeed={0.7} />
     </Canvas>
   );
