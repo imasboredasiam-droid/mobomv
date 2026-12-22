@@ -44,7 +44,7 @@ export default function Builder() {
           </fieldset>
         ))}
         <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
-        <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these.</p>
+        <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. Case model: <a href="https://sketchfab.com/3d-models/lain-li-pc-case-01c658e1f7f34a0b9e99ab45b987206b">Lain Li PC Case</a> by TCF, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed.</p>
       </aside>
     </div>
   );

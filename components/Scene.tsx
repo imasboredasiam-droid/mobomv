@@ -1,7 +1,7 @@
 "use client";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import { useEffect, useMemo, useState } from "react";
+import { OrbitControls, useGLTF } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { check, get, type Sel } from "@/lib/parts";
 
@@ -14,6 +14,25 @@ function Box({ size, pos, color, bad }: { size: V3; pos: V3; color: string; bad?
       <boxGeometry args={size} />
       <meshStandardMaterial color={bad ? FLAG : color} roughness={0.75} metalness={0.1} />
     </mesh>
+  );
+}
+
+// "Lain Li PC Case" by TCF (sketchfab.com/BigBeans1048), CC BY-NC 4.0, textures compressed.
+function CaseModel({ w, h }: { w: number; h: number }) {
+  const { scene } = useGLTF("/case.glb");
+  const { model, turn, scale, offset } = useMemo(() => {
+    const model = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const turn = size.z > size.x ? Math.PI / 2 : 0;
+    const scale = Math.min(w / Math.max(size.x, size.z), h / size.y);
+    return { model, turn, scale, offset: center.multiplyScalar(-1) };
+  }, [scene, w, h]);
+  return (
+    <group rotation={[0, turn, 0]} scale={scale}>
+      <primitive object={model} position={offset} />
+    </group>
   );
 }
 
@@ -31,9 +50,15 @@ function Pc({ sel }: { sel: Sel }) {
   const nf = g.len! > 260 ? 3 : 2;
   return (
     <group>
+      {c.id === "large" && !bad.case ? (
+        <Suspense fallback={null}><CaseModel w={Dp} h={H} /></Suspense>
+      ) : (
+        <>
       <lineSegments geometry={edges}><lineBasicMaterial color={bad.case ? FLAG : P.line} /></lineSegments>
       <mesh geometry={caseGeo}><meshStandardMaterial color={P.glass} transparent opacity={0.06} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <Box size={[Dp, H, 0.06]} pos={[0, 0, z0]} color={P.back} />
+        </>
+      )}
       <Box size={[bw, bh, 0.06]} pos={[bx, by, bz]} color={P.board} bad={bad.board} />
       <Box size={[0.55, 0.55, 0.08]} pos={[cx, cy, bz + 0.07]} color={P.cpu} bad={bad.cpu} />
       <Box size={[0.75, 0.75, 0.25]} pos={[cx, cy, bz + 0.25]} color={P.cooler} bad={bad.cpu} />
