@@ -2,6 +2,7 @@ export type Cat = "cpu" | "board" | "ram" | "gpu" | "psu" | "case";
 export type Part = {
   id: string; n: string; s: string; p: number;
   sock?: string; w?: number; ram?: string; ff?: string; type?: string;
+  shop?: { name: string; url: string };
   k?: number; len?: number; sl?: number; max?: number; h?: number; ffs?: string[];
 };
 export type Sel = Record<Cat, string>;
