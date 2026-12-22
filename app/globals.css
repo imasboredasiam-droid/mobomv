@@ -103,3 +103,10 @@ h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; lette
   .stage { position: sticky; top: 0; z-index: 2; height: 46vh; border-bottom: 1px solid var(--sky); }
   .panel { border-left: 0; overflow: visible; padding-bottom: 56px; }
 }
+
+/* account card: dark version of the page background */
+.account-dark { background: #0b0b0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ff0000' stroke-width='2' opacity='.6'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E"); color: #fff; border: 2px solid #a30000; border-radius: 12px; padding: 24px; max-width: 640px; margin: 40px auto; overflow-wrap: anywhere; }
+.account-dark h1 { color: #fff; }
+.builds-panel { background: #fff; color: #b00000; font-weight: 700; border-radius: 10px; padding: 20px; margin: 20px 0; }
+.builds-panel h2, .builds-panel .fine, .builds-panel a { color: #b00000; }
+.builds-panel b, .builds-panel summary, .builds-panel .mono { font-weight: 800; }
