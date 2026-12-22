@@ -103,11 +103,11 @@ export default function AuthPanel() {
 
   if (user) {
     return (
-      <section style={{ ...shell, maxWidth: 640 }}>
+      <section className="account-dark">
         <h1>Your MoboMV account</h1>
         <p>Signed in as <strong>{user.email}</strong></p>
         {user.metadata.creationTime && <p>Member since {new Date(user.metadata.creationTime).toLocaleDateString()}</p>}
-        <MyBuilds key={user.uid} />
+        <div className="builds-panel"><MyBuilds key={user.uid} /></div>
         <button className="btn" type="button" onClick={() => signOut(auth!)}>Sign out</button>
       </section>
     );
