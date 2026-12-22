@@ -1,116 +1,72 @@
+import Link from "next/link";
+import HeroPreview from "@/components/HeroPreview";
+import Logo from "@/components/Logo";
+import SiteHeader from "@/components/SiteHeader";
 
-const components = [
-  { icon: "🧠", name: "Processor", desc: "Choose your CPU", count: "AMD · Intel" },
-  { icon: "🎮", name: "Graphics Card", desc: "Power your games", count: "NVIDIA · AMD" },
-  { icon: "🔩", name: "Motherboard", desc: "The heart of your PC", count: "ATX · Micro ATX" },
-  { icon: "⚡", name: "Memory", desc: "Fast DDR5 memory", count: "DDR4 · DDR5" },
-  { icon: "💾", name: "Storage", desc: "Room for everything", count: "NVMe · SATA" },
-  { icon: "🔋", name: "Power Supply", desc: "Reliable power", count: "80+ Gold · Platinum" },
-  { icon: "❄️", name: "Cooling", desc: "Keep temperatures low", count: "Air · Liquid" },
-  { icon: "🖥️", name: "PC Case", desc: "Your build's home", count: "ATX · Mini ITX" },
+const checks = [
+  ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
+  ["Memory type", "DDR4 and DDR5 sticks do not swap. The board takes one or the other."],
+  ["Board size", "ATX, micro-ATX and mini-ITX boards need a case built for them."],
+  ["Graphics card length", "Big cards like the RTX 5090 can be longer than the case allows."],
+  ["Power", "The power supply has to cover the processor and graphics card with room to spare."],
+];
+
+const parts = [
+  ["Processor", "In the builder"], ["Motherboard", "In the builder"], ["Memory", "In the builder"],
+  ["Graphics card", "In the builder"], ["Power supply", "In the builder"], ["Case", "In the builder"],
+  ["Storage", "Coming next"], ["Cooling", "Coming next"],
 ];
 
 export default function Home() {
   return (
     <>
-      <header className="container nav">
-        <a href="#" className="logo">MOBO<span>MV.</span></a>
-        <nav className="nav-links">
-          <a href="#builder">PC Builder</a>
-          <a href="#components">Components</a>
-          <a href="#how">How it works</a>
-        </nav>
-        <a href="#builder" className="nav-cta">Start building ↗</a>
-      </header>
+      <div className="hero">
+        <SiteHeader onDark />
+        <section className="hero-grid">
+          <div className="hero-copy">
+            <h1>Pick the parts. See the PC. Know it fits.</h1>
+            <p>
+              MoboMV is a PC builder made in the Maldives. Choose a processor, graphics card and
+              case, watch your build appear in 3D, and get a warning before you buy parts that
+              do not work together.
+            </p>
+            <Link href="/builder" className="btn big">Start a build</Link>
+          </div>
+          <div className="hero-3d" aria-hidden="true"><HeroPreview /></div>
+        </section>
+      </div>
 
       <main>
-        <section className="container hero" id="builder">
-          <div>
-            <div className="eyebrow">YOUR BUILD. YOUR RULES.</div>
-            <h1>Build your<br />dream <span>PC.</span></h1>
-            <p>
-              Your ultimate PC building playground. Explore components,
-              create your dream setup and bring your perfect gaming rig to life.
-            </p>
-            <div className="hero-actions">
-              <a href="#components" className="primary-btn">Explore components ↗</a>
-              <a href="#how" className="secondary-btn">How it works</a>
-            </div>
-          </div>
-
-          <div className="pc-stage">
-            <div className="pc-glow" />
-            <div className="pc-tower">
-              <div className="pc-glass">
-                <div className="fan" />
-                <div className="fan" />
-                <div className="fan" />
-              </div>
-            </div>
-            <div className="pc-label">MOBO SERIES / 001</div>
-          </div>
+        <section className="band" id="checks">
+          <h2>Five things it checks for you</h2>
+          <dl className="rules">
+            {checks.map(([t, d]) => (
+              <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
+            ))}
+          </dl>
         </section>
 
-        <section className="section" id="components">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <div className="eyebrow">PICK YOUR PARTS</div>
-                <h2>Every component matters.</h2>
-              </div>
-              <p>Eight categories. Endless possibilities.</p>
-            </div>
-
-            <div className="component-grid">
-              {components.map((item) => (
-                <a href="#builder" className="component-card" key={item.name}>
-                  <div className="component-icon">{item.icon}</div>
-                  <h3>{item.name}</h3>
-                  <p>{item.desc}</p>
-                  <p style={{ marginTop: 15, color: "var(--green)" }}>
-                    {item.count}
-                  </p>
-                </a>
-              ))}
-            </div>
-          </div>
+        <section className="band tint" id="parts">
+          <h2>Parts you can pick</h2>
+          <ul className="partlist">
+            {parts.map(([n, s]) => (
+              <li key={n}><span>{n}</span><small className={s === "Coming next" ? "soon" : ""}>{s}</small></li>
+            ))}
+          </ul>
         </section>
 
-        <section className="section" id="how">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <div className="eyebrow">SIMPLE BY DESIGN</div>
-                <h2>Your PC journey starts here.</h2>
-              </div>
-            </div>
-
-            <div className="steps">
-              <div className="step">
-                <div className="step-number">01 / EXPLORE</div>
-                <h3>Choose your parts</h3>
-                <p>Browse processors, graphics cards, memory and everything your PC needs.</p>
-              </div>
-              <div className="step">
-                <div className="step-number">02 / CUSTOMIZE</div>
-                <h3>Make it yours</h3>
-                <p>Put together a setup that matches your performance goals and style.</p>
-              </div>
-              <div className="step">
-                <div className="step-number">03 / BUILD</div>
-                <h3>Bring it to life</h3>
-                <p>Get ready to turn your dream PC into a real machine.</p>
-              </div>
-            </div>
-          </div>
+        <section className="band" id="shops">
+          <h2>Selling PC parts in the Maldives?</h2>
+          <p className="lead">
+            We are connecting with local shops so builders can see real stock and prices in
+            rufiyaa. If you run a shop and want your parts listed, get in touch.
+          </p>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="container">
-          <a href="#" className="logo">MOBO<span>MV.</span></a>
-          <p style={{ marginTop: 12 }}>Build something extraordinary. © 2026 MoboMV.</p>
-        </div>
+      <footer className="site-footer">
+        <Logo />
+        <p>Built in the Maldives. The parts and prices on this site are samples until shops list their own.</p>
       </footer>
     </>
   );
