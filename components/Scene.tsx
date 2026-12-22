@@ -80,12 +80,17 @@ function Pc({ sel }: { sel: Sel }) {
 export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }) {
   const [calm, setCalm] = useState(true);
   useEffect(() => setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  // How far the PC sits above the middle of the view. Bigger is higher.
+  const [lift, setLift] = useState(1);
+  useEffect(() => setLift(window.matchMedia("(max-width: 860px)").matches ? 1.2 : 1), []);
   return (
     <Canvas camera={{ position: [4, 1.2, 13], fov: 38 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
       <ambientLight intensity={1.1} />
       <directionalLight position={[6, 7, 9]} intensity={1.6} />
       <directionalLight position={[-6, -2, 5]} intensity={0.6} />
-      <Pc sel={sel} />
+      <group position={[0, lift, 0]}>
+        <Pc sel={sel} />
+      </group>
       <OrbitControls enablePan={false} minDistance={7} maxDistance={20} autoRotate={spin && !calm} autoRotateSpeed={0.7} />
     </Canvas>
   );
