@@ -20,8 +20,8 @@ const parts = [
 export default function Home() {
   return (
     <>
+      <SiteHeader />
       <div className="hero">
-        <SiteHeader onDark />
         <section className="hero-grid">
           <div className="hero-copy">
             <h1>Pick the parts. See the PC. Know it fits.</h1>
@@ -32,7 +32,7 @@ export default function Home() {
             </p>
             <Link href="/builder" className="btn big">Start a build</Link>
           </div>
-          <div className="hero-3d" aria-hidden="true"><HeroPreview /></div>
+          <div className="hero-3d frame" aria-hidden="true"><HeroPreview /></div>
         </section>
       </div>
 
@@ -46,7 +46,7 @@ export default function Home() {
           </dl>
         </section>
 
-        <section className="band tint" id="parts">
+        <section className="band alt" id="parts">
           <h2>Parts you can pick</h2>
           <ul className="partlist">
             {parts.map(([n, s]) => (

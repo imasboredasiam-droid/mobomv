@@ -54,12 +54,12 @@ export function check(sel: Sel) {
     list.push({ ok, text: ok ? good : fail });
     if (!ok) keys.forEach((x) => (bad[x] = true));
   };
-  add(c.sock === b.sock, `CPU socket matches the motherboard (${b.sock})`, `CPU is ${c.sock} but the board is ${b.sock}`, ["cpu", "board"]);
-  add(r.type === b.ram, `Memory type matches (${r.type})`, `Board takes ${b.ram} but memory is ${r.type}`, ["ram", "board"]);
-  add(!!k.ffs?.includes(b.ff!), `${b.ff} board fits the case`, `Case cannot hold an ${b.ff} board`, ["board", "case"]);
-  add(g.len! <= k.max!, `Graphics card (${g.len} mm) fits the case (max ${k.max} mm)`, `Graphics card is ${g.len} mm but the case fits only ${k.max} mm`, ["gpu", "case"]);
+  add(c.sock === b.sock, `Socket matches (${b.sock})`, `Socket mismatch: CPU ${c.sock}, board ${b.sock}`, ["cpu", "board"]);
+  add(r.type === b.ram, `Memory type matches (${r.type})`, `Memory is ${r.type}, board needs ${b.ram}`, ["ram", "board"]);
+  add(!!k.ffs?.includes(b.ff!), `${b.ff} board fits the case`, `Case can’t hold an ${b.ff} board`, ["board", "case"]);
+  add(g.len! <= k.max!, `Graphics card fits (${g.len} of ${k.max} mm)`, `Graphics card too long: ${g.len} mm, max ${k.max} mm`, ["gpu", "case"]);
   const need = Math.round(((c.w! + g.w! + 100) * 1.2) / 50) * 50;
-  add(u.w! >= need, `Power supply covers this build (needs about ${need}W)`, `Power supply is ${u.w}W but this build needs about ${need}W`, ["psu"]);
+  add(u.w! >= need, `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
   return { list, bad, problems: list.filter((x) => !x.ok).length };
 }
 
