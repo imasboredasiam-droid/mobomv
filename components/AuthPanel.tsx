@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
+import { auth, firebaseConfigured } from "@/lib/firebase";
+
+export default function AuthPanel() {
+  const [user, setUser] = useState<User | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!auth) return;
+    return onAuthStateChanged(auth, setUser);
+  }, []);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!auth) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "signup") {
+        await createUserWithEmailAndPassword(auth, email.trim(), password);
+      } else {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+      }
+      setPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shell: React.CSSProperties = {
+    maxWidth: 440, margin: "40px auto", padding: 24, border: "1px solid #e5d5d5",
+    borderRadius: 12, background: "#fff", color: "#201919",
+  };
+  const field: React.CSSProperties = {
+    display: "block", width: "100%", boxSizing: "border-box", padding: "12px 14px",
+    marginTop: 7, marginBottom: 16, border: "1px solid #cdbbbb", borderRadius: 7,
+    font: "inherit",
+  };
+
+  if (!firebaseConfigured) {
+    return <section style={shell}><h1>Account setup</h1><p>Firebase connection details still need to be added to the Vercel environment variables.</p></section>;
+  }
+
+  if (user) {
+    return (
+      <section style={shell}>
+        <h1>Your MoboMV account</h1>
+        <p>Signed in as <strong>{user.email}</strong></p>
+        <button className="btn" type="button" onClick={() => signOut(auth!)}>Sign out</button>
+      </section>
+    );
+  }
+
+  return (
+    <section style={shell}>
+      <h1>{mode === "signup" ? "Create your account" : "Sign in to MoboMV"}</h1>
+      <p>Save your PC builds and come back to them later.</p>
+      <form onSubmit={submit}>
+        <label>Email<input style={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label>Password<input style={field} type="password" minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
+        <button className="btn" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
+      </form>
+      <p style={{ marginTop: 18 }}>
+        {mode === "signup" ? "Already have an account?" : "New to MoboMV?"}{" "}
+        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }} style={{ border: 0, background: "none", color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>
+          {mode === "signup" ? "Sign in" : "Create an account"}
+        </button>
+      </p>
+    </section>
+  );
+}
