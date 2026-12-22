@@ -1,12 +1,51 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import Link from "next/link";
+import { auth } from "@/lib/firebase";
+import { getSavedBuilds, saveBuild, type SavedBuild } from "@/lib/builds";
 import { CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null });
 
 export default function Builder() {
   const [sel, setSel] = useState<Sel>(DEFAULT_SEL);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedBuild[]>([]);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!auth) return;
+    return onAuthStateChanged(auth, async (user) => {
+      setUserEmail(user?.email ?? null);
+      if (user) {
+        try { setSaved(await getSavedBuilds()); }
+        catch { setSaveMessage("Could not load your saved builds."); }
+      } else {
+        setSaved([]);
+      }
+    });
+  }, []);
+
+  async function handleSave() {
+    if (!auth?.currentUser) return;
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      await saveBuild(`My PC build ${new Date().toLocaleDateString()}`, sel, total(sel));
+      setSaved(await getSavedBuilds());
+      setSaveMessage("Build saved to your account.");
+    } catch (error) {
+      setSaveMessage(error instanceof Error ? error.message : "Could not save build.");
+    } finally { setSaving(false); }
+  }
+
+  function loadBuild(build: SavedBuild) {
+    setSel({ ...DEFAULT_SEL, ...build.selections } as Sel);
+    setSaveMessage(`Loaded ${build.name}.`);
+  }
   const { list, bad, problems } = check(sel);
   const status = problems ? `${problems} ${problems > 1 ? "problems" : "problem"} to fix` : "All parts fit";
   return (
@@ -44,6 +83,19 @@ export default function Builder() {
           </fieldset>
         ))}
         <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
+        <section className="group" aria-label="Save your build">
+          <h2>{userEmail ? `Signed in as ${userEmail}` : "Save your build"}</h2>
+          {userEmail ? (
+            <>
+              <button type="button" className="opt on" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save this build"}</button>
+              {saved.length > 0 && <div>
+                <p>Saved builds</p>
+                {saved.map((build) => <button type="button" className="opt" key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
+              </div>}
+            </>
+          ) : <p><Link href="/account">Sign in or create an account</Link> to save your build.</p>}
+          {saveMessage && <p role="status">{saveMessage}</p>}
+        </section>
         <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. Case model: <a href="https://sketchfab.com/3d-models/lain-li-pc-case-01c658e1f7f34a0b9e99ab45b987206b">Lain Li PC Case</a> by TCF, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed.</p>
       </aside>
     </div>
