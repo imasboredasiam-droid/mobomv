@@ -44,7 +44,7 @@ h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; lette
 .hero p { max-width: 46ch; margin: 24px 0 32px; font-size: 19px; color: #444; }
 .frame { border-radius: 12px; background: #12070a; overflow: hidden; }
 .hero-3d { height: min(68vh, 600px); min-height: 340px; position: relative; }
-.hero-3d > div, .stage > div { position: absolute !important; inset: 0; }
+.hero-3d > div, .stage > div:not(.badge) { position: absolute !important; inset: 0; }
 .band { padding: clamp(56px, 9vw, 112px) clamp(16px, 4vw, 48px); max-width: 1180px; margin: 0 auto; }
 .band h2 { font-size: clamp(30px, 4vw, 48px); max-width: 20ch; margin-bottom: 40px; }
 .redband { background: transparent; padding: clamp(40px, 7vw, 96px) clamp(16px, 4vw, 48px); }
