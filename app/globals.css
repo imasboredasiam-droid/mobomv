@@ -108,7 +108,7 @@ h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; lette
 
 /* red-to-black theme */
 html { background: #080205; }
-body { background: linear-gradient(180deg, #C0392B 0%, #080205 100%); color: #fff; }
+body { background: linear-gradient(180deg, #A30000 0%, #080205 100%); color: #fff; }
 :focus-visible { outline-color: #ff8a7a; }
 .hero h1, .band h2, .group legend, .total, .site-header .logo { color: #fff; }
 .hero p, .partlist small, .fine { color: #f7e9e7; }
