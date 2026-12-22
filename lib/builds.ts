@@ -1,0 +1,55 @@
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  type DocumentData,
+} from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+
+export type SavedBuild = {
+  id: string;
+  name: string;
+  selections: Record<string, string>;
+  totalMvr: number;
+  updatedAt?: unknown;
+};
+
+function userBuildsRef() {
+  if (!auth?.currentUser || !db) {
+    throw new Error("Sign in is required before saving a build.");
+  }
+  return collection(db, "users", auth.currentUser.uid, "builds");
+}
+
+export async function saveBuild(
+  name: string,
+  selections: Record<string, string>,
+  totalMvr: number,
+) {
+  const ref = userBuildsRef();
+  const result = await addDoc(ref, {
+    name,
+    selections,
+    totalMvr,
+    updatedAt: serverTimestamp(),
+  });
+  return result.id;
+}
+
+export async function getSavedBuilds(): Promise<SavedBuild[]> {
+  const ref = userBuildsRef();
+  const result = await getDocs(query(ref, orderBy("updatedAt", "desc")));
+  return result.docs.map((item) => {
+    const data = item.data() as DocumentData;
+    return {
+      id: item.id,
+      name: String(data.name ?? "Untitled build"),
+      selections: (data.selections ?? {}) as Record<string, string>,
+      totalMvr: Number(data.totalMvr ?? 0),
+      updatedAt: data.updatedAt,
+    };
+  });
+}
