@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "MoboMV | Build a PC in 3D",
   description: "Pick PC parts, see them in 3D and check they fit together. Made in the Maldives.",
 };
-export const viewport: Viewport = { themeColor: "#A30000" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
