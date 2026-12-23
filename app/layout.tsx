@@ -3,8 +3,8 @@ import "./globals.css";
 import AdStrip from "@/components/AdStrip";
 
 export const metadata: Metadata = {
-  title: "MoboMV | Build a PC in 3D",
-  description: "Motherboard of the Maldives. Made in the Maldives.",
+ title: "MoboMV | The Motherboard of the Maldives",
+  description: "Easier said than none| your PC. Made in the Maldives.",
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
