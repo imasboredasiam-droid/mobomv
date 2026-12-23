@@ -5,10 +5,10 @@ import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { imageLink } from "@/lib/images";
-import { addAd, getAds, isAdmin, removeAd, type Ad } from "@/lib/ads";
+import { addAd, getAds, isAdmin, removeAd, updateAd, type Ad } from "@/lib/ads";
 
 const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
-const empty = { shop: "", message: "", url: "", image: "", sponsored: true };
+const empty = { shop: "", message: "", url: "", image: "", logo: "", sponsored: true };
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -16,6 +16,7 @@ export default function AdminPage() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
 
   useEffect(() => {
     if (!auth) return setAllowed(false);
@@ -38,10 +39,27 @@ export default function AdminPage() {
     }
   }
 
+  function startEditing(ad: Ad) {
+    setEditing(ad.id);
+    setForm({ shop: ad.shop, message: ad.message, url: ad.url, image: ad.image ?? "", logo: ad.logo ?? "", sponsored: ad.sponsored !== false });
+    setStatus("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function stopEditing() {
+    setEditing(null);
+    setForm(empty);
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!form.url.startsWith("https://")) return setStatus("The link must start with https://");
-    run(async () => { await addAd({ ...form, image: imageLink(form.image) }); setForm(empty); }, "Ad added. Refresh to see it in the strip.");
+    const ad = { ...form, image: imageLink(form.image), logo: imageLink(form.logo) };
+    run(async () => {
+      if (editing) await updateAd(editing, ad);
+      else await addAd(ad);
+      stopEditing();
+    }, editing ? "Changes saved. Refresh to see them." : "Ad added. Refresh to see it in the strip.");
   }
 
   return (
@@ -57,9 +75,11 @@ export default function AdminPage() {
               <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
               <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>
               <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} style={field} /></label>
-              <label>Image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
+              <label>Shop logo (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} style={field} /></label>
+              <label>Ad image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
               <label style={{ display: "block", marginBottom: 14 }}><input type="checkbox" checked={form.sponsored} onChange={(e) => setForm({ ...form, sponsored: e.target.checked })} /> Show “Sponsored” label</label>
-              <button className="btn" type="submit">Add ad</button>
+              <button className="btn" type="submit">{editing ? "Save changes" : "Add ad"}</button>
+              {editing && <> <button className="btn" type="button" onClick={stopEditing}>Cancel</button></>}
             </form>
             <div className="builds-panel">
               <h2>Live ads</h2>
@@ -67,7 +87,8 @@ export default function AdminPage() {
               {ads.map((ad) => (
                 <p key={ad.id}>
                   {ad.shop}: {ad.message}{" "}
-                  <button type="button" onClick={() => { if (window.confirm(`Remove the ad for ${ad.shop}?`)) run(() => removeAd(ad.id), "Ad removed."); }}>Remove</button>
+                  <button type="button" onClick={() => startEditing(ad)}>Edit</button>{" "}
+                  <button type="button" onClick={() => { if (window.confirm(`Remove the ad for ${ad.shop}?`)) run(async () => { await removeAd(ad.id); if (editing === ad.id) stopEditing(); }, "Ad removed."); }}>Remove</button>
                 </p>
               ))}
             </div>

@@ -1,7 +1,7 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-export type Ad = { id: string; shop: string; message: string; url: string; image?: string; sponsored?: boolean };
+export type Ad = { id: string; shop: string; message: string; url: string; image?: string; sponsored?: boolean; logo?: string };
 
 export async function getAds(): Promise<Ad[]> {
   if (!db) return [];
@@ -12,6 +12,11 @@ export async function getAds(): Promise<Ad[]> {
 export async function addAd(ad: Omit<Ad, "id">) {
   if (!db) throw new Error("Firebase is not configured");
   await addDoc(collection(db, "ads"), { ...ad, createdAt: serverTimestamp() });
+}
+
+export async function updateAd(id: string, ad: Omit<Ad, "id">) {
+  if (!db) throw new Error("Firebase is not configured");
+  await updateDoc(doc(db, "ads", id), { ...ad });
 }
 
 export async function removeAd(id: string) {

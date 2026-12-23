@@ -14,14 +14,12 @@ export default function ShopCards() {
     <section className="band">
       <h2>Shops we work with</h2>
       <ul className="shop-cards">
-        {ads.map((ad) => (
+        {[...new Map(ads.map((ad) => [ad.shop.toLowerCase(), ad])).values()].map((ad) => (
           <li key={ad.id}>
             <a href={ad.url} target="_blank"
               rel={`noopener noreferrer${ad.sponsored === false ? "" : " sponsored"}`}>
-              {ad.image && <img src={ad.image} alt="" referrerPolicy="no-referrer" />}
+              {ad.logo && <img src={ad.logo} alt="" referrerPolicy="no-referrer" />}
               <b>{ad.shop}</b>
-              <span>{ad.message}</span>
-              {ad.sponsored !== false && <small className="ad-tag">Sponsored</small>}
             </a>
           </li>
         ))}

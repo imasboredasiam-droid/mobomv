@@ -3,6 +3,7 @@ import HeroPreview from "@/components/HeroPreview";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
 import ShopCards from "@/components/ShopCards";
+import CornerAd from "@/components/CornerAd";
 
 const checks = [
   ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
@@ -22,6 +23,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
+      <CornerAd />
       <div className="hero">
         <section className="hero-grid">
           <div className="hero-copy">
