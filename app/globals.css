@@ -156,3 +156,6 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 @media (prefers-reduced-motion: reduce) { .ad-strip { overflow-x: auto; } .ad-track { animation: none; } }
 .ad-track a { display: inline-flex; align-items: center; gap: 8px; }
 .ad-track img { height: 36px; width: auto; max-width: 160px; object-fit: contain; border-radius: 4px; }
+/* sky blue ad strip */
+.ad-strip { background: #38bdf8; }
+.ad-track a { color: #0b0b0b; font-weight: 600; }
