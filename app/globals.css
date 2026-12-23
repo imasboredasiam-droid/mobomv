@@ -154,3 +154,6 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .ad-strip:hover .ad-track, .ad-strip:focus-within .ad-track { animation-play-state: paused; }
 @keyframes ad-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ad-strip { overflow-x: auto; } .ad-track { animation: none; } }
+/* sky blue ad strip */
+.ad-strip { background: #38bdf8; }
+.ad-track a { color: #0b0b0b; font-weight: 600; }
