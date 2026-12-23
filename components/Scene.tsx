@@ -82,7 +82,7 @@ export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }
   useEffect(() => setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
   // How far the PC sits above the middle of the view. Bigger is higher.
   const [lift, setLift] = useState(1);
-    useEffect(() => setLift(window.matchMedia("(max-width: 860px)").matches ? 1.8 : 1.8), []);
+    useEffect(() => setLift(window.matchMedia("(max-width: 860px)").matches ? 0 : 0), []);
   return (
     <Canvas camera={{ position: [4, 1.2, 13], fov: 38 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
       <ambientLight intensity={1.1} />
