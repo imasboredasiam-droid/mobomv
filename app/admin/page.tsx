@@ -4,10 +4,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { imageLink } from "@/lib/images";
 import { addAd, getAds, isAdmin, removeAd, type Ad } from "@/lib/ads";
 
 const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
-const empty = { shop: "", message: "", url: "", image: "" };
+const empty = { shop: "", message: "", url: "", image: "", sponsored: true };
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -40,7 +41,7 @@ export default function AdminPage() {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!form.url.startsWith("https://")) return setStatus("The link must start with https://");
-    run(async () => { await addAd(form); setForm(empty); }, "Ad added. Refresh to see it in the strip.");
+    run(async () => { await addAd({ ...form, image: imageLink(form.image) }); setForm(empty); }, "Ad added. Refresh to see it in the strip.");
   }
 
   return (
@@ -56,7 +57,8 @@ export default function AdminPage() {
               <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
               <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>
               <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} style={field} /></label>
-              <label>Image (optional)<input placeholder="/ads/shop.png or https://…" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
+              <label>Image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
+              <label style={{ display: "block", marginBottom: 14 }}><input type="checkbox" checked={form.sponsored} onChange={(e) => setForm({ ...form, sponsored: e.target.checked })} /> Show “Sponsored” label</label>
               <button className="btn" type="submit">Add ad</button>
             </form>
             <div className="builds-panel">
