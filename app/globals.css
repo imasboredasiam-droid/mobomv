@@ -135,7 +135,8 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
     min-height: 48px; padding: 4px; text-align: center;
     font-size: 12px; line-height: 1.2; color: #fff;
   }
-  .site-header nav .btn { background: #a30000; border: 0; }
+    .site-header nav .btn { background: #a30000; border: 0;}
+}
 
 /* raise the homepage 3D box */
 .hero-grid > .hero-3d { align-self: start; margin-top: -48px; }
@@ -144,4 +145,4 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
   .hero-grid { padding-top: 16px; }
 }
   
-}
+
