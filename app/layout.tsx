@@ -4,7 +4,7 @@ import AdStrip from "@/components/AdStrip";
 
 export const metadata: Metadata = {
  title: "MoboMV | The Motherboard of the Maldives",
-  description: "Easier said than none| your PC. Made in the Maldives.",
+  description: "save more to have more| your PC. Made in the Maldives.",
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
