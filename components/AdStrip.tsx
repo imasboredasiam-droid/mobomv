@@ -18,6 +18,7 @@ export default function AdStrip() {
         {[...half, ...half].map((ad, i) => (
           <a key={i} href={ad.url} target="_blank" rel="noopener noreferrer sponsored"
             tabIndex={i < ads.length ? 0 : -1} aria-hidden={i >= ads.length}>
+            {ad.image && <img src={ad.image} alt="" />}
             <b>{ad.shop}</b> {ad.message}
           </a>
         ))}

@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 import { addAd, getAds, isAdmin, removeAd, type Ad } from "@/lib/ads";
 
 const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
-const empty = { shop: "", message: "", url: "" };
+const empty = { shop: "", message: "", url: "", image: "" };
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -56,6 +56,7 @@ export default function AdminPage() {
               <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
               <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>
               <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} style={field} /></label>
+              <label>Image (optional)<input placeholder="/ads/shop.png or https://…" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
               <button className="btn" type="submit">Add ad</button>
             </form>
             <div className="builds-panel">
