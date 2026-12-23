@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -68,6 +70,23 @@ export default function AuthPanel() {
     }
   }
 
+  async function signInWithGoogle() {
+    if (!auth) return;
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        setError(code === "auth/popup-blocked" ? "Allow pop-ups for this site, then try again." : friendly(err));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function resetPassword() {
     if (!auth) return;
     setError("");
@@ -124,6 +143,7 @@ export default function AuthPanel() {
         {notice && <p role="status">{notice}</p>}
         <button className="btn" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
+      <p><button className="btn" type="button" onClick={signInWithGoogle} disabled={busy} style={{ width: "100%" }}>Continue with Google</button></p>
       {mode === "signin" && (
         <p><button type="button" onClick={resetPassword} disabled={busy} style={{ border: 0, background: "none", padding: 0, color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>Forgot password?</button></p>
       )}
