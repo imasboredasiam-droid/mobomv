@@ -136,4 +136,12 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
     font-size: 12px; line-height: 1.2; color: #fff;
   }
   .site-header nav .btn { background: #a30000; border: 0; }
+
+/* raise the homepage 3D box */
+.hero-grid > .hero-3d { align-self: start; margin-top: -48px; }
+@media (max-width: 860px) {
+  .hero-grid > .hero-3d { order: -1; margin-top: 0; }
+  .hero-grid { padding-top: 16px; }
+}
+  
 }
