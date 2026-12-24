@@ -13,6 +13,7 @@ const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null
 export default function Builder() {
   const [sel, setSel] = useState<Sel>(DEFAULT_SEL);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(!auth);
   const [saved, setSaved] = useState<SavedBuild[]>([]);
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -22,6 +23,7 @@ export default function Builder() {
     if (!auth) return;
     return onAuthStateChanged(auth, async (user) => {
       setUserEmail(user?.email ?? null);
+      setAuthReady(true);
       if (user) {
         try {
           const builds = await getSavedBuilds();
@@ -110,7 +112,7 @@ export default function Builder() {
                 {saved.map((build) => <button type="button" className="opt" key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
               </div>}
             </>
-          ) : <p><Link href="/account">Sign in or create an account</Link> to save your build.</p>}
+          ) : authReady ? <p><Link href="/account">Sign in or create an account</Link> to save your build.</p> : <p>Checking your account…</p>}
           {saveMessage && <p role="status">{saveMessage}</p>}
         </section>
         <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. Case model: <a href="https://sketchfab.com/3d-models/lain-li-pc-case-01c658e1f7f34a0b9e99ab45b987206b">Lain Li PC Case</a> by TCF, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed.</p>

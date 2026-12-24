@@ -8,7 +8,7 @@ import { imageLink } from "@/lib/images";
 import { addAd, getAds, isAdmin, removeAd, updateAd, type Ad } from "@/lib/ads";
 
 const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
-const empty = { shop: "", message: "", url: "", image: "", logo: "", sponsored: true };
+const empty = { shop: "", message: "", url: "", image: "", logo: "", sponsored: true, seconds: 5 };
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -41,7 +41,7 @@ export default function AdminPage() {
 
   function startEditing(ad: Ad) {
     setEditing(ad.id);
-    setForm({ shop: ad.shop, message: ad.message, url: ad.url, image: ad.image ?? "", logo: ad.logo ?? "", sponsored: ad.sponsored !== false });
+    setForm({ shop: ad.shop, message: ad.message, url: ad.url, image: ad.image ?? "", logo: ad.logo ?? "", sponsored: ad.sponsored !== false, seconds: ad.seconds ?? 5 });
     setStatus("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -78,6 +78,7 @@ export default function AdminPage() {
               <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} style={field} /></label>
               <label>Shop logo (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} style={field} /></label>
               <label>Ad image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
+              <label>Seconds to show in the top strip<input type="number" required min={2} max={60} value={form.seconds || ""} onChange={(e) => setForm({ ...form, seconds: Number(e.target.value) })} style={field} /></label>
               <label style={{ display: "block", marginBottom: 14 }}><input type="checkbox" checked={form.sponsored} onChange={(e) => setForm({ ...form, sponsored: e.target.checked })} /> Show “Sponsored” label</label>
               <button className="btn" type="submit">{editing ? "Save changes" : "Add ad"}</button>
               {editing && <> <button className="btn" type="button" onClick={stopEditing}>Cancel</button></>}
@@ -87,7 +88,7 @@ export default function AdminPage() {
               {!ads.length && <p>No ads yet.</p>}
               {ads.map((ad) => (
                 <p key={ad.id}>
-                  {ad.shop}: {ad.message}{" "}
+                  {ad.shop}: {ad.message} ({ad.seconds ?? 5}s){" "}
                   <button type="button" onClick={() => startEditing(ad)}>Edit</button>{" "}
                   <button type="button" onClick={() => { if (window.confirm(`Remove the ad for ${ad.shop}?`)) run(async () => { await removeAd(ad.id); if (editing === ad.id) stopEditing(); }, "Ad removed."); }}>Remove</button>
                 </p>

@@ -21,7 +21,7 @@ const parts = [
 
 export default function Home() {
   return (
-    <>
+    <div className="dark-page home">
       <SiteHeader />
       <CornerAd />
       <div className="hero">
@@ -77,6 +77,6 @@ export default function Home() {
         <Logo />
         <p>Built in the Maldives. The parts and prices on this site are samples until shops list their own.</p>
       </footer>
-    </>
+    </div>
   );
 }

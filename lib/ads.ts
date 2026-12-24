@@ -1,7 +1,7 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-export type Ad = { id: string; shop: string; message: string; url: string; image?: string; sponsored?: boolean; logo?: string };
+export type Ad = { id: string; shop: string; message: string; url: string; image?: string; sponsored?: boolean; logo?: string; seconds?: number };
 
 export async function getAds(): Promise<Ad[]> {
   if (!db) return [];

@@ -34,6 +34,8 @@ function friendly(err: unknown) {
 
 export default function AuthPanel() {
   const [user, setUser] = useState<User | null>(null);
+  // Stays false until Firebase has checked whether someone is already signed in.
+  const [ready, setReady] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -45,6 +47,7 @@ export default function AuthPanel() {
     if (!auth) return;
     return onAuthStateChanged(auth, (next) => {
       setUser(next);
+      setReady(true);
       // A failed profile write must not block signing in.
       if (next) saveUserProfile(next).catch(console.error);
     });
@@ -119,6 +122,8 @@ export default function AuthPanel() {
   if (!firebaseConfigured) {
     return <section style={shell}><h1>Account setup</h1><p>Firebase connection details still need to be added to the Vercel environment variables.</p></section>;
   }
+
+  if (!ready) return <section style={shell}><p role="status">Loading your account…</p></section>;
 
   if (user) {
     return (

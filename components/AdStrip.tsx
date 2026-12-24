@@ -14,9 +14,10 @@ export default function AdStrip() {
 
   useEffect(() => {
     if (paused || ads.length < 2) return;
-    const timer = setInterval(() => setIndex((i) => i + 1), 5000);
-    return () => clearInterval(timer);
-  }, [paused, ads.length]);
+    const seconds = Math.min(60, Math.max(2, ads[index % ads.length].seconds ?? 5));
+    const timer = setTimeout(() => setIndex((i) => i + 1), seconds * 1000);
+    return () => clearTimeout(timer);
+  }, [paused, ads, index]);
 
   if (!ads.length) return null;
   const ad = ads[index % ads.length];

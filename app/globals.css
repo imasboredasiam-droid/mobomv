@@ -189,3 +189,29 @@ body:has(.account-page) { background-color: #fff; background-image: url("data:im
 .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; padding: 0; font-size: 12px; }
 .track li { border-top: 5px solid #ddd; padding-top: 6px; color: #777; }
 .track li.done { border-color: #d00000; color: #111; font-weight: 700; }
+
+/* ad in a centred box with gaps around it */
+.ad-strip { background: transparent; border: 0; padding: 10px 16px 0; }
+.ad-slide { max-width: 720px; margin: 0 auto; background: #111; border: 2px solid #d00000; border-radius: 12px; }
+
+/* black homepage */
+.dark-page.home .hero h1, .dark-page.home .band h2 { color: #fff; }
+.dark-page.home .hero p { color: #ddd; }
+.dark-page.home .cream-card { background: #111; color: #fff; }
+.dark-page.home .cream-card h2, .dark-page.home .rules dt { color: #fff; }
+.dark-page.home .rules dd, .dark-page.home .lead, .dark-page.home .partlist small:not(.soon) { color: #ccc; }
+.dark-page.home .rules > div { border-color: rgba(255,255,255,.18); }
+
+/* black account box, red build info */
+.account-page .acc-card { background: #0b0b0b; color: #fff; border: 2px solid #d00000; }
+.account-page .acc-card h1 { color: #fff; }
+.account-page .acc-section, .account-page .acc-head { background: #0b0b0b; color: #ff3b3b; }
+.account-page .acc-section { border-color: #d00000; }
+.account-page .acc-section[aria-expanded="true"] { background: #2a0000; }
+.account-page .acc-item { border-color: #5a0000; }
+.account-page .acc-body, .account-page .acc-body p, .account-page .acc-card small { color: #ff4d4d; }
+.account-page .acc-part { border-color: #3a0000; }
+.account-page .acc-body .review, .account-page .acc-body .review p, .account-page .acc-body .review small { color: #161616; }
+.account-page .track li { border-color: #444; color: #999; }
+.account-page .track li.done { border-color: #ff3b3b; color: #fff; }
+.acc-view { border: 2px solid currentColor; border-radius: 8px; padding: 2px 12px; font-size: 13px; font-weight: 700; }

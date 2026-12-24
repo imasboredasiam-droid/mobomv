@@ -20,7 +20,7 @@ function Row({ open, onToggle, title, sub, children }: { open: boolean; onToggle
   return (
     <div className="acc-item">
       <button type="button" className="acc-head" aria-expanded={open} onClick={onToggle}>
-        <span><b>{title}</b><small>{sub}</small></span><span aria-hidden="true">{open ? "−" : "+"}</span>
+        <span><b>{title}</b><small>{sub}</small></span><span className="acc-view">{open ? "Close" : "View"}</span>
       </button>
       {open && <div className="acc-body">{children}</div>}
     </div>
