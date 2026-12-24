@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
 import ShopCards from "@/components/ShopCards";
 import CornerAd from "@/components/CornerAd";
+import HeroText from "@/components/HeroText";
 
 const checks = [
   ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
@@ -27,12 +28,7 @@ export default function Home() {
       <div className="hero">
         <section className="hero-grid">
           <div className="hero-copy">
-            <h1>Pick the parts. See the PC. Know it fits.</h1>
-            <p>
-              MoboMV is a PC builder made in the Maldives. Choose a processor, graphics card and
-              case, watch your build appear in 3D, and get a warning before you buy parts that
-              do not work together.
-            </p>
+            <HeroText />
             <Link href="/builder" className="btn big">Start a build</Link>
           </div>
           <div className="hero-3d frame" aria-hidden="true"><HeroPreview /></div>

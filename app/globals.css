@@ -225,3 +225,11 @@ body:has(.account-page) { background-color: #fff; background-image: url("data:im
 .account-page .track li { border-color: #ddd; color: #777; }
 .account-page .track li.done { border-color: #c40000; color: #111; }
 .account-page .acc-card > .btn { margin-top: 14px; }
+
+/* fading homepage messages */
+.hero-slides { display: grid; }
+.hero-slides > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
+.hero-slides > div.on { opacity: 1; visibility: visible; }
+.account-page.home .hero-copy h1, .account-page.home .hero-slides h2 { color: #111; font-size: clamp(34px, 4.6vw, 62px); text-wrap: balance; }
+.account-page.home .hero-slides p { color: #c40000; }
+@media (prefers-reduced-motion: reduce) { .hero-slides > div { transition: none; } }

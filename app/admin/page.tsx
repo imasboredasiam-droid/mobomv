@@ -72,6 +72,7 @@ export default function AdminPage() {
         {allowed && (
           <>
             <p><Link href="/admin/orders" className="btn">Manage orders and saved builds</Link></p>
+            <p><Link href="/admin/messages" className="btn">Edit homepage messages</Link></p>
             <form onSubmit={submit}>
               <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
               <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>

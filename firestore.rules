@@ -61,6 +61,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Homepage messages: everyone reads, only admins change them.
+    match /slides/{slideId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     // Users may read and update their own profile document.
     match /users/{userId} {
       allow read, create, update: if request.auth != null
