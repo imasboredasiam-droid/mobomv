@@ -71,6 +71,7 @@ export default function AdminPage() {
         {allowed === false && user && <p>This account is not an admin. Your user ID: <b>{user.uid}</b></p>}
         {allowed && (
           <>
+            <p><Link href="/admin/orders" className="btn">Manage orders and saved builds</Link></p>
             <form onSubmit={submit}>
               <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
               <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>

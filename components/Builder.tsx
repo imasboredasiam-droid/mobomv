@@ -7,6 +7,7 @@ import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, type SavedBuild } from "@/lib/builds";
 import { CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
+import ReviewOrder from "./ReviewOrder";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null });
 
 export default function Builder() {
@@ -83,6 +84,7 @@ export default function Builder() {
           </fieldset>
         ))}
         <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
+        <ReviewOrder sel={sel} signedIn={!!userEmail} />
         <section className="group" aria-label="Save your build">
           <h2>{userEmail ? `Signed in as ${userEmail}` : "Save your build"}</h2>
           {userEmail ? (

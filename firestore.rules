@@ -24,6 +24,36 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Admins can see every saved build and user email.
+    match /{path=**}/builds/{buildId} {
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /users/{userId} {
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Orders: customers create and read their own. Only admins fill in shop details.
+    match /orders/{orderId} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'name', 'phone', 'note',
+             'selections', 'items', 'total', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.items is list && request.resource.data.items.size() <= 10;
+      allow update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'supply', 'updatedAt']);
+      allow delete: if false;
+    }
+
     // Users may read and update their own profile document.
     match /users/{userId} {
       allow read, create, update: if request.auth != null
