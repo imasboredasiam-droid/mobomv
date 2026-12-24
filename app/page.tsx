@@ -21,7 +21,7 @@ const parts = [
 
 export default function Home() {
   return (
-    <div className="dark-page home">
+    <div className="account-page home">
       <SiteHeader />
       <CornerAd />
       <div className="hero">
