@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
-import { getSavedBuilds, saveBuild, type SavedBuild } from "@/lib/builds";
+import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
 import { CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
@@ -16,16 +16,29 @@ export default function Builder() {
   const [saved, setSaved] = useState<SavedBuild[]>([]);
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!auth) return;
     return onAuthStateChanged(auth, async (user) => {
       setUserEmail(user?.email ?? null);
       if (user) {
-        try { setSaved(await getSavedBuilds()); }
+        try {
+          const builds = await getSavedBuilds();
+          setSaved(builds);
+          // Opened from the account page with "Edit".
+          const wanted = new URLSearchParams(window.location.search).get("build");
+          const found = builds.find((b) => b.id === wanted);
+          if (found) {
+            setSel({ ...DEFAULT_SEL, ...found.selections } as Sel);
+            setEditId(found.id);
+            setSaveMessage(`Editing ${found.name}.`);
+          }
+        }
         catch { setSaveMessage("Could not load your saved builds."); }
       } else {
         setSaved([]);
+        setEditId(null);
       }
     });
   }, []);
@@ -35,7 +48,8 @@ export default function Builder() {
     setSaving(true);
     setSaveMessage("");
     try {
-      await saveBuild(`My PC build ${new Date().toLocaleDateString()}`, sel, total(sel));
+      if (editId) await updateBuild(editId, sel, total(sel));
+      else await saveBuild(`My PC build ${new Date().toLocaleDateString()}`, sel, total(sel));
       setSaved(await getSavedBuilds());
       setSaveMessage("Build saved to your account.");
     } catch (error) {
@@ -45,7 +59,8 @@ export default function Builder() {
 
   function loadBuild(build: SavedBuild) {
     setSel({ ...DEFAULT_SEL, ...build.selections } as Sel);
-    setSaveMessage(`Loaded ${build.name}.`);
+    setEditId(build.id);
+    setSaveMessage(`Editing ${build.name}.`);
   }
   const { list, bad, problems } = check(sel);
   const status = problems ? `${problems} ${problems > 1 ? "problems" : "problem"} to fix` : "All parts fit";
@@ -89,7 +104,7 @@ export default function Builder() {
           <h2>{userEmail ? `Signed in as ${userEmail}` : "Save your build"}</h2>
           {userEmail ? (
             <>
-              <button type="button" className="opt on" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save this build"}</button>
+              <button type="button" className="opt on" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : editId ? "Save changes" : "Save this build"}</button>
               {saved.length > 0 && <div>
                 <p>Saved builds</p>
                 {saved.map((build) => <button type="button" className="opt" key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}

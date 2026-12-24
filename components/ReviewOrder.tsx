@@ -7,7 +7,7 @@ import { CATS, check, get, mvr, total, type Cat, type Sel } from "@/lib/parts";
 
 const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 12px", font: "inherit" } as const;
 
-export default function ReviewOrder({ sel, signedIn }: { sel: Sel; signedIn: boolean }) {
+export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signedIn: boolean; onSent?: () => void }) {
   const [open, setOpen] = useState(false);
   const [contact, setContact] = useState({ name: "", phone: "", note: "" });
   const [busy, setBusy] = useState(false);
@@ -21,6 +21,7 @@ export default function ReviewOrder({ sel, signedIn }: { sel: Sel; signedIn: boo
     try {
       await submitOrder(sel, contact);
       setOpen(false);
+      onSent?.();
       setMessage("Sent! Follow it on your Account page.");
     } catch {
       setMessage("Could not send your build. Please try again.");

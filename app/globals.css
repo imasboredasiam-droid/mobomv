@@ -171,3 +171,21 @@ body:has(.dark-page) { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 .review { background: #fff; color: #161616; border-radius: 12px; padding: 16px; }
 .review p { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0; }
 .review h3 { margin-top: 0; }
+
+/* account page */
+body:has(.account-page) { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ee0000' stroke-width='2' opacity='1'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23111111' stroke-width='2' opacity='1'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E"); background-position: 0 0, 120px 115px; }
+.acc-card { max-width: 640px; margin: 32px auto; padding: 24px; background: #fff; color: #222; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.14); overflow-wrap: anywhere; }
+.acc-section, .acc-head { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: inherit; color: inherit; background: #fff; cursor: pointer; }
+.acc-section { margin-top: 14px; padding: 16px; font-weight: 700; border: 2px solid #111; border-radius: 12px; }
+.acc-section[aria-expanded="true"] { border-color: #d00000; color: #d00000; }
+.acc-item { margin-top: 10px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+.acc-head { border: 0; padding: 14px 16px; }
+.acc-head small, .acc-part small { display: block; color: #666; font-weight: 400; }
+.acc-body { padding: 0 16px 16px; }
+.account-3d { position: relative; height: 320px; border-radius: 12px; overflow: hidden; }
+.acc-part { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid #eee; }
+.acc-part b { text-align: right; white-space: nowrap; }
+.acc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; padding: 0; font-size: 12px; }
+.track li { border-top: 5px solid #ddd; padding-top: 6px; color: #777; }
+.track li.done { border-color: #d00000; color: #111; font-weight: 700; }

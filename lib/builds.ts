@@ -1,6 +1,9 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
+  updateDoc,
   getDocs,
   orderBy,
   query,
@@ -52,4 +55,16 @@ export async function getSavedBuilds(): Promise<SavedBuild[]> {
       updatedAt: data.updatedAt,
     };
   });
+}
+
+export async function renameBuild(id: string, name: string) {
+  await updateDoc(doc(userBuildsRef(), id), { name });
+}
+
+export async function updateBuild(id: string, selections: Record<string, string>, totalMvr: number) {
+  await updateDoc(doc(userBuildsRef(), id), { selections, totalMvr, updatedAt: serverTimestamp() });
+}
+
+export async function deleteBuild(id: string) {
+  await deleteDoc(doc(userBuildsRef(), id));
 }

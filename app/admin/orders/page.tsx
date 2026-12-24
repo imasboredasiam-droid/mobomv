@@ -15,6 +15,8 @@ function OrderEditor({ order }: { order: Order }) {
   const [status, setStatus] = useState(order.status);
   const [supply, setSupply] = useState(order.supply ?? {});
   const [message, setMessage] = useState("");
+  const [paid, setPaid] = useState(!!order.paid);
+  const [loaded, setLoaded] = useState(order.status);
   const set = (cat: Cat, change: Partial<Supply>) => {
     setSupply((all) => ({ ...all, [cat]: { ...blank, ...all[cat], ...change } }));
     setMessage("Unsaved changes");
@@ -22,8 +24,8 @@ function OrderEditor({ order }: { order: Order }) {
 
   async function save() {
     setMessage("Saving…");
-    try { await saveOrder(order.id, status, supply); setMessage("Saved."); }
-    catch { setMessage("Could not save."); }
+    try { await saveOrder(order.id, status, supply, paid, loaded); setLoaded(status); setMessage("Saved."); }
+    catch { setMessage("Could not save. The customer may have cancelled: reload the page."); }
   }
 
   return (
@@ -44,6 +46,7 @@ function OrderEditor({ order }: { order: Order }) {
         );
       })}
       <label>Status<select value={status} onChange={(e) => { setStatus(e.target.value); setMessage("Unsaved changes"); }} style={field}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
+      <label style={{ display: "block", margin: "8px 0" }}><input type="checkbox" checked={paid} onChange={(e) => { setPaid(e.target.checked); setMessage("Unsaved changes"); }} /> Customer has paid</label>
       <button className="btn" type="button" onClick={save}>Save order</button>
       <span role="status"> {message}</span>
     </details>

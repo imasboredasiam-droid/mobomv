@@ -1,4 +1,4 @@
-import { addDoc, collection, collectionGroup, doc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, collectionGroup, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { CATS, get, total, type Cat, type Sel } from "@/lib/parts";
 
@@ -8,6 +8,7 @@ export type Supply = { shop: string; price: number | null; delivery: string };
 export type Order = {
   id: string; userId: string; email: string; name: string; phone: string; note: string;
   items: Item[]; total: number; status: string;
+  selections?: Record<string, string>; paid?: boolean;
   supply?: Partial<Record<Cat, Supply>>;
   createdAt?: { toDate(): Date };
 };
@@ -38,9 +39,16 @@ async function fetchOrders(mine: boolean) {
 export const getMyOrders = () => fetchOrders(true);
 export const getAllOrders = () => fetchOrders(false);
 
-export async function saveOrder(id: string, status: string, supply: Order["supply"]) {
+export async function cancelOrder(id: string) {
   const { db } = need();
-  await updateDoc(doc(db, "orders", id), { status, supply: supply ?? {}, updatedAt: serverTimestamp() });
+  await updateDoc(doc(db, "orders", id), { status: "Cancelled", updatedAt: serverTimestamp() });
+}
+
+export async function saveOrder(id: string, status: string, supply: Order["supply"], paid: boolean, loadedStatus: string) {
+  const { db } = need();
+  const current = (await getDoc(doc(db, "orders", id))).data()?.status;
+  if (current !== loadedStatus) throw new Error("changed");
+  await updateDoc(doc(db, "orders", id), { status, supply: supply ?? {}, paid, updatedAt: serverTimestamp() });
 }
 
 // Admin only: every customer's saved builds, with their email.
