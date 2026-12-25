@@ -246,3 +246,9 @@ body:has(.account-page) { background-color: #fff; background-image: url("data:im
 html, body { overflow-x: clip; }
 body { overflow-wrap: anywhere; }
 .hero-grid > * { min-width: 0; }
+
+/* corner chip: one flip on hover, desktop only */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .chip-mark { pointer-events: auto !important; }
+  .chip-mark:hover { animation: chip-flip .7s ease-in-out 1; }
+}

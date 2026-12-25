@@ -72,6 +72,7 @@ export default function Home() {
       <footer className="site-footer">
         <Logo />
         <p>Built in the Maldives. The parts and prices on this site are samples until shops list their own.</p>
+        <p>© 2026 MoboMV. All rights reserved.</p>
       </footer>
     </div>
   );
