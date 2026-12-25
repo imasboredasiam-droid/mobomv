@@ -71,6 +71,7 @@ export default function AdminPage() {
         {allowed === false && user && <p>This account is not an admin. Your user ID: <b>{user.uid}</b></p>}
         {allowed && (
           <>
+            <p><Link href="/admin/shop" className="btn">Manage shop</Link></p>
             <p><Link href="/admin/orders" className="btn">Manage orders and saved builds</Link></p>
             <p><Link href="/admin/messages" className="btn">Edit homepage messages</Link></p>
             <form onSubmit={submit}>

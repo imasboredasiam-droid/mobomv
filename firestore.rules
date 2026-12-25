@@ -68,6 +68,37 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Shop: everyone reads, admins manage, visitors may only add 1 to a counter.
+    match /shop/{id} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks'])
+          && request.resource.data.clicks == resource.data.clicks + 1)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['carts'])
+          && request.resource.data.carts == resource.data.carts + 1);
+    }
+    // Items waiting for approval: only the seller and admins can see them.
+    match /listings/{id} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.photo.size() < 400000;
+      allow update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /shopOrders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Submitted';
+      allow read, update: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     // Users may read and update their own profile document.
     match /users/{userId} {
       allow read, create, update: if request.auth != null

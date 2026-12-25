@@ -252,3 +252,18 @@ body { overflow-wrap: anywhere; }
   .chip-mark { pointer-events: auto !important; }
   .chip-mark:hover { animation: chip-flip .7s ease-in-out 1; }
 }
+
+/* shop, and black account box with white text and red buttons */
+.site-header nav a.shop-link { display: inline-block !important; }
+.shopbox, .account-page .acc-card { background: #0b0b0b !important; color: #fff !important; border: 2px solid #a30000; border-radius: 16px; }
+.shopbox { max-width: 900px; width: calc(100% - 32px); box-sizing: border-box; margin: 32px auto; padding: 24px; }
+.shopbox h1, .shopbox h3, .account-page .acc-card :is(h1, h2, h3, p, small, li, b, .acc-section, .acc-head, .acc-body) { color: #fff !important; }
+.account-page .acc-card :is(.acc-section, .acc-head, .acc-body) { background: #0b0b0b !important; }
+.account-page .acc-card .review, .account-page .acc-card .review * { color: #161616 !important; }
+.shopbox .btn, .account-page .acc-card :is(.btn, .acc-section) { background: #a30000 !important; color: #fff !important; margin: 0 8px 8px 0; cursor: pointer; }
+.shopbox .btn[aria-pressed="true"] { outline: 2px solid #fff; }
+.shopbox .btn:disabled { opacity: .6; }
+.shopgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.shopgrid article { border: 1px solid #5a0000; border-radius: 12px; padding: 12px; }
+.shopgrid img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
+:is(.shopbox, .account-dark) form :is(input, textarea) { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 10px; font: inherit; }
