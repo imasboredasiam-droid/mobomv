@@ -57,11 +57,11 @@ export default function ShopPage() {
   const signIn = <p><Link href="/account">Sign in</Link> to continue.</p>;
 
   return (
-    <div className="account-page">
+    <div>
       <SiteHeader />
-      <main className="shopbox">
+      <main className="card wide">
         <h1>Shop</h1>
-        <p>{["Shop", "Cart", "Sell", ...(orders.length ? ["My orders"] : []), ...(subs.length || mine.length ? ["My shop"] : [])].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</p>
+        <div className="tabs">{["Shop", "Cart", "Sell", ...(orders.length ? ["My orders"] : []), ...(subs.length || mine.length ? ["My shop"] : [])].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</div>
         <p role="status">{msg}</p>
         {tab === "Shop" && (
           <div className="shopgrid">
@@ -70,10 +70,12 @@ export default function ShopPage() {
               <article key={i.id}>
                 <img src={i.photo || "/chip.svg"} alt={i.name} />
                 <h3>{i.name}</h3>
-                <p>{mvr(i.price)}</p>
+                <p className="price">{mvr(i.price)}</p>
                 {open === i.id && <p>{i.note}</p>}
+                <div className="row-actions">
                 <button className="btn" onClick={() => { if (open !== i.id) bump(i.id, "clicks", user?.uid); setOpen(open === i.id ? "" : i.id); }}>Details</button>
-                <button className="btn" disabled={i.sold || cart.includes(i.id) || inCart.length >= MAX_CART} onClick={() => { save([...inCart.map((c) => c.id), i.id]); bump(i.id, "carts", user?.uid); }}>{i.sold ? "Sold" : cart.includes(i.id) ? "In cart" : inCart.length >= MAX_CART ? "Cart full" : "Add to cart"}</button>
+                <button className="btn primary" disabled={i.sold || cart.includes(i.id) || inCart.length >= MAX_CART} onClick={() => { save([...inCart.map((c) => c.id), i.id]); bump(i.id, "carts", user?.uid); }}>{i.sold ? "Sold" : cart.includes(i.id) ? "In cart" : inCart.length >= MAX_CART ? "Cart full" : "Add to cart"}</button>
+                </div>
               </article>
             ))}
           </div>
@@ -86,7 +88,7 @@ export default function ShopPage() {
                 <p><b>Total: {mvr(total)}</b></p>
                 <input name="name" placeholder="Your name" required maxLength={60} />
                 <input name="phone" type="tel" placeholder="Phone number" required maxLength={20} />
-                <button className="btn">Send order</button>
+                <button className="btn primary">Send order</button>
               </form>
             )}
           </>
@@ -98,7 +100,7 @@ export default function ShopPage() {
             <textarea name="note" placeholder="Condition and details" required maxLength={300} />
             <input name="phone" type="tel" placeholder="Phone number (only MoboMV sees it)" required maxLength={20} />
             <label>Photo<input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await shrink(f).catch(() => "")); }} /></label>
-            <button className="btn">Submit for approval</button>
+            <button className="btn primary">Submit for approval</button>
           </form>
         ))}
         {tab === "My orders" && orders.map((o) => (

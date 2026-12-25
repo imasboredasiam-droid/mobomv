@@ -2,12 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
 import { addSlide, getSlides, removeSlide, updateSlide, type Slide } from "@/lib/slides";
 
-const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
 const empty = { title: "", text: "", seconds: 6 };
 
 export default function MessagesPage() {
@@ -49,22 +49,24 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="dark-page">
-      <section className="account-dark">
+    <>
+    <SiteHeader />
+    <main>
+      <section className="card">
         <h1>Homepage messages</h1>
-        <p><Link href="/admin" style={{ color: "#fff" }}>Back to admin</Link></p>
+        <p><Link href="/admin" className="back-link">← Back to admin</Link></p>
         {allowed === null && <p>Checking access…</p>}
         {allowed === false && <p>Sign in with an admin account.</p>}
         {allowed && (
           <>
-            <form onSubmit={submit}>
-              <label>Big line<input required maxLength={60} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={field} /></label>
-              <label>Small text<textarea required maxLength={200} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} style={field} /></label>
-              <label>Seconds to show<input type="number" required min={3} max={60} value={form.seconds || ""} onChange={(e) => setForm({ ...form, seconds: Number(e.target.value) })} style={field} /></label>
-              <button className="btn" type="submit">{editing ? "Save changes" : "Add message"}</button>
+            <form onSubmit={submit} className="subcard">
+              <label>Big line<input required maxLength={60} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+              <label>Small text<textarea required maxLength={200} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></label>
+              <label>Seconds to show<input type="number" required min={3} max={60} value={form.seconds || ""} onChange={(e) => setForm({ ...form, seconds: Number(e.target.value) })} /></label>
+              <button className="btn primary" type="submit">{editing ? "Save changes" : "Add message"}</button>
               {editing && <> <button className="btn" type="button" onClick={reset}>Cancel</button></>}
             </form>
-            <div className="builds-panel">
+            <div className="subcard">
               <h2>Messages</h2>
               {!slides.length && <p>None yet, so the homepage shows the original headline.</p>}
               {slides.map((s) => (
@@ -79,6 +81,7 @@ export default function MessagesPage() {
         )}
         <p role="status">{status}</p>
       </section>
-    </div>
+    </main>
+    </>
   );
 }

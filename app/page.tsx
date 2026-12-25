@@ -23,14 +23,14 @@ const parts = [
 
 export default function Home() {
   return (
-    <div className="account-page home">
+    <div className="home">
       <SiteHeader />
       <CornerAd />
       <div className="hero">
         <section className="hero-grid">
           <div className="hero-copy">
             <HeroText />
-            <Link href="/builder" className="btn big">Start a build</Link>
+            <Link href="/builder" className="btn primary big">Start a build</Link>
           </div>
           <div className="hero-3d frame" aria-hidden="true"><HeroPreview /></div>
         </section>

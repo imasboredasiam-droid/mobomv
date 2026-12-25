@@ -5,7 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
-import { CATS, DEFAULT_SEL, check, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
 import ChipLoader from "./ChipLoader";
@@ -66,6 +66,7 @@ export default function Builder() {
     setSaveMessage(`Editing ${build.name}.`);
   }
   const { list, bad, problems } = check(sel);
+  const draw = powerDraw(sel), need = powerNeed(sel), psu = get(sel, "psu").w!;
   const status = problems ? `${problems} ${problems > 1 ? "problems" : "problem"} to fix` : "All parts fit";
   return (
     <div className="builder">
@@ -78,45 +79,67 @@ export default function Builder() {
         <p className="stage-hint">Drag to rotate. Pinch or scroll to zoom.</p>
       </div>
       <aside className="panel">
-        <ul className="checks" aria-label="Compatibility checks">
-          {list.map((x, i) => (
-            <li key={i} className={x.ok ? "ok" : "no"}>
-              <span className="ic">{x.ok ? <CheckIcon /> : <AlertIcon />}</span>
-              <span>{x.ok ? x.text : <><b>{x.title}: doesn’t fit.</b> {x.text}</>}</span>
-            </li>
+        <div className="panel-parts">
+          {problems > 0 && (
+            <ul className="checks" aria-label="Problems to fix">
+              {list.filter((x) => !x.ok).map((x, i) => (
+                <li key={i} className="no">
+                  <span className="ic"><AlertIcon /></span>
+                  <span><b>{x.title}: doesn’t fit.</b> {x.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <details className="checks-all">
+            <summary>See all {list.length} checks</summary>
+            <ul className="checks" aria-label="Compatibility checks">
+              {list.map((x, i) => (
+                <li key={i}>
+                  <span className="ic">{x.ok ? <CheckIcon /> : <AlertIcon />}</span>
+                  <span>{x.text}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          {(Object.keys(CATS) as Cat[]).map((c) => (
+            <fieldset key={c} className="group">
+              <legend>{CATS[c].t}</legend>
+              {CATS[c].o.map((o) => {
+                const on = sel[c] === o.id;
+                return (
+                  <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
+                    <i className="dot" aria-hidden="true" />
+                    <span className="opt-text"><b>{o.n}</b><small>{o.s}</small></span>
+                    <em>{mvr(o.p)}</em>
+                  </button>
+                );
+              })}
+            </fieldset>
           ))}
-        </ul>
-        {(Object.keys(CATS) as Cat[]).map((c) => (
-          <fieldset key={c} className="group">
-            <legend>{CATS[c].t}</legend>
-            {CATS[c].o.map((o) => {
-              const on = sel[c] === o.id;
-              return (
-                <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
-                  <i className="dot" aria-hidden="true" />
-                  <span className="opt-text"><b>{o.n}</b><small>{o.s}</small></span>
-                  <em>{mvr(o.p)}</em>
-                </button>
-              );
-            })}
-          </fieldset>
-        ))}
-        <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
-        <ReviewOrder sel={sel} signedIn={!!userEmail} />
-        <section className="group" aria-label="Save your build">
-          <h2>{userEmail ? `Signed in as ${userEmail}` : "Save your build"}</h2>
-          {userEmail ? (
-            <>
-              <button type="button" className="opt on" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : editId ? "Save changes" : "Save this build"}</button>
-              {saved.length > 0 && <div>
-                <p>Saved builds</p>
-                {saved.map((build) => <button type="button" className="opt" key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
-              </div>}
-            </>
-          ) : authReady ? <p><Link href="/account">Sign in or create an account</Link> to save your build.</p> : <p>Checking your account…</p>}
-          {saveMessage && <p role="status">{saveMessage}</p>}
-        </section>
-        <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. The 3D view is a simplified drawing, not the exact product.</p>
+          {userEmail && saved.length > 0 && (
+            <section className="group" aria-label="Your saved builds">
+              <h2>Your saved builds</h2>
+              {saved.map((build) => <button type="button" className={"opt" + (build.id === editId ? " on" : "")} key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
+            </section>
+          )}
+          <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. The 3D view is a simplified drawing, not the exact product.</p>
+        </div>
+
+        <div className="summary">
+          <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
+          <div className="power"><span>Power draw (estimate)</span><b>~{draw}W · PSU {psu}W</b></div>
+          <div className="power-bar" aria-hidden="true"><i className={psu < need ? "over" : ""} style={{ width: `${Math.min(100, Math.round((draw / psu) * 100))}%` }} /></div>
+          <div className="summary-actions">
+            <div className="wide"><ReviewOrder sel={sel} signedIn={!!userEmail} /></div>
+            {userEmail ? (
+              <button type="button" className="btn wide" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : editId ? "Save changes" : "Save this build"}</button>
+            ) : authReady ? (
+              <Link href="/account" className="btn wide">Sign in to save this build</Link>
+            ) : null}
+          </div>
+          {saveMessage && <p className="signed-in" role="status">{saveMessage}</p>}
+          {userEmail && <p className="signed-in">Signed in as {userEmail}</p>}
+        </div>
       </aside>
     </div>
   );

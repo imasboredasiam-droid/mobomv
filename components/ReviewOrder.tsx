@@ -5,7 +5,6 @@ import Link from "next/link";
 import { submitOrder } from "@/lib/orders";
 import { CATS, check, get, mvr, total, type Cat, type Sel } from "@/lib/parts";
 
-const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 12px", font: "inherit" } as const;
 
 export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signedIn: boolean; onSent?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -31,9 +30,9 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
   }
 
   return (
-    <section className="group">
+    <section>
       {!open ? (
-        <button type="button" className="opt on" disabled={problems > 0} onClick={() => { setOpen(true); setMessage(""); }}>
+        <button type="button" className="btn primary wide" style={{ width: "100%" }} disabled={problems > 0} onClick={() => { setOpen(true); setMessage(""); }}>
           {problems ? "Fix the problems above to continue" : "Review and send to shop"}
         </button>
       ) : (
@@ -46,13 +45,13 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
           <small>Nothing is charged here. Final prices are confirmed with you.</small>
           {signedIn ? (
             <form onSubmit={submit}>
-              <label>Your name<input required maxLength={60} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} style={field} /></label>
-              <label>Phone number<input required type="tel" minLength={7} maxLength={20} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} style={field} /></label>
-              <label>Note (optional)<textarea maxLength={300} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} style={field} /></label>
-              <button className="btn" type="submit" disabled={busy || problems > 0}>{busy ? "Sending…" : "Send for review"}</button>
+              <label>Your name<input required maxLength={60} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></label>
+              <label>Phone number<input required type="tel" minLength={7} maxLength={20} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></label>
+              <label>Note (optional)<textarea maxLength={300} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} /></label>
+              <button className="btn primary" type="submit" disabled={busy || problems > 0}>{busy ? "Sending…" : "Send for review"}</button>
             </form>
           ) : <p><Link href="/account">Sign in</Link> to send this build.</p>}
-          <button type="button" onClick={() => setOpen(false)}>Back</button>
+          <button type="button" className="btn" style={{ marginTop: 10 }} onClick={() => setOpen(false)}>Back</button>
         </div>
       )}
       {message && <p role="status">{message}</p>}

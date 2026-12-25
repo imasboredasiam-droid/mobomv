@@ -12,7 +12,7 @@ export default function SiteHeader() {
         <Link href="/#shops" className="wide-only">For shops</Link>
         <Link href="/shop" className="shop-link">Shop</Link>
         <Link href="/account">Account</Link>
-        <Link href="/builder" className="btn"><span className="wide-only">Open the builder</span><span className="phone-only">Builder</span></Link>
+        <Link href="/builder" className="btn primary"><span className="wide-only">Open the builder</span><span className="phone-only">Builder</span></Link>
       </nav>
     </header>
   );

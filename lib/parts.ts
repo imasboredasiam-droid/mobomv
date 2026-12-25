@@ -89,11 +89,15 @@ export function check(sel: Sel) {
   if (l.rad) add(radOk, "Cooling", `${l.rad} mm radiator fits the case`, `Case can’t hold a ${l.rad} mm radiator`, ["cooler", "case"]);
   else if (l.tall) add(l.tall <= k.coolMax!, "Cooling", `Cooler fits (${l.tall} of ${k.coolMax} mm)`, `Cooler too tall: ${l.tall} mm, max ${k.coolMax} mm`, ["cooler", "case"]);
   add(k.psus!.includes(u.ff!), "Power supply size", `${u.ff} power supply fits the case`, `Case needs an ${k.psus!.join(" or ")} power supply, this one is ${u.ff}`, ["psu", "case"]);
-  // 100W for everything else, 20% spare, rounded up, and never below the card maker's advice.
-  const need = Math.max(g.minPsu!, Math.ceil(((c.w! + g.w! + 100) * 1.2) / 50) * 50);
+  const need = powerNeed(sel);
   add(u.w! >= need, "Power", `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
   return { list, bad, problems: list.filter((x) => !x.ok).length };
 }
+
+// Rough power draw: processor + graphics card + 100W for everything else.
+export const powerDraw = (sel: Sel) => get(sel, "cpu").w! + get(sel, "gpu").w! + 100;
+// Power supply to recommend: 20% spare, rounded up to 50W, never below the card maker's advice.
+export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu!, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
 
 export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, 0);
 export const mvr = (n: number) => "MVR " + n.toLocaleString("en-US");

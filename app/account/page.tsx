@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Account | MoboMV" };
 
 export default function AccountPage() {
   return (
-    <div className="account-page">
+    <div>
       <SiteHeader />
       <main><AuthPanel /></main>
     </div>

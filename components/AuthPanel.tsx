@@ -109,25 +109,16 @@ export default function AuthPanel() {
     }
   }
 
-  const shell: React.CSSProperties = {
-    maxWidth: 440, margin: "40px auto", padding: 24, border: "1px solid #e5d5d5",
-    borderRadius: 12, background: "#fff", color: "#201919",
-  };
-  const field: React.CSSProperties = {
-    display: "block", width: "100%", boxSizing: "border-box", padding: "12px 14px",
-    marginTop: 7, marginBottom: 16, border: "1px solid #cdbbbb", borderRadius: 7,
-    font: "inherit",
-  };
 
   if (!firebaseConfigured) {
-    return <section style={shell}><h1>Account setup</h1><p>Firebase connection details still need to be added to the Vercel environment variables.</p></section>;
+    return <section className="card" style={{ maxWidth: 460 }}><h1>Account setup</h1><p>Firebase connection details still need to be added to the Vercel environment variables.</p></section>;
   }
 
-  if (!ready) return <section style={shell}><p role="status">Loading your account…</p></section>;
+  if (!ready) return <section className="card" style={{ maxWidth: 460 }}><p role="status">Loading your account…</p></section>;
 
   if (user) {
     return (
-      <section className="acc-card">
+      <section className="card acc-card">
         <h1>Your MoboMV account</h1>
         <p>Signed in as <strong>{user.email}</strong></p>
         {user.metadata.creationTime && <p>Member since {new Date(user.metadata.creationTime).toLocaleDateString()}</p>}
@@ -139,23 +130,23 @@ export default function AuthPanel() {
   }
 
   return (
-    <section style={shell}>
+    <section className="card" style={{ maxWidth: 460 }}>
       <h1>{mode === "signup" ? "Create your account" : "Sign in to MoboMV"}</h1>
       <p>Save your PC builds and come back to them later.</p>
       <form onSubmit={submit}>
-        <label>Email<input style={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label>Password<input style={field} type="password" minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label>Password<input type="password" minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        <button className="btn" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
+        <button className="btn primary" type="submit" disabled={busy} style={{ width: "100%" }}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
       <p><button className="btn" type="button" onClick={signInWithGoogle} disabled={busy} style={{ width: "100%" }}>Continue with Google</button></p>
       {mode === "signin" && (
-        <p><button type="button" onClick={resetPassword} disabled={busy} style={{ border: 0, background: "none", padding: 0, color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>Forgot password?</button></p>
+        <p><button type="button" onClick={resetPassword} disabled={busy} className="link-btn">Forgot password?</button></p>
       )}
       <p style={{ marginTop: 18 }}>
         {mode === "signup" ? "Already have an account?" : "New to MoboMV?"}{" "}
-        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setNotice(""); }} style={{ border: 0, background: "none", color: "#a52626", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>
+        <button type="button" onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); setNotice(""); }} className="link-btn">
           {mode === "signup" ? "Sign in" : "Create an account"}
         </button>
       </p>

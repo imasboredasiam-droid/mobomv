@@ -2,12 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { imageLink } from "@/lib/images";
 import { addAd, getAds, isAdmin, removeAd, updateAd, type Ad } from "@/lib/ads";
 
-const field = { display: "block", width: "100%", padding: 10, margin: "6px 0 14px", font: "inherit" } as const;
 const empty = { shop: "", message: "", url: "", image: "", logo: "", sponsored: true, seconds: 5 };
 
 export default function AdminPage() {
@@ -63,29 +63,34 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="dark-page">
-      <section className="account-dark">
+    <>
+    <SiteHeader />
+    <main>
+      <section className="card">
         <h1>Admin</h1>
         {allowed === null && <p>Checking access…</p>}
-        {allowed === false && !user && <p><Link href="/account" style={{ color: "#fff" }}>Sign in</Link> with an admin account.</p>}
+        {allowed === false && !user && <p><Link href="/account">Sign in</Link> with an admin account.</p>}
         {allowed === false && user && <p>This account is not an admin. Your user ID: <b>{user.uid}</b></p>}
         {allowed && (
           <>
-            <p><Link href="/admin/shop" className="btn">Manage shop</Link></p>
-            <p><Link href="/admin/orders" className="btn">Manage orders and saved builds</Link></p>
-            <p><Link href="/admin/messages" className="btn">Edit homepage messages</Link></p>
-            <form onSubmit={submit}>
-              <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} style={field} /></label>
-              <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} style={field} /></label>
-              <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} style={field} /></label>
-              <label>Shop logo (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} style={field} /></label>
-              <label>Ad image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={field} /></label>
-              <label>Seconds to show in the top strip<input type="number" required min={2} max={60} value={form.seconds || ""} onChange={(e) => setForm({ ...form, seconds: Number(e.target.value) })} style={field} /></label>
+            <div className="row-actions">
+              <Link href="/admin/shop" className="btn">Manage shop</Link>
+              <Link href="/admin/orders" className="btn">Orders and saved builds</Link>
+              <Link href="/admin/messages" className="btn">Homepage messages</Link>
+            </div>
+            <h2>Shop ads</h2>
+            <form className="subcard" onSubmit={submit}>
+              <label>Shop name<input required maxLength={40} value={form.shop} onChange={(e) => setForm({ ...form, shop: e.target.value })} /></label>
+              <label>Short message<input required maxLength={80} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
+              <label>Link<input required type="url" placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></label>
+              <label>Shop logo (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} /></label>
+              <label>Ad image (optional)<input placeholder="https://i.imgur.com/abc1234.png" pattern="(https://|/ads/).+" title="Start with https:// or /ads/" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} /></label>
+              <label>Seconds to show in the top strip<input type="number" required min={2} max={60} value={form.seconds || ""} onChange={(e) => setForm({ ...form, seconds: Number(e.target.value) })} /></label>
               <label style={{ display: "block", marginBottom: 14 }}><input type="checkbox" checked={form.sponsored} onChange={(e) => setForm({ ...form, sponsored: e.target.checked })} /> Show “Sponsored” label</label>
-              <button className="btn" type="submit">{editing ? "Save changes" : "Add ad"}</button>
+              <button className="btn primary" type="submit">{editing ? "Save changes" : "Add ad"}</button>
               {editing && <> <button className="btn" type="button" onClick={stopEditing}>Cancel</button></>}
             </form>
-            <div className="builds-panel">
+            <div className="subcard">
               <h2>Live ads</h2>
               {!ads.length && <p>No ads yet.</p>}
               {ads.map((ad) => (
@@ -100,6 +105,7 @@ export default function AdminPage() {
         )}
         <p role="status">{status}</p>
       </section>
-    </div>
+    </main>
+    </>
   );
 }
