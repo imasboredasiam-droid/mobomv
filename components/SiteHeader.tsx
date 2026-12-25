@@ -6,12 +6,13 @@ export default function SiteHeader() {
     <header className="site-header">
       <Link href="/" aria-label="MoboMV home"><Logo /></Link>
       <nav aria-label="Main">
-        <Link href="/#checks">What it checks</Link>
-        <Link href="/#parts">Parts</Link>
-        <Link href="/#shops">For shops</Link>
+        <Link href="/" className="phone-only">Home</Link>
+        <Link href="/#checks" className="wide-only">What it checks</Link>
+        <Link href="/#parts" className="wide-only">Parts</Link>
+        <Link href="/#shops" className="wide-only">For shops</Link>
         <Link href="/shop" className="shop-link">Shop</Link>
         <Link href="/account">Account</Link>
-        <Link href="/builder" className="btn">Open the builder</Link>
+        <Link href="/builder" className="btn"><span className="wide-only">Open the builder</span><span className="phone-only">Builder</span></Link>
       </nav>
     </header>
   );

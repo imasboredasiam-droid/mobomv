@@ -4,7 +4,8 @@ import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
-import { bump, getItems, getListings, getMyItems, placeOrder, shrink, submitListing, type Item, type Listing } from "@/lib/shop";
+import { mvr } from "@/lib/parts";
+import { bump, getItems, getListings, getMyItems, getShopOrders, MAX_CART, placeOrder, shrink, submitListing, type Item, type Listing, type ShopOrder } from "@/lib/shop";
 
 export default function ShopPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -12,6 +13,7 @@ export default function ShopPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [mine, setMine] = useState<Item[]>([]);
   const [subs, setSubs] = useState<Listing[]>([]);
+  const [orders, setOrders] = useState<ShopOrder[]>([]);
   const [cart, setCart] = useState<string[]>([]);
   const [open, setOpen] = useState("");
   const [photo, setPhoto] = useState("");
@@ -23,13 +25,14 @@ export default function ShopPage() {
     if (auth) return onAuthStateChanged(auth, setUser);
   }, []);
   useEffect(() => {
-    if (!user) { setMine([]); setSubs([]); return; }
+    if (!user) { setMine([]); setSubs([]); setOrders([]); return; }
     getMyItems(user.uid).then(setMine).catch(() => {});
     getListings(user.uid).then(setSubs).catch(() => {});
+    getShopOrders(user.uid).then(setOrders).catch(() => {});
   }, [user, tab]);
 
   const save = (c: string[]) => { setCart(c); try { localStorage.setItem("cart", JSON.stringify(c)); } catch {} };
-  const inCart = items.filter((i) => cart.includes(i.id));
+  const inCart = items.filter((i) => cart.includes(i.id) && !i.sold);
   const total = inCart.reduce((t, i) => t + i.price, 0);
 
   async function send(e: FormEvent<HTMLFormElement>, sell: boolean) {
@@ -45,7 +48,11 @@ export default function ShopPage() {
       form.reset(); setPhoto("");
       setMsg(sell ? "Sent. MoboMV will check it before it appears in the shop." : "Order sent. MoboMV will contact you.");
       if (sell) setSubs(await getListings(user!.uid));
-    } catch { setMsg("That did not work. Please try again."); }
+      else setOrders(await getShopOrders(user!.uid));
+    } catch {
+      setMsg("That did not work. A price may have changed or an item may have sold. Check your cart and try again.");
+      getItems().then(setItems).catch(() => {});
+    }
   }
   const signIn = <p><Link href="/account">Sign in</Link> to continue.</p>;
 
@@ -54,29 +61,29 @@ export default function ShopPage() {
       <SiteHeader />
       <main className="shopbox">
         <h1>Shop</h1>
-        <p>{["Shop", "Cart", "Sell", ...(subs.length || mine.length ? ["My shop"] : [])].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</p>
+        <p>{["Shop", "Cart", "Sell", ...(orders.length ? ["My orders"] : []), ...(subs.length || mine.length ? ["My shop"] : [])].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</p>
         <p role="status">{msg}</p>
         {tab === "Shop" && (
           <div className="shopgrid">
-            {!items.length && <p>No items yet.</p>}
+            {!items.length && !msg && <p>No items yet.</p>}
             {items.map((i) => (
               <article key={i.id}>
                 <img src={i.photo || "/chip.svg"} alt={i.name} />
                 <h3>{i.name}</h3>
-                <p>MVR {i.price}</p>
+                <p>{mvr(i.price)}</p>
                 {open === i.id && <p>{i.note}</p>}
-                <button className="btn" onClick={() => { if (open !== i.id) bump(i.id, "clicks"); setOpen(open === i.id ? "" : i.id); }}>Details</button>
-                <button className="btn" disabled={cart.includes(i.id)} onClick={() => { save([...cart, i.id]); bump(i.id, "carts"); }}>{cart.includes(i.id) ? "In cart" : "Add to cart"}</button>
+                <button className="btn" onClick={() => { if (open !== i.id) bump(i.id, "clicks", user?.uid); setOpen(open === i.id ? "" : i.id); }}>Details</button>
+                <button className="btn" disabled={i.sold || cart.includes(i.id) || inCart.length >= MAX_CART} onClick={() => { save([...inCart.map((c) => c.id), i.id]); bump(i.id, "carts", user?.uid); }}>{i.sold ? "Sold" : cart.includes(i.id) ? "In cart" : inCart.length >= MAX_CART ? "Cart full" : "Add to cart"}</button>
               </article>
             ))}
           </div>
         )}
         {tab === "Cart" && (
           <>
-            {inCart.map((i) => <p key={i.id}>{i.name}: MVR {i.price} <button className="btn" onClick={() => save(cart.filter((c) => c !== i.id))}>Remove</button></p>)}
+            {inCart.map((i) => <p key={i.id}>{i.name}: {mvr(i.price)} <button className="btn" onClick={() => save(cart.filter((c) => c !== i.id))}>Remove</button></p>)}
             {!inCart.length ? <p>Your cart is empty.</p> : !user ? signIn : (
               <form onSubmit={(e) => send(e, false)}>
-                <p><b>Total: MVR {total}</b></p>
+                <p><b>Total: {mvr(total)}</b></p>
                 <input name="name" placeholder="Your name" required maxLength={60} />
                 <input name="phone" type="tel" placeholder="Phone number" required maxLength={20} />
                 <button className="btn">Send order</button>
@@ -94,10 +101,13 @@ export default function ShopPage() {
             <button className="btn">Submit for approval</button>
           </form>
         ))}
+        {tab === "My orders" && orders.map((o) => (
+          <p key={o.id}><b>{o.status}</b>: {o.items.map((i) => i.name).join(", ")}. Total {mvr(o.total)}</p>
+        ))}
         {tab === "My shop" && (!user ? signIn : (
           <>
             {!subs.length && !mine.length && <p>You have not submitted anything yet.</p>}
-            {mine.map((i) => <p key={i.id}><b>{i.name}</b> (MVR {i.price}): {i.clicks} clicks, {i.carts} add to carts</p>)}
+            {mine.map((i) => <p key={i.id}><b>{i.name}</b> ({mvr(i.price)}{i.sold ? ", sold" : ""}): {i.clicks} clicks, {i.carts} add to carts</p>)}
             {subs.filter((s) => !mine.some((i) => i.id === s.id)).map((s) => <p key={s.id}>{s.name}: {s.status === "Approved" ? "Removed from shop" : s.status}</p>)}
           </>
         ))}

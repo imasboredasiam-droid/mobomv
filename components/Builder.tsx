@@ -5,7 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
-import { CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, DEFAULT_SEL, check, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
 import ChipLoader from "./ChipLoader";
@@ -33,7 +33,7 @@ export default function Builder() {
           const wanted = new URLSearchParams(window.location.search).get("build");
           const found = builds.find((b) => b.id === wanted);
           if (found) {
-            setSel({ ...DEFAULT_SEL, ...found.selections } as Sel);
+            setSel(toSel(found.selections));
             setEditId(found.id);
             setSaveMessage(`Editing ${found.name}.`);
           }
@@ -61,7 +61,7 @@ export default function Builder() {
   }
 
   function loadBuild(build: SavedBuild) {
-    setSel({ ...DEFAULT_SEL, ...build.selections } as Sel);
+    setSel(toSel(build.selections));
     setEditId(build.id);
     setSaveMessage(`Editing ${build.name}.`);
   }
@@ -116,7 +116,7 @@ export default function Builder() {
           ) : authReady ? <p><Link href="/account">Sign in or create an account</Link> to save your build.</p> : <p>Checking your account…</p>}
           {saveMessage && <p role="status">{saveMessage}</p>}
         </section>
-        <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. Case model: <a href="https://sketchfab.com/3d-models/lain-li-pc-case-01c658e1f7f34a0b9e99ab45b987206b">Lain Li PC Case</a> by TCF, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed.</p>
+        <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. The 3D view is a simplified drawing, not the exact product.</p>
       </aside>
     </div>
   );

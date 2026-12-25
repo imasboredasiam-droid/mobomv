@@ -4,7 +4,7 @@ import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { addItem, approve, editItem, getItems, getListings, getShopOrders, reject, removeItem, setOrderStatus, shrink, type Item, type Listing, type ShopOrder } from "@/lib/shop";
+import { addItem, approve, editItem, getItems, getListings, getShopOrders, reject, removeItem, setOrderStatus, setSold, shrink, type Item, type Listing, type ShopOrder } from "@/lib/shop";
 
 type Fields = { name: string; price: number; note: string; photo: string };
 
@@ -72,8 +72,9 @@ export default function AdminShop() {
             <h2>Live items</h2>
             {items.map((i) => (
               <details key={i.id}>
-                <summary>{i.name} (MVR {i.price})</summary>
+                <summary>{i.name} (MVR {i.price}){i.sold && " · Sold"}</summary>
                 <Editor start={i} label="Save changes" onSave={(f) => run(() => editItem(i.id, f))} />
+                <button className="btn" onClick={() => run(() => setSold(i.id, !i.sold))}>{i.sold ? "Put back on sale" : "Mark as sold"}</button>{" "}
                 <button className="btn" onClick={() => run(() => removeItem(i.id))}>Remove from shop</button>
               </details>
             ))}

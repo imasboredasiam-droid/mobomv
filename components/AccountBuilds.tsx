@@ -6,7 +6,7 @@ import Link from "next/link";
 import ReviewOrder from "./ReviewOrder";
 import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib/builds";
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
-import { CATS, DEFAULT_SEL, get, mvr, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, get, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
 
 import ChipLoader from "./ChipLoader";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
@@ -66,7 +66,7 @@ export default function AccountBuilds() {
           {!builds && <p>Loading…</p>}
           {builds?.length === 0 && <p>No saved builds yet. <Link href="/builder">Build your first PC</Link>.</p>}
           {builds?.map((build) => {
-            const sel = { ...DEFAULT_SEL, ...build.selections } as Sel;
+            const sel = toSel(build.selections);
             return (
               <Row key={build.id} open={openId === build.id} onToggle={() => toggle(build.id)} title={build.name} sub={mvr(total(sel))}>
                 <View3D sel={sel} />
@@ -104,7 +104,7 @@ export default function AccountBuilds() {
                 {order.status === "Cancelled" ? <p><b>This order was cancelled.</b></p> : (
                   <ol className="track">{STEPS.map((s, i) => <li key={s} className={i <= step ? "done" : ""} aria-current={i === step ? "step" : undefined}>{s}</li>)}</ol>
                 )}
-                <View3D sel={{ ...DEFAULT_SEL, ...order.selections } as Sel} />
+                <View3D sel={toSel(order.selections)} />
                 {order.items.map((item) => {
                   const s = order.supply?.[item.cat];
                   return (

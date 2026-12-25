@@ -10,14 +10,15 @@ const checks = [
   ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
   ["Memory type", "DDR4 and DDR5 sticks do not swap. The board takes one or the other."],
   ["Board size", "ATX, micro-ATX and mini-ITX boards need a case built for them."],
-  ["Graphics card length", "Big cards like the RTX 5090 can be longer than the case allows."],
-  ["Power", "The power supply has to cover the processor and graphics card with room to spare."],
+  ["Graphics card size", "Big cards like the RTX 5090 can be too long or too thick for the case."],
+  ["Cooling", "Tall air coolers and big radiators only fit in some cases."],
+  ["Power", "The power supply has to fit the case and cover the processor and graphics card with room to spare."],
 ];
 
 const parts = [
   ["Processor", "In the builder"], ["Motherboard", "In the builder"], ["Memory", "In the builder"],
   ["Graphics card", "In the builder"], ["Power supply", "In the builder"], ["Case", "In the builder"],
-  ["Storage", "Coming next"], ["Cooling", "Coming next"],
+  ["Storage", "In the builder"], ["Cooling", "In the builder"],
 ];
 
 export default function Home() {
@@ -38,7 +39,7 @@ export default function Home() {
       <main>
         <section className="redband" id="checks">
           <div className="cream-card">
-            <h2>Five things it checks for you</h2>
+            <h2>What it checks for you</h2>
             <dl className="rules">
               {checks.map(([t, d]) => (
                 <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
