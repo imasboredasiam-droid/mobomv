@@ -234,3 +234,10 @@ body:has(.account-page) { background-color: #fff; background-image: url("data:im
 .account-page.home .hero-slides p { color: #c40000; }
 @media (prefers-reduced-motion: reduce) { .hero-slides > div { transition: none; } }
 .account-page.home .hero-copy { border: 2px solid #a30000; }
+
+/* chip mark and loader in 3D viewers */
+.chip-mark { position: absolute; top: 12px; right: 12px; opacity: .6; pointer-events: none; }
+.chip-loader { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.chip-loader img { animation: chip-flip 1.4s linear infinite; }
+@keyframes chip-flip { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chip-loader img { animation: none; } }

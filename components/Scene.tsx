@@ -1,8 +1,9 @@
 "use client";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF, useProgress } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
+import ChipLoader from "./ChipLoader";
 import { check, get, type Sel } from "@/lib/parts";
 
 type V3 = [number, number, number];
@@ -83,8 +84,11 @@ export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }
   // How far the PC sits above the middle of the view. Bigger is higher.
   const [lift, setLift] = useState(1);
     useEffect(() => setLift(window.matchMedia("(max-width: 860px)").matches ? 0 : 0), []);
+  const [created, setCreated] = useState(false);
+  const loading = useProgress((s) => s.active);
   return (
-    <Canvas camera={{ position: [4, 1.2, 13], fov: 38 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
+    <div>
+    <Canvas onCreated={() => setCreated(true)} camera={{ position: [4, 1.2, 13], fov: 38 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
       <ambientLight intensity={1.1} />
       <directionalLight position={[6, 7, 9]} intensity={1.6} />
       <directionalLight position={[-6, -2, 5]} intensity={0.6} />
@@ -93,5 +97,7 @@ export default function Scene({ sel, spin = true }: { sel: Sel; spin?: boolean }
       </group>
       <OrbitControls enablePan={false} minDistance={7} maxDistance={20} autoRotate={spin && !calm} autoRotateSpeed={0.7} />
     </Canvas>
+      {!created || loading ? <ChipLoader /> : <img className="chip-mark" src="/chip.svg" alt="" width={36} height={36} />}
+    </div>
   );
 }

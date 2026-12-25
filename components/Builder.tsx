@@ -8,7 +8,8 @@ import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/b
 import { CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
-const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null });
+import ChipLoader from "./ChipLoader";
+const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 
 export default function Builder() {
   const [sel, setSel] = useState<Sel>(DEFAULT_SEL);

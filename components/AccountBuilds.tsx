@@ -8,7 +8,8 @@ import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
 import { CATS, DEFAULT_SEL, get, mvr, total, type Cat, type Sel } from "@/lib/parts";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => null });
+import ChipLoader from "./ChipLoader";
+const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 const STEPS = ["Submitted", "Reviewing", "Ordered", "Delivered"];
 const cats = Object.keys(CATS) as Cat[];
 
