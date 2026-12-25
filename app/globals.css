@@ -273,3 +273,21 @@ body { overflow-wrap: anywhere; }
 .chip-loader p { color: #fff; }
 .site-header { padding-top: 8px; padding-bottom: 8px; }
 .site-header .logo img { flex: none; }
+
+/* clickable things: white, red writing, black outline */
+.btn, .site-header nav a, .site-header nav a.btn, .account-page .acc-card :is(.btn, .acc-section, .acc-head, .acc-view), .shopbox .btn, .opt {
+  background: #fff !important; color: #c40000 !important; border: 2px solid #000 !important; border-radius: 8px; }
+.site-header nav a:not(.btn) { padding: 6px 10px; text-decoration: none; }
+.account-page .acc-card :is(.acc-head, .acc-section) :is(span, b, small), .opt :is(b, small, em) { color: #c40000 !important; }
+.account-page .acc-card .acc-section[aria-expanded="true"], .shopbox .btn[aria-pressed="true"] { background: #ffe3e3 !important; }
+.shopbox a, .account-page .acc-card a:not(.btn) { display: inline-block; background: #fff; color: #c40000; border: 2px solid #000; border-radius: 8px; padding: 2px 10px; }
+.builder { height: calc(100vh - 97px); }
+@media (max-width: 860px) {
+  .builder { height: auto; }
+  .site-header nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .site-header nav a, .site-header nav a.shop-link { display: flex !important; padding: 4px 2px; font-size: 11px; }
+}
+@media (max-width: 860px) {
+  .site-header nav { gap: 3px; padding: 4px; }
+  .site-header nav a, .site-header nav a.shop-link, .site-header nav a.btn { overflow-wrap: normal; padding: 4px 0; font-size: 10.5px; min-width: 0; }
+}

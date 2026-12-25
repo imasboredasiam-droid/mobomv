@@ -12,7 +12,7 @@ export function LogoMark({ size = 34 }: { size?: number }) {
 export default function Logo() {
   return (
     <span className="logo" aria-label="MoboMV">
-      <img src="/chip.svg" alt="" width={56} height={56} />
+      <img src="/chip.svg" alt="" width={80} height={80} />
       <span className="logo-word">MoboMV</span>
     </span>
   );
