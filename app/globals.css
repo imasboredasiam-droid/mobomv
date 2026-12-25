@@ -267,3 +267,9 @@ body { overflow-wrap: anywhere; }
 .shopgrid article { border: 1px solid #5a0000; border-radius: 12px; padding: 12px; }
 .shopgrid img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
 :is(.shopbox, .account-dark) form :is(input, textarea) { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 10px; font: inherit; }
+
+
+/* white loading text, bigger round logo */
+.chip-loader p { color: #fff; }
+.site-header { padding-top: 8px; padding-bottom: 8px; }
+.site-header .logo img { flex: none; }

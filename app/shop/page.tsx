@@ -23,7 +23,7 @@ export default function ShopPage() {
     if (auth) return onAuthStateChanged(auth, setUser);
   }, []);
   useEffect(() => {
-    if (!user) return;
+    if (!user) { setMine([]); setSubs([]); return; }
     getMyItems(user.uid).then(setMine).catch(() => {});
     getListings(user.uid).then(setSubs).catch(() => {});
   }, [user, tab]);
@@ -54,7 +54,7 @@ export default function ShopPage() {
       <SiteHeader />
       <main className="shopbox">
         <h1>Shop</h1>
-        <p>{["Shop", "Cart", "Sell", "My shop"].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</p>
+        <p>{["Shop", "Cart", "Sell", ...(subs.length || mine.length ? ["My shop"] : [])].map((t) => <button key={t} className="btn" aria-pressed={tab === t} onClick={() => { setTab(t); setMsg(""); }}>{t}{t === "Cart" && ` (${inCart.length})`}</button>)}</p>
         <p role="status">{msg}</p>
         {tab === "Shop" && (
           <div className="shopgrid">
