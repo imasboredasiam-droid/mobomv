@@ -10,7 +10,9 @@ export type Part = {
   psus?: string[];                    // case: power supply sizes it takes
   rads?: Record<number, number>;      // case: radiator size -> longest card with it fitted
 };
-export type Sel = Record<Cat, string>;
+export type Sel = Record<Cat, string> & { color?: string };
+// Case colours people can pick. The case is drawn in this colour in 3D.
+export const CASE_COLORS = [{ id: "black", n: "Black" }, { id: "white", n: "White" }] as const;
 
 // Sample catalogue. Prices are rough estimates in MVR; check sizes and power
 // figures against each maker before launch. Shops will replace this later.
@@ -61,12 +63,12 @@ export const CATS: Record<Cat, { t: string; o: Part[] }> = {
   ] },
 };
 
-export const DEFAULT_SEL: Sel = { cpu: "9950x", cooler: "aio360", board: "x870e", ram: "64", gpu: "5090a", ssd: "990p2", psu: "1200", case: "large" };
+export const DEFAULT_SEL: Sel = { cpu: "9950x", cooler: "aio360", board: "x870e", ram: "64", gpu: "5090a", ssd: "990p2", psu: "1200", case: "large", color: "black" };
 
 // Fills in a saved or ordered build. Builds made before cooling and storage
 // existed get "none", so their price does not change.
 export const toSel = (saved?: Record<string, string>): Sel =>
-  ({ ...DEFAULT_SEL, cooler: "none", ssd: "none", ...saved }) as Sel;
+  ({ ...DEFAULT_SEL, cooler: "none", ssd: "none", color: "black", ...saved }) as Sel;
 
 export const get = (sel: Sel, c: Cat): Part => CATS[c].o.find((o) => o.id === sel[c]) ?? CATS[c].o[0];
 

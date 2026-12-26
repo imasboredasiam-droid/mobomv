@@ -5,7 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
-import { CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
 import ChipLoader from "./ChipLoader";
@@ -104,6 +104,15 @@ export default function Builder() {
           {(Object.keys(CATS) as Cat[]).map((c) => (
             <fieldset key={c} className="group">
               <legend>{CATS[c].t}</legend>
+              {c === "case" && (
+                <div className="swatches" role="group" aria-label="Case colour">
+                  {CASE_COLORS.map((k) => (
+                    <button key={k.id} type="button" className="swatch" aria-pressed={(sel.color ?? "black") === k.id} onClick={() => setSel({ ...sel, color: k.id })}>
+                      <i style={{ background: k.id === "white" ? "#e6e7ea" : "#24262c" }} aria-hidden="true" />{k.n}
+                    </button>
+                  ))}
+                </div>
+              )}
               {CATS[c].o.map((o) => {
                 const on = sel[c] === o.id;
                 return (

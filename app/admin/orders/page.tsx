@@ -31,7 +31,7 @@ function OrderEditor({ order }: { order: Order }) {
   return (
     <details>
       <summary>{order.name} · {order.createdAt?.toDate().toLocaleDateString()} · {status} · {mvr(order.total)}</summary>
-      <p>Phone: <a href={`tel:${order.phone}`}>{order.phone}</a><br />Email: {order.email}{order.note && <><br />Note: {order.note}</>}</p>
+      <p>Phone: <a href={`tel:${order.phone}`}>{order.phone}</a><br />Email: {order.email}{order.note && <><br />Note: {order.note}</>}<br /><b>Case colour: {order.selections?.color === "white" ? "White" : "Black"}</b></p>
       {order.items.map((item) => {
         const listed = CATS[item.cat]?.o.find((o) => o.n === item.name)?.p;
         const s = supply[item.cat] ?? blank;
@@ -94,6 +94,7 @@ export default function AdminOrdersPage() {
                 <details key={build.id}>
                   <summary>{build.email} · {build.name} · {mvr(build.totalMvr)}</summary>
                   {(Object.keys(CATS) as Cat[]).map((c) => <p key={c}>{CATS[c].t}: {CATS[c].o.find((o) => o.id === build.selections?.[c])?.n ?? "Not listed"}</p>)}
+                  <p>Case colour: {build.selections?.color === "white" ? "White" : "Black"}</p>
                 </details>
               ))}
             </div>

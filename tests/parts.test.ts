@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CATS, DEFAULT_SEL, check, get, toSel, total, type Sel } from "../lib/parts.ts";
+import { CATS, DEFAULT_SEL, check, get, toSel, total, type Cat, type Sel } from "../lib/parts.ts";
 
 const small: Sel = { cpu: "9800x3d", cooler: "aio240", board: "b650i", ram: "32", gpu: "5090", ssd: "sn7100", psu: "sf1000", case: "mini" };
 const failed = (change: Partial<Sel>, base = DEFAULT_SEL) => check({ ...base, ...change }).list.filter((x) => !x.ok).map((x) => x.title);
@@ -31,6 +31,6 @@ test("old saved builds keep their price", () => {
 test("part ids are unique and defaults exist", () => {
   for (const [cat, { o }] of Object.entries(CATS)) {
     assert.equal(new Set(o.map((p) => p.id)).size, o.length, cat);
-    assert.equal(get(DEFAULT_SEL, cat as keyof Sel).id, DEFAULT_SEL[cat as keyof Sel]);
+    assert.equal(get(DEFAULT_SEL, cat as Cat).id, DEFAULT_SEL[cat as Cat]);
   }
 });

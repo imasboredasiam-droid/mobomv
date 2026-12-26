@@ -66,9 +66,11 @@ function Tube({ points, color = "#0d0e10" }: { points: V3[]; color?: string }) {
   return <mesh geometry={geometry}><meshStandardMaterial color={color} roughness={0.75} /></mesh>;
 }
 
-function Case({ id, D, H, T, bad, spin, frontRad }: { id: string; D: number; H: number; T: number; bad?: boolean; spin: boolean; frontRad: boolean }) {
+function Case({ id, D, H, T, bad, spin, frontRad, tint = "black" }: { id: string; D: number; H: number; T: number; bad?: boolean; spin: boolean; frontRad: boolean; tint?: string }) {
   const t = 0.07, x = D / 2, y = H / 2, z = T / 2;
-  const color = bad ? FLAG : id === "mini" ? "#4a4e57" : STEEL;
+  const white = tint === "white";
+  const color = bad ? FLAG : white ? "#e6e7ea" : id === "mini" ? "#4a4e57" : STEEL;
+  const panel = white ? "#d9dadd" : "#24262c", floor = white ? "#cfd0d4" : "#1a1c20";
   const bar = (size: V3, pos: V3, key: string) => <Box key={key} size={size} pos={pos} color={color} bad={bad} metal={0.6} rough={0.4} />;
   const glass = (size: V3, pos: V3) => (
     <mesh position={pos} renderOrder={2}>
@@ -80,9 +82,9 @@ function Case({ id, D, H, T, bad, spin, frontRad }: { id: string; D: number; H: 
   const slats = Math.floor((T - 0.2) / 0.16);
   return (
     <group>
-      <Box size={[D, H, 0.05]} pos={[0, 0, -z]} color="#24262c" metal={0.5} rough={0.6} />
-      <Box size={[D, 0.06, T]} pos={[0, -y, 0]} color="#1a1c20" metal={0.5} />
-      <Box size={[0.05, H, T]} pos={[-x, 0, 0]} color="#24262c" metal={0.5} rough={0.6} />
+      <Box size={[D, H, 0.05]} pos={[0, 0, -z]} color={panel} metal={0.5} rough={0.6} />
+      <Box size={[D, 0.06, T]} pos={[0, -y, 0]} color={floor} metal={0.5} />
+      <Box size={[0.05, H, T]} pos={[-x, 0, 0]} color={panel} metal={0.5} rough={0.6} />
       {[-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [
         bar([D + t, t, t], [0, a * y, b * z], `x${a}${b}`),
         bar([t, H + t, t], [a * x, 0, b * z], `y${a}${b}`),
@@ -159,7 +161,7 @@ function Pc({ sel, spin }: { sel: Sel; spin: boolean }) {
   const radAt: V3 = frontRad ? [D / 2 - 0.3, 0, 0.1] : [0, H / 2 - 0.2, 0.3];
   return (
     <group>
-      <Case id={c.id} D={D} H={H} T={T} bad={bad.case} spin={spin} frontRad={frontRad} />
+      <Case id={c.id} D={D} H={H} T={T} bad={bad.case} spin={spin} frontRad={frontRad} tint={sel.color} />
       <Board w={bw} h={bh} x={bx} y={by} z={bz} ddr5={b.ram === "DDR5"} bad={bad.board} />
       <Box size={[0.55, 0.55, 0.06]} pos={[cx, cy, bz + 0.06]} color="#c9ced6" bad={bad.cpu} metal={0.9} rough={0.25} />
 

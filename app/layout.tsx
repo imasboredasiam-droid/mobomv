@@ -13,7 +13,11 @@ export const viewport: Viewport = {
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Sets light or dark before the page paints, so it doesn't flash. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("mobomv-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}` }} />
+      </head>
       <body>
         <AdStrip />
         {children}

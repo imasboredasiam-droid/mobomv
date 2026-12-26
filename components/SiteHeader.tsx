@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 export default function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" aria-label="MoboMV home"><Logo /></Link>
+      <div className="header-end">
       <nav aria-label="Main">
         <Link href="/" className="phone-only">Home</Link>
         <Link href="/#checks" className="wide-only">What it checks</Link>
@@ -14,6 +16,8 @@ export default function SiteHeader() {
         <Link href="/account">Account</Link>
         <Link href="/builder" className="btn primary"><span className="wide-only">Open the builder</span><span className="phone-only">Builder</span></Link>
       </nav>
+      <ThemeToggle />
+      </div>
     </header>
   );
 }

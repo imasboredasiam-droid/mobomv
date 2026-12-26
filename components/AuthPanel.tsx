@@ -136,7 +136,7 @@ export default function AuthPanel() {
       <form onSubmit={submit}>
         <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" minLength={6} autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--red)" }}>{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <button className="btn primary" type="submit" disabled={busy} style={{ width: "100%" }}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
