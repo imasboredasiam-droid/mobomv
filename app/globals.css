@@ -19,8 +19,8 @@
   --soft-border: #bbb;
   --track: #eee;
   --ok: #128a3a;
-  --circuit-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23e8102a' stroke-width='2' opacity='.13'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
-  --circuit-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23111111' stroke-width='2' opacity='.09'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
+  --circuit-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23e8102a' stroke-width='2.5' opacity='.32'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
+  --circuit-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23111111' stroke-width='2.5' opacity='.2'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
   color-scheme: light;
   --display: "Chakra Petch", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -43,8 +43,8 @@
   --soft-border: #45454c;
   --track: #2a2a2e;
   --ok: #3ddc76;
-  --circuit-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ff3347' stroke-width='2' opacity='.22'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
-  --circuit-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ffffff' stroke-width='2' opacity='.10'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
+  --circuit-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ff3347' stroke-width='2.5' opacity='.42'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
+  --circuit-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='.22'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
