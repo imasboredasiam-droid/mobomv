@@ -6,7 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { addSlide, getChecksIntro, getSlides, removeSlide, saveChecksIntro, updateSlide, type Slide } from "@/lib/slides";
+import { addSlide, getChecksIntro, getContact, getSlides, removeSlide, saveChecksIntro, saveContact, updateSlide, type Contact, type Slide } from "@/lib/slides";
 
 const empty = { title: "", text: "", seconds: 6 };
 
@@ -17,13 +17,14 @@ export default function MessagesPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [intro, setIntro] = useState("");
+  const [contact, setContact] = useState<Contact>({ instagram: "", whatsapp: "", viber: "" });
 
   useEffect(() => {
     if (!auth) return setAllowed(false);
     return onAuthStateChanged(auth, async (user) => {
       const ok = user ? await isAdmin(user.uid).catch(() => false) : false;
       setAllowed(ok);
-      if (ok) { getSlides().then(setSlides).catch(() => setStatus("Could not load. Publish the new Firestore rules.")); getChecksIntro().then(setIntro).catch(() => {}); }
+      if (ok) { getSlides().then(setSlides).catch(() => setStatus("Could not load. Publish the new Firestore rules.")); getChecksIntro().then(setIntro).catch(() => {}); getContact().then(setContact).catch(() => {}); }
     });
   }, []);
 
@@ -82,6 +83,14 @@ export default function MessagesPage() {
               <h2>Text under &ldquo;What it checks for you&rdquo;</h2>
               <label>Text<textarea maxLength={500} value={intro} onChange={(e) => setIntro(e.target.value)} placeholder="Leave empty to show nothing" /></label>
               <button className="btn primary" type="submit">Save text</button>
+            </form>
+            <form className="subcard" onSubmit={(e) => { e.preventDefault(); run(() => saveContact({ instagram: contact.instagram.trim(), whatsapp: contact.whatsapp.trim(), viber: contact.viber.trim() }), "Saved. The Contact us section shows on the homepage."); }}>
+              <h2>Contact us links</h2>
+              <p className="fine">Leave a box empty to hide that button. If all are empty, the section is hidden.</p>
+              <label>Instagram username<input maxLength={60} value={contact.instagram} onChange={(e) => setContact({ ...contact, instagram: e.target.value })} placeholder="e.g. mobomv.mv" /></label>
+              <label>WhatsApp number<input maxLength={20} inputMode="tel" value={contact.whatsapp} onChange={(e) => setContact({ ...contact, whatsapp: e.target.value })} placeholder="e.g. 7771234" /></label>
+              <label>Viber number<input maxLength={20} inputMode="tel" value={contact.viber} onChange={(e) => setContact({ ...contact, viber: e.target.value })} placeholder="e.g. 7771234" /></label>
+              <button className="btn primary" type="submit">Save contact links</button>
             </form>
           </>
         )}

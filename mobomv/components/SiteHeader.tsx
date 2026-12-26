@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
+import { UserIcon } from "./Icons";
 
 export default function SiteHeader() {
   return (
@@ -14,9 +15,10 @@ export default function SiteHeader() {
         <Link href="/#shops" className="wide-only">For shops</Link>
         <Link href="/shop" className="shop-link">Shop</Link>
         <Link href="/shop?tab=sell">Sell</Link>
-        <Link href="/account">Account</Link>
+        <Link href="/account" className="wide-only">Account</Link>
         <Link href="/builder" className="btn primary"><span className="wide-only">Open the builder</span><span className="phone-only">Builder</span></Link>
       </nav>
+      <Link href="/account" className="account-icon btn" aria-label="Account"><UserIcon /></Link>
       <ThemeToggle />
       </div>
     </header>

@@ -7,6 +7,7 @@ import CornerAd from "@/components/CornerAd";
 import HeroText from "@/components/HeroText";
 import ChecksIntro from "@/components/ChecksIntro";
 import ReadyBuilds from "@/components/ReadyBuilds";
+import Contact from "@/components/Contact";
 
 const checks = [
   ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
@@ -68,6 +69,7 @@ export default function Home() {
             <div className="band-actions"><Link href="/shop?tab=sell" className="btn primary">Sell a part</Link></div>
           </div>
         </section>
+        <Contact />
       </main>
 
       <footer className="site-footer">

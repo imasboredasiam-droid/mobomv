@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Chakra+Petch:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap");
 
 /* MoboMV white theme
    White page with faint black and red circuit lines, white cards with black text,
@@ -24,7 +24,7 @@
   --circuit-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23111111' stroke-width='2.5'%3E%3Cpath d='M0 40H60L90 70H150M180 0V50L210 80H240M30 240V180L60 150H110V120M240 170H180L150 200V240M0 110H40'/%3E%3Ccircle cx='155' cy='70' r='5'/%3E%3Ccircle cx='110' cy='115' r='5'/%3E%3Ccircle cx='45' cy='110' r='5'/%3E%3Crect x='170' y='110' width='36' height='36'/%3E%3C/svg%3E");
   color-scheme: light;
   --display: "Chakra Petch", system-ui, sans-serif;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Rajdhani", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
@@ -55,7 +55,7 @@ html { scroll-behavior: smooth; background: var(--bg); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0; min-height: 100vh; overflow-x: clip; overflow-wrap: anywhere;
-  color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
+  color: var(--ink); font-family: var(--body); font-size: 18px; font-weight: 500; line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   background-color: var(--bg);
   background-image: var(--circuit-a), var(--circuit-b);
@@ -339,4 +339,30 @@ form > .btn { margin-top: 4px; }
 @media (max-width: 860px) {
   .two-boxes { grid-template-columns: 1fr; }
   .ready-parts { grid-template-columns: 1fr; }
+}
+
+/* Rajdhani is a narrow font, so small text gets a touch bigger and bolder */
+.fine, .opt small, .ready-parts, .rules.compact dd, .checks, .signed-in, .power { font-weight: 500; }
+.fine { font-size: 14.5px; }
+.opt small { font-family: var(--body); font-size: 14px; }
+.rules.compact dd, .ready-note, .box-parts { font-size: 16.5px; }
+.ready-parts { font-size: 15.5px; }
+b, strong, label { font-weight: 700; }
+
+/* account icon in the header (phones only) */
+.account-icon { display: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.account-icon svg { width: 20px; height: 20px; }
+
+/* contact */
+.contact { max-width: 1240px; width: calc(100% - 32px); margin: 32px auto; padding: clamp(20px, 3vw, 32px); background: var(--surface); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--red); }
+.contact h2 { font-size: clamp(26px, 3vw, 36px); margin: 0 0 10px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact-links .btn + .btn { margin-left: 0; }
+.contact-links svg { width: 20px; height: 20px; }
+
+@media (max-width: 860px) {
+  .account-icon { display: inline-flex; }
+  .site-header nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two-boxes #builds { order: -1; }
+  .contact-links .btn { width: 100%; }
 }
