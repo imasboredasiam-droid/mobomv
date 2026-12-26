@@ -6,6 +6,7 @@ import ShopCards from "@/components/ShopCards";
 import CornerAd from "@/components/CornerAd";
 import HeroText from "@/components/HeroText";
 import ChecksIntro from "@/components/ChecksIntro";
+import ReadyBuilds from "@/components/ReadyBuilds";
 
 const checks = [
   ["Socket", "The processor and motherboard have to use the same socket, or the chip will not fit."],
@@ -14,12 +15,6 @@ const checks = [
   ["Graphics card size", "Big cards like the RTX 5090 can be too long or too thick for the case."],
   ["Cooling", "Tall air coolers and big radiators only fit in some cases."],
   ["Power", "The power supply has to fit the case and cover the processor and graphics card with room to spare."],
-];
-
-const parts = [
-  ["Processor", "In the builder"], ["Motherboard", "In the builder"], ["Memory", "In the builder"],
-  ["Graphics card", "In the builder"], ["Power supply", "In the builder"], ["Case", "In the builder"],
-  ["Storage", "In the builder"], ["Cooling", "In the builder"],
 ];
 
 export default function Home() {
@@ -41,25 +36,23 @@ export default function Home() {
       </div>
 
       <main>
-        <section className="redband" id="checks">
-          <div className="cream-card">
-            <h2>What it checks for you</h2>
+        <section className="two-boxes" id="checks">
+          <div className="box">
+            <h2>What it does for you</h2>
             <ChecksIntro />
-            <dl className="rules">
+            <p className="box-lead">Pick your parts and MoboMV checks they work together before you spend a rufiyaa.</p>
+            <dl className="rules compact">
               {checks.map(([t, d]) => (
                 <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
               ))}
             </dl>
+            <p className="box-parts"><b>Parts it covers:</b> processor, motherboard, memory, graphics card, power supply, case, storage and cooling.</p>
           </div>
-        </section>
-
-        <section className="band" id="parts">
-          <h2>Parts you can pick</h2>
-          <ul className="partlist">
-            {parts.map(([n, s]) => (
-              <li key={n}><span>{n}</span><small className={s === "Coming next" ? "soon" : ""}>{s}</small></li>
-            ))}
-          </ul>
+          <div className="box" id="builds">
+            <h2>Your builds in action</h2>
+            <p className="box-lead">Ready-made builds picked by MoboMV. Open one in 3D, then swap any part you like.</p>
+            <ReadyBuilds />
+          </div>
         </section>
 
         <ShopCards />

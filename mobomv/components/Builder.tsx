@@ -5,6 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
+import { getPrebuilt } from "@/lib/prebuilts";
 import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
@@ -19,6 +20,17 @@ export default function Builder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+
+  // Opened from "View build" on the homepage.
+  useEffect(() => {
+    const ready = new URLSearchParams(window.location.search).get("ready");
+    if (!ready) return;
+    getPrebuilt(ready).then((b) => {
+      if (!b) return setSaveMessage("That ready-made build was not found.");
+      setSel(b.selections);
+      setSaveMessage(`Showing ${b.name}. Swap any part to make it yours.`);
+    }).catch(() => setSaveMessage("Could not load that build."));
+  }, []);
 
   useEffect(() => {
     if (!auth) return;

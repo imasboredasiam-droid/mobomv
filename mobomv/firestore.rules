@@ -52,6 +52,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Ready-made builds on the homepage: everyone reads, admins manage.
+    match /prebuilts/{id} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'label', 'note', 'price', 'order', 'selections', 'updatedAt'])
+        && text(request.resource.data.name, 60)
+        && text(request.resource.data.label, 30)
+        && text(request.resource.data.note, 120)
+        && (request.resource.data.price == null || price(request.resource.data.price))
+        && request.resource.data.order is number
+        && request.resource.data.selections is map
+        && request.resource.data.selections.size() <= 12;
+    }
+
     // PC builds sent for review. Prices here are estimates that staff confirm.
     match /orders/{orderId} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
