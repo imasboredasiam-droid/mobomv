@@ -1,17 +1,25 @@
-// MoboMV badge: the Thaana letters on a black rounded square.
-// Meemu white with a red fili, baa red with a white fili.
+// MoboMV badge: the Thaana letters from the logo on a black rounded square.
+// Drawn as shapes (not a picture) so it stays sharp at every size.
 export function LogoMark({ size = 52 }: { size?: number }) {
   return (
-    <svg className="logo-mark" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <rect width="100" height="100" rx="22" fill="#0b0b0b" />
-      <svg x="10" y="10" width="80" height="80" viewBox="200 245 680 480">
-        <g fill="none" strokeWidth="31" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M303 330V284H597V320" stroke="#e8102a" />
-          <path d="M638 323V283H838V313" stroke="#fff" />
-          <path d="M315 367H636V630H241M330 367V697M473 401V605" stroke="#fff" />
-          <path d="M680 361H823V650" stroke="#e8102a" />
-        </g>
-      </svg>
+    <svg className="logo-mark" width={size} height={size} viewBox="289 173 1355 1355" aria-hidden="true" shapeRendering="crispEdges">
+      <rect x="289" y="173" width="1355" height="1355" rx="270" fill="#0b0b0b" />
+      <g>
+        <rect x="397" y="436" width="606" height="74" fill="#e20613" />
+        <rect x="397" y="436" width="74" height="172" fill="#e20613" />
+        <rect x="929" y="436" width="74" height="172" fill="#e20613" />
+        <rect x="1077" y="436" width="458" height="74" fill="#ffffff" />
+        <rect x="1077" y="436" width="74" height="172" fill="#ffffff" />
+        <rect x="1461" y="436" width="74" height="172" fill="#ffffff" />
+        <rect x="397" y="658" width="606" height="74" fill="#ffffff" />
+        <rect x="397" y="1190" width="606" height="74" fill="#ffffff" />
+        <rect x="397" y="658" width="74" height="606" fill="#ffffff" />
+        <rect x="929" y="658" width="74" height="606" fill="#ffffff" />
+        <rect x="663" y="732" width="74" height="421" fill="#ffffff" />
+        <rect x="514" y="770" width="25" height="383" fill="#e20613" />
+        <rect x="1077" y="658" width="458" height="74" fill="#e20613" />
+        <rect x="1461" y="658" width="74" height="606" fill="#e20613" />
+      </g>
     </svg>
   );
 }
