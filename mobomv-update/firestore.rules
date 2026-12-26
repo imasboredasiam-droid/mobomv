@@ -1,0 +1,157 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // Admins are added by hand in the Firebase console.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // True when a value is text no longer than max.
+    function text(value, max) { return value is string && value.size() <= max; }
+    function price(value) { return value is number && value > 0 && value <= 1000000; }
+
+    match /admins/{userId} {
+      allow get: if isMe(userId);
+      allow write: if false;
+    }
+
+    // Each person can write only their own profile, with their real email.
+    match /users/{userId} {
+      allow read: if isMe(userId) || isAdmin();
+      allow create, update: if isMe(userId)
+        && request.resource.data.keys().hasOnly(['email', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    // Saved PC builds: private to the owner.
+    match /users/{userId}/builds/{buildId} {
+      allow read, delete: if isMe(userId);
+      allow create, update: if isMe(userId)
+        && request.resource.data.keys().hasOnly(['name', 'selections', 'totalMvr', 'updatedAt'])
+        && text(request.resource.data.name, 60)
+        && request.resource.data.selections is map
+        && request.resource.data.selections.size() <= 12
+        && request.resource.data.totalMvr is number;
+    }
+    // Admins can see every saved build.
+    match /{path=**}/builds/{buildId} {
+      allow read: if isAdmin();
+    }
+
+    match /ads/{adId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.data.url.matches('https://.*');
+      allow delete: if isAdmin();
+    }
+
+    match /slides/{slideId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // PC builds sent for review. Prices here are estimates that staff confirm.
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isMe(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'name', 'phone', 'note',
+             'selections', 'items', 'total', 'status', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.createdAt == request.time
+        && text(request.resource.data.name, 60)
+        && text(request.resource.data.phone, 20)
+        && text(request.resource.data.note, 300)
+        && request.resource.data.selections is map
+        && request.resource.data.selections.size() <= 12
+        && request.resource.data.total is number
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 10;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'supply', 'paid', 'updatedAt']);
+      // Customers may cancel their own order until it has been paid.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.get('paid', false) == false
+        && resource.data.status in ['Submitted', 'Reviewing', 'Ordered']
+        && request.resource.data.status == 'Cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Shop: everyone reads, admins manage.
+    match /shop/{id} {
+      // A counter goes up by 1 only together with that person's first mark below.
+      function counts(key) {
+        return signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([key])
+          && request.resource.data[key] == resource.data[key] + 1
+          && !exists(/databases/$(database)/documents/shop/$(id)/$(key)/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/shop/$(id)/$(key)/$(request.auth.uid));
+      }
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+      allow update: if counts('clicks') || counts('carts');
+
+      match /clicks/{uid} {
+        allow create: if isMe(uid) && request.resource.data.keys().hasOnly(['at']);
+      }
+      match /carts/{uid} {
+        allow create: if isMe(uid) && request.resource.data.keys().hasOnly(['at']);
+      }
+    }
+
+    // Items waiting for approval: only the seller and admins can see them.
+    match /listings/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isMe(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'name', 'price',
+             'note', 'photo', 'status', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt == request.time
+        && text(request.resource.data.name, 60)
+        && text(request.resource.data.phone, 20)
+        && text(request.resource.data.note, 300)
+        && price(request.resource.data.price)
+        && text(request.resource.data.photo, 400000)
+        && request.resource.data.photo.matches('data:image/jpeg;base64,.*');
+      allow update, delete: if isAdmin();
+    }
+
+    // Shop orders: every price must match the live shop, and nothing may be sold already.
+    match /shopOrders/{id} {
+      function shopItem(items, i) {
+        return get(/databases/$(database)/documents/shop/$(items[i].id)).data;
+      }
+      function itemOk(items, i) {
+        return items.size() <= i || (
+          items[i].keys().hasOnly(['id', 'name', 'price'])
+          && items[i].price == shopItem(items, i).price
+          && items[i].name == shopItem(items, i).name
+          && shopItem(items, i).get('sold', false) == false);
+      }
+      function cost(items, i) { return items.size() <= i ? 0 : items[i].price; }
+      function itemsOk(items, total) {
+        return items is list && items.size() >= 1 && items.size() <= 8
+          && itemOk(items, 0) && itemOk(items, 1) && itemOk(items, 2) && itemOk(items, 3)
+          && itemOk(items, 4) && itemOk(items, 5) && itemOk(items, 6) && itemOk(items, 7)
+          && total == cost(items, 0) + cost(items, 1) + cost(items, 2) + cost(items, 3)
+                    + cost(items, 4) + cost(items, 5) + cost(items, 6) + cost(items, 7);
+      }
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isMe(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'name', 'items',
+             'total', 'status', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.createdAt == request.time
+        && text(request.resource.data.name, 60)
+        && text(request.resource.data.phone, 20)
+        && itemsOk(request.resource.data.items, request.resource.data.total);
+      allow update: if isAdmin();
+    }
+  }
+}
