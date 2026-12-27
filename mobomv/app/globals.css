@@ -367,7 +367,7 @@ b, strong, label { font-weight: 700; }
   .contact-links .btn { width: 100%; }
 }
 
-/* 3D view without zoom (homepage): a finger can still scroll the page up and down over it */
+/* 3D view on the homepage: one finger still scrolls the page up and down over it, two fingers zoom */
 .swipe-past, .swipe-past * { touch-action: pan-y !important; }
 
 /* admin: photos on the 3D parts */

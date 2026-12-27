@@ -12,7 +12,7 @@ import { usePhotos } from "@/lib/photos";
 
 // The 3D PC. The parts themselves are drawn in lib/pc3d, in millimetres. Here 1 unit = 100 mm.
 const VIEW = new THREE.Vector3(0.578, 0.228, 0.784).normalize(); // the same angle and lens as in the MoboMV video
-const FOV = 16, AIM = -0.14;
+const FOV = 16, MIDDLE = new THREE.Vector3(0, -0.14, 0); // the lens, and the point it looks at
 const SHARP = [1.75, 1.25, 1]; // the most dots per screen point, less when the device is slow
 
 function Part({ job, spin }: { job: Job; spin: boolean }) {
@@ -59,22 +59,38 @@ function Drive({ half, onSlow }: { half: boolean; onSlow: () => void }) {
   return null;
 }
 
-/** Moves the camera back until the whole case fits, on wide and on narrow screens. */
-function Fit({ D, H, W }: { D: number; H: number; W: number }) {
-  const camera = useThree((s) => s.camera), size = useThree((s) => s.size), controls = useThree((s) => s.controls) as { update(): void } | null;
-  const started = useRef(false);
+/** Moves the camera back until the whole case fits, on wide and on narrow screens. Zoom stays the same when the screen or the case changes. */
+function Fit({ D, H, W, page }: { D: number; H: number; W: number; page: boolean }) {
+  const camera = useThree((s) => s.camera), size = useThree((s) => s.size), gl = useThree((s) => s.gl);
+  const controls = useThree((s) => s.controls) as { maxDistance: number; update(): void } | null;
+  const home = useRef(0); // the distance where everything fits
   useEffect(() => {
     const wide = (D * 0.82 + W * 0.58) / 100, tall = (H + D * 0.12) / 100, view = 2 * Math.tan((FOV * Math.PI) / 360);
     const far = Math.max((tall * 1.15) / view, (wide * 1.1) / (view * (size.width / Math.max(1, size.height)))) + W / 200;
-    const from = started.current ? camera.position.clone().normalize() : VIEW;
-    camera.position.copy(from.clone().multiplyScalar(far)); camera.lookAt(0, AIM, 0); controls?.update();
-    started.current = true;
-  }, [camera, controls, size.width, size.height, D, H, W]);
+    const first = VIEW.clone().multiplyScalar(far).sub(MIDDLE), now = home.current ? camera.position.clone().sub(MIDDLE) : first.clone();
+    const zoom = home.current ? now.length() / home.current : 1;
+    home.current = first.length();
+    camera.position.copy(now.setLength(home.current * zoom).add(MIDDLE)); camera.lookAt(MIDDLE);
+    if (controls) { controls.maxDistance = page ? home.current : 60; controls.update(); }
+  }, [camera, controls, size.width, size.height, D, H, W, page]);
+  useEffect(() => { // homepage: the wheel scrolls the page. At the top of the page, scrolling up zooms in, and scrolling down zooms out again first.
+    const box = page ? gl.domElement.closest<HTMLElement>(".swipe-past") : null; if (!box) return;
+    let last = -1000, zooming = false;
+    const share = (e: WheelEvent) => {
+      // One turn of the wheel is for the page or for the zoom, never for both.
+      if (e.timeStamp - last > 250) zooming = e.ctrlKey || (e.deltaY < 0 ? window.scrollY < 2 : e.deltaY > 0 && camera.position.distanceTo(MIDDLE) < home.current * 0.99);
+      last = e.timeStamp;
+      if (!zooming) e.stopPropagation();
+    };
+    box.addEventListener("wheel", share, { capture: true, passive: true });
+    return () => box.removeEventListener("wheel", share, { capture: true });
+  }, [camera, gl, page]);
   return null;
 }
 
-/** photos: leave out to use the saved product photos, or pass your own ({} = always the MoboMV look). card: false hides the graphics card. */
-export default function Scene({ sel, spin = true, zoom = true, card = true, photos }: { sel: Sel; spin?: boolean; zoom?: boolean; card?: boolean; photos?: Photos }) {
+/** photos: leave out to use the saved product photos, or pass your own ({} = always the MoboMV look). card: false hides the graphics card.
+ *  page: the view is part of a page that people scroll (the homepage). */
+export default function Scene({ sel, spin = true, page = false, card = true, photos }: { sel: Sel; spin?: boolean; page?: boolean; card?: boolean; photos?: Photos }) {
   const [calm, setCalm] = useState(true), [touch, setTouch] = useState(false);
   const [created, setCreated] = useState(false);
   const [seen, setSeen] = useState(true);
@@ -92,16 +108,16 @@ export default function Scene({ sel, spin = true, zoom = true, card = true, phot
   const jobs = useMemo(() => pcJobs(sel, { gpu, board }, card), [sel, gpu, board, card]);
   const { x1, y1, glass } = useMemo(() => layout(sel), [sel]);
   const turning = spin && !calm && slow < 2;
-  // Without zoom (homepage), an up or down swipe scrolls the page, so there the PC only turns sideways.
-  const tilt = touch && !zoom ? Math.acos(VIEW.y) : null;
+  // On the homepage an up or down swipe scrolls the page, so there a finger only turns the PC sideways.
+  const tilt = touch && page ? Math.acos(VIEW.y) : null;
   return (
-    <div ref={box} className={zoom ? undefined : "swipe-past"}>
+    <div ref={box} className={page ? "swipe-past" : undefined}>
       <Canvas flat shadows={{ type: THREE.PCFShadowMap }} frameloop={!seen ? "never" : turning ? "always" : "demand"} onCreated={() => setCreated(true)} camera={{ position: VIEW.clone().multiplyScalar(25).toArray(), fov: FOV, near: 2, far: 140 }} dpr={[1, SHARP[slow]]} gl={{ alpha: true, antialias: true }}>
         <Studio />
         <group scale={0.01}>{jobs.map((job) => <Part key={job.key} job={job} spin={turning} />)}</group>
         {turning && <Drive half={touch} onSlow={() => setSlow((n) => n + 1)} />}
-        <Fit D={x1 * 2} H={y1 * 2} W={glass * 2} />
-        <OrbitControls makeDefault target={[0, AIM, 0]} enablePan={false} enableZoom={zoom} minDistance={10} maxDistance={60} minPolarAngle={tilt ?? 0.35} maxPolarAngle={tilt ?? 1.85} />
+        <Fit D={x1 * 2} H={y1 * 2} W={glass * 2} page={page} />
+        <OrbitControls makeDefault target={MIDDLE.toArray()} enablePan={false} minDistance={7} minPolarAngle={tilt ?? 0.35} maxPolarAngle={tilt ?? 1.85} />
       </Canvas>
       {!created ? <ChipLoader /> : <img className="chip-mark" src="/chip.svg" alt="" width={36} height={36} />}
     </div>
