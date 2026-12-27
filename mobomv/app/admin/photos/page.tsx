@@ -9,11 +9,13 @@ import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
 import { CATS } from "@/lib/parts";
 import type { PartPhoto } from "@/lib/pc3d/photo";
+import { useParts } from "@/lib/partsStore";
 import { getPhoto, photoList, removePhoto, savePhoto, type PhotoCat } from "@/lib/photos";
 
 const KINDS: PhotoCat[] = ["gpu", "board"];
 
 export default function PhotosAdmin() {
+  const { state } = useParts(), loaded = state !== "loading";
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [cat, setCat] = useState<PhotoCat>("gpu");
   const [id, setId] = useState(CATS.gpu.o[0].id);
@@ -31,13 +33,19 @@ export default function PhotosAdmin() {
       if (ok) photoList().then(setDone);
     });
   }, []);
+  // Opened from "Add photo" in Admin > Parts.
   useEffect(() => {
-    if (!allowed) return;
+    if (!loaded) return;
+    const [c, i] = (new URLSearchParams(window.location.search).get("part") ?? "").split(":"), kind = KINDS.find((k) => k === c);
+    if (kind && CATS[kind].o.some((o) => o.id === i)) { setCat(kind); setId(i); }
+  }, [loaded]);
+  useEffect(() => {
+    if (!allowed || !loaded) return;
     let open = true;
     setReady(false);
     getPhoto(cat, id).then((p) => { if (open) { setSaved(p); setReady(true); } });
     return () => { open = false; };
-  }, [allowed, cat, id]);
+  }, [allowed, loaded, cat, id]);
 
   const part = CATS[cat].o.find((o) => o.id === id)!;
   function choose(value: string) { const [c, i] = value.split(":"); setCat(c as PhotoCat); setId(i); setStatus(""); }
@@ -57,12 +65,14 @@ export default function PhotosAdmin() {
           <p><Link href="/admin" className="back-link">← Back to admin</Link></p>
           {allowed === null && <p>Checking your account…</p>}
           {allowed === false && <p><Link href="/account">Sign in</Link> with an admin account.</p>}
-          {allowed && (
+          {allowed && !loaded && <p>Loading parts…</p>}
+          {allowed && loaded && (
             <>
+              <p>Is the part not in the list? <Link href="/admin/parts">Add it in Parts</Link> first.</p>
               <p>Put the real product photo on a graphics card or motherboard in the 3D PC. Parts without a photo keep the MoboMV look.</p>
               <label>Part
                 <select value={`${cat}:${id}`} onChange={(e) => choose(e.target.value)}>
-                  {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
+                  {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{o.hidden ? " (off the list)" : ""}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
                 </select>
               </label>
               {status && <p role="status">{status}</p>}

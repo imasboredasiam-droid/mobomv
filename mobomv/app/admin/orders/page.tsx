@@ -7,6 +7,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
 import { getAllBuilds, getAllOrders, saveOrder, STATUSES, type CustomerBuild, type Order, type Supply } from "@/lib/orders";
+import { useParts } from "@/lib/partsStore";
 import { CATS, mvr, type Cat } from "@/lib/parts";
 
 const blank: Supply = { shop: "", price: null, delivery: "" };
@@ -54,6 +55,7 @@ function OrderEditor({ order }: { order: Order }) {
 }
 
 export default function AdminOrdersPage() {
+  useParts(); // draw again when the parts list has loaded
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [builds, setBuilds] = useState<CustomerBuild[]>([]);

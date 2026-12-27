@@ -37,6 +37,9 @@ export const BOARDS: Record<string, BoardShape> = {
   },
 };
 
+/** Turns the case height in lib/parts.ts into mm. */
+export const CASE_MM = { show: 93.8, tower: 106, small: 98 };
+
 // Works out where every part goes, from the parts that were picked.
 // Millimetres from the middle of the case: x runs from the back to the front, y is up, z comes out towards the glass.
 
@@ -66,7 +69,10 @@ export function layout(sel: Sel, spots?: BoardSpots): Layout {
   const c = get(sel, "case"), b = get(sel, "board"), l = get(sel, "cooler"), u = get(sel, "psu");
   const kind = c.look ?? (c.ffs?.length === 1 ? "small" : "tower"), ff = BOARDS[b.ff!] ? b.ff! : "ATX", { w, h } = BOARDS[ff];
   const show = kind === "show", tower = kind === "tower";
-  const D = c.max! + (tower ? 57 : show ? 8 : 17), H = c.h! * (tower ? 106 : show ? 93.8 : 98), room = kind === "small" ? 160 : 187, W = room + (show ? 97 : tower ? 31 : 24);
+  // The case is never drawn smaller than the biggest board it takes, whatever numbers were typed in.
+  const big = (c.ffs ?? []).map((f) => BOARDS[f]).filter(Boolean), bigW = Math.max(170, ...big.map((x) => x.w)), bigH = Math.max(170, ...big.map((x) => x.h)), cool = c.coolMax ?? 0;
+  const D = Math.max(c.max! + (tower ? 57 : show ? 8 : 17), tower ? 90 + bigW : kind === "small" ? 366 : 24 + bigW), H = Math.max(c.h! * CASE_MM[kind], (tower ? 189 : show ? 128 : 106) + bigH);
+  const room = Math.max(kind === "small" ? 160 : 187, cool + 16), W = room + (show ? 97 : tower ? 31 : 24);
   const x0 = -D / 2, x1 = D / 2, y1 = H / 2, y0 = -y1, lid = y1 - 8.5, floor = y0 + 12.5, glass = W / 2, back = -glass, tray = glass - room;
   const shroud = tower ? floor + 88 : floor, frontRad = tower && l.rad === 360;
 
@@ -77,11 +83,11 @@ export function layout(sel: Sel, spots?: BoardSpots): Layout {
   const sideX = x1 - 104, sideRoom = show && sideX - 60 > board[0] + 244 + 20;
 
   const fans: Layout["fans"] = { side: [], floor: [], rear: [], front: [] };
-  if (sideRoom) for (let i = 0; i < 3; i++) fans.side.push({ at: [sideX, y1 - 118.5 - i * 124, tray + 40] });
+  if (sideRoom) for (let i = 0; i < Math.min(3, Math.floor((H - 208) / 124) + 1); i++) fans.side.push({ at: [sideX, y1 - 118.5 - i * 124, tray + 40] });
   for (let i = 0; i < floorFans; i++) fans.floor.push({ at: [show ? x0 + 94 + i * 122 : (i - (floorFans - 1) / 2) * 121.5, floor + 25, tray + 92], turn: [-Math.PI / 2, 0, 0] });
   const rear: V3 = [x0 + 28, top - 73, Math.min(tray + 110, glass - 62)];
   fans.rear.push({ at: rear, turn: [0, Math.PI / 2, 0] });
-  if (tower && !frontRad) for (let i = 0; i < 3; i++) fans.front.push({ at: [x1 - 46, lid - 62 - i * 121.5, tray + 92], turn: [0, -Math.PI / 2, 0] });
+  if (tower && !frontRad) for (let i = 0; i < Math.min(3, Math.floor((H - 143) / 121.5) + 1); i++) fans.front.push({ at: [x1 - 46, lid - 62 - i * 121.5, tray + 92], turn: [0, -Math.PI / 2, 0] });
 
   const psuSize = u.ff === "SFX" ? [125, 100, 63.5] : [150, 140, 86];
   const psu: V3 = kind === "small" ? [board[0] + 170 + 7 + psuSize[0] / 2, top - 2 - psuSize[1] / 2, tray + psuSize[2] / 2]

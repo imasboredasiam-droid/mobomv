@@ -11,6 +11,7 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { loadParts } from "@/lib/partsStore";
 
 export type SavedBuild = {
   id: string;
@@ -44,6 +45,7 @@ export async function saveBuild(
 
 export async function getSavedBuilds(): Promise<SavedBuild[]> {
   const ref = userBuildsRef();
+  await loadParts(); // so parts you added are known
   const result = await getDocs(query(ref, orderBy("updatedAt", "desc")));
   return result.docs.map((item) => {
     const data = item.data() as DocumentData;

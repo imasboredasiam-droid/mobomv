@@ -12,13 +12,15 @@ export type Part = {
   look?: "show" | "tower" | "small";  // case: which 3D case it is drawn as
   fans?: number;                      // graphics card: fans on the front in 3D (3 if left out)
   lights?: boolean;                   // memory: false = no light bar in 3D
+  hidden?: boolean;                   // taken off the list in Admin > Parts. Old builds can still show it
 };
 export type Sel = Record<Cat, string> & { color?: string };
 // Case colours people can pick. The case is drawn in this colour in 3D.
 export const CASE_COLORS = [{ id: "black", n: "Black" }, { id: "white", n: "White" }] as const;
 
-// Sample catalogue. Prices are rough estimates in MVR; check sizes and power
-// figures against each maker before launch. Shops will replace this later.
+// The parts the site starts with. Prices are rough estimates in MVR; check sizes and power
+// figures against each maker before launch. Parts you add or change in Admin > Parts are
+// put on top of these when the site opens (see lib/partsStore.ts).
 export const CATS: Record<Cat, { t: string; o: Part[] }> = {
   cpu: { t: "Processor", o: [
     { id: "9950x", n: "AMD Ryzen 9 9950X", s: "AM5, 170W", sock: "AM5", w: 170, p: 8500 },
@@ -73,7 +75,23 @@ export const DEFAULT_SEL: Sel = { cpu: "9950x", cooler: "aio360", board: "x870e"
 export const toSel = (saved?: Record<string, string>): Sel =>
   ({ ...DEFAULT_SEL, cooler: "none", ssd: "none", color: "black", ...saved }) as Sel;
 
-export const get = (sel: Sel, c: Cat): Part => CATS[c].o.find((o) => o.id === sel[c]) ?? CATS[c].o[0];
+const find = (sel: Sel, c: Cat) => CATS[c].o.find((o) => o.id === sel[c]);
+/** The picked part. A part that can't be found is drawn like the first one, but never sold under that name or price. */
+export const get = (sel: Sel, c: Cat): Part => find(sel, c) ?? { ...CATS[c].o[0], n: "Part not found", s: "Pick another one", p: 0 };
+
+/** Parts people can pick. A part that was taken off the list stays visible in a build that already has it. */
+export const onSale = (c: Cat, picked?: string) => CATS[c].o.filter((o) => !o.hidden || o.id === picked);
+
+/** The build the builder opens with. Parts that were taken off the list are swapped for the best fit. */
+export function startSel(): Sel {
+  let sel = DEFAULT_SEL;
+  for (const c of Object.keys(CATS) as Cat[]) {
+    if (!find(sel, c)?.hidden) continue;
+    const tries = onSale(c).map((o) => ({ ...sel, [c]: o.id }) as Sel);
+    if (tries.length) sel = tries.reduce((best, t) => (check(t).problems < check(best).problems ? t : best));
+  }
+  return sel;
+}
 
 export function check(sel: Sel) {
   const c = get(sel, "cpu"), b = get(sel, "board"), r = get(sel, "ram"), g = get(sel, "gpu"), u = get(sel, "psu"), k = get(sel, "case"), l = get(sel, "cooler");
@@ -96,6 +114,11 @@ export function check(sel: Sel) {
   add(k.psus!.includes(u.ff!), "Power supply size", `${u.ff} power supply fits the case`, `Case needs an ${k.psus!.join(" or ")} power supply, this one is ${u.ff}`, ["psu", "case"]);
   const need = powerNeed(sel);
   add(u.w! >= need, "Power", `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
+  for (const x of Object.keys(CATS) as Cat[]) { // only shown when something is wrong
+    const o = find(sel, x);
+    if (!o) add(false, CATS[x].t, "", "This part could not be found. Pick another one.", []);
+    else if (o.hidden) add(false, CATS[x].t, "", `${o.n} is no longer sold. Pick another one.`, []);
+  }
   return { list, bad, problems: list.filter((x) => !x.ok).length };
 }
 

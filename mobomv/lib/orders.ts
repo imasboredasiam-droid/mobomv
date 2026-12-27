@@ -1,5 +1,6 @@
 import { addDoc, collection, collectionGroup, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { loadParts } from "@/lib/partsStore";
 import { CATS, get, total, type Cat, type Sel } from "@/lib/parts";
 
 export const STATUSES = ["Submitted", "Reviewing", "Ordered", "Delivered", "Cancelled"] as const;
@@ -32,6 +33,7 @@ export async function submitOrder(sel: Sel, contact: { name: string; phone: stri
 
 async function fetchOrders(mine: boolean) {
   const { db, user } = need();
+  await loadParts(); // so parts you added are known
   const ref = collection(db, "orders");
   const snap = await getDocs(mine ? query(ref, where("userId", "==", user.uid)) : ref);
   return snap.docs.map((d) => ({ ...(d.data() as Omit<Order, "id">), id: d.id })).sort(newestFirst);

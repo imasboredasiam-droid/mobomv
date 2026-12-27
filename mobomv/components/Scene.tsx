@@ -9,6 +9,7 @@ import { pcJobs, type Job, type Photos } from "@/lib/pc3d/pc";
 import { layout } from "@/lib/pc3d/layout";
 import { makeLamps, makeReflections } from "@/lib/pc3d/studio";
 import { usePhotos } from "@/lib/photos";
+import { useParts } from "@/lib/partsStore";
 
 // The 3D PC. The parts themselves are drawn in lib/pc3d, in millimetres. Here 1 unit = 100 mm.
 const VIEW = new THREE.Vector3(0.578, 0.228, 0.784).normalize(); // the same angle and lens as in the MoboMV video
@@ -105,8 +106,11 @@ export default function Scene({ sel, spin = true, page = false, card = true, pho
   }, []);
 
   const saved = usePhotos(sel, !!photos), use = photos ?? saved, { gpu, board } = use;
-  const jobs = useMemo(() => pcJobs(sel, { gpu, board }, card), [sel, gpu, board, card]);
-  const { x1, y1, glass } = useMemo(() => layout(sel), [sel]);
+  const { version } = useParts(); // the sizes of a part can change in Admin > Parts
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- version stands for the parts list
+  const jobs = useMemo(() => pcJobs(sel, { gpu, board }, card), [sel, gpu, board, card, version]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const { x1, y1, glass } = useMemo(() => layout(sel), [sel, version]);
   const turning = spin && !calm && slow < 2;
   // On the homepage an up or down swipe scrolls the page, so there a finger only turns the PC sideways.
   const tilt = touch && page ? Math.acos(VIEW.y) : null;

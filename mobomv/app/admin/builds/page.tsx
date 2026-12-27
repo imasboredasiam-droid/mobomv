@@ -6,13 +6,15 @@ import { onAuthStateChanged } from "firebase/auth";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { CASE_COLORS, CATS, DEFAULT_SEL, check, mvr, total, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, check, mvr, onSale, startSel, total, type Cat, type Sel } from "@/lib/parts";
+import { useParts } from "@/lib/partsStore";
 import { addPrebuilt, getPrebuilts, removePrebuilt, shownPrice, updatePrebuilt, type Prebuilt } from "@/lib/prebuilts";
 
 type Form = { name: string; label: string; note: string; price: string; order: string; sel: Sel };
-const empty: Form = { name: "", label: "", note: "", price: "", order: "1", sel: DEFAULT_SEL };
+const empty = (): Form => ({ name: "", label: "", note: "", price: "", order: "1", sel: startSel() });
 
 export default function ReadyBuildsAdmin() {
+  const { state } = useParts();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [builds, setBuilds] = useState<Prebuilt[]>([]);
   const [form, setForm] = useState<Form>(empty);
@@ -28,6 +30,9 @@ export default function ReadyBuildsAdmin() {
     });
   }, []);
 
+  // Start with parts that are still sold, once the list has loaded.
+  useEffect(() => { if (state === "ready") setForm((f) => (f.name ? f : empty())); }, [state]);
+
   const set = (k: keyof Omit<Form, "sel">) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const problems = check(form.sel).list.filter((x) => !x.ok);
   const autoTotal = total(form.sel);
@@ -38,7 +43,7 @@ export default function ReadyBuildsAdmin() {
     setStatus(`Editing ${b.name}.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function reset() { setEditing(null); setForm(empty); }
+  function reset() { setEditing(null); setForm(empty()); }
 
   async function run(action: () => Promise<void>, done: string) {
     setStatus("Working…");
@@ -77,7 +82,7 @@ export default function ReadyBuildsAdmin() {
                   {(Object.keys(CATS) as Cat[]).map((c) => (
                     <label key={c}>{CATS[c].t}
                       <select value={form.sel[c]} onChange={(e) => setForm({ ...form, sel: { ...form.sel, [c]: e.target.value } })}>
-                        {CATS[c].o.map((o) => <option key={o.id} value={o.id}>{o.n} — {mvr(o.p)}</option>)}
+                        {onSale(c, form.sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n} — {mvr(o.p)}</option>)}
                       </select>
                     </label>
                   ))}
@@ -88,7 +93,7 @@ export default function ReadyBuildsAdmin() {
                   </label>
                 </div>
                 {problems.length > 0 && (
-                  <p className="warn" role="alert"><b>These parts don&apos;t fit together:</b> {problems.map((p) => p.title).join(", ")}. Fix it before you save.</p>
+                  <p className="warn" role="alert"><b>Problems with these parts:</b> {problems.map((p) => p.title).join(", ")}. Fix it before you save.</p>
                 )}
                 <label>Your price in MVR (optional)
                   <input inputMode="numeric" value={form.price} onChange={set("price")} placeholder={`Empty = parts added up (${mvr(autoTotal)})`} />

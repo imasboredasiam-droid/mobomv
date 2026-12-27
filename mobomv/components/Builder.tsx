@@ -6,7 +6,8 @@ import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
 import { getPrebuilt } from "@/lib/prebuilts";
-import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, onSale, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { useParts } from "@/lib/partsStore";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
 import ChipLoader from "./ChipLoader";
@@ -20,6 +21,10 @@ export default function Builder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+
+  // When the parts list has loaded, start with parts that are still sold. A build that was already changed is left alone.
+  const { state } = useParts();
+  useEffect(() => { if (state === "ready") setSel((s) => (s === DEFAULT_SEL ? startSel() : s)); }, [state]);
 
   // Opened from "View build" on the homepage.
   useEffect(() => {
@@ -97,7 +102,7 @@ export default function Builder() {
               {list.filter((x) => !x.ok).map((x, i) => (
                 <li key={i} className="no">
                   <span className="ic"><AlertIcon /></span>
-                  <span><b>{x.title}: doesn’t fit.</b> {x.text}</span>
+                  <span><b>{x.title}: needs fixing.</b> {x.text}</span>
                 </li>
               ))}
             </ul>
@@ -125,7 +130,7 @@ export default function Builder() {
                   ))}
                 </div>
               )}
-              {CATS[c].o.map((o) => {
+              {onSale(c, sel[c]).map((o) => {
                 const on = sel[c] === o.id;
                 return (
                   <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
@@ -143,7 +148,7 @@ export default function Builder() {
               {saved.map((build) => <button type="button" className={"opt" + (build.id === editId ? " on" : "")} key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
             </section>
           )}
-          <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. The 3D view is a simplified drawing, not the exact product.</p>
+          <p className="fine">Prices in MVR are estimates. We confirm the final price with you. The 3D view is a simplified drawing, not the exact product.</p>
         </div>
 
         <div className="summary">

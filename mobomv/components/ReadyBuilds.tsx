@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CATS, get, mvr, type Cat } from "@/lib/parts";
+import { useParts } from "@/lib/partsStore";
 import { getPrebuilts, shownPrice, type Prebuilt } from "@/lib/prebuilts";
 
 // The parts shown on each card, in this order (the rest are on the builder page).
 const SHOW: Cat[] = ["cpu", "gpu", "ram", "board", "ssd", "case"];
 
 export default function ReadyBuilds() {
+  useParts(); // draw again when the parts list has loaded
   const [builds, setBuilds] = useState<Prebuilt[] | null>(null);
   useEffect(() => { getPrebuilts().then(setBuilds).catch(() => setBuilds([])); }, []);
 

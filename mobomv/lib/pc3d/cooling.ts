@@ -68,6 +68,7 @@ function hoses(kit: Kit, cx: number, cy: number, cz: number, top: number, rest: 
 
 /** Air cooler: two towers of metal fins with a fan in between. tall is in mm above the processor. */
 export function makeAir({ tall, cpu, bad }: { tall: number; cpu: V3; bad?: boolean }): Piece {
+  if (tall < 80) return makeLow(tall, cpu, bad);
   const kit = new Kit(bad), [cx, cy, cz] = cpu, low = 38, top = tall - 4, big = tall > 160, H = big ? 140 : 122, thin = big ? 42 : 36, gap = 27;
   kit.box("metal", "#a9aaae", [46, 46, 14], [cx, cy, cz + 12], 1.5); kit.box("satin", "#2b2b2e", [86, 12, 5], [cx, cy, cz + 18], 1);
   const towers = [cx - gap / 2 - thin / 2 - 1, cx + gap / 2 + thin / 2 + 1];
@@ -83,4 +84,16 @@ export function makeAir({ tall, cpu, bad }: { tall: number; cpu: V3; bad?: boole
   const plate = towers[1]; kit.text("MOBOMV", 9.5, WHITE, [plate, cy, cz + top + 4.3], [0, 0, -Math.PI / 2]); kit.box("glow", "#f0202c", [2, 60, 0.4], [towers[0], cy, cz + top + 4.2], 0);
   const z = cz + low + 60;
   return joined(kit, [{ at: [cx + gap / 2 - 1, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }, { at: [towers[1] + thin / 2 + 26, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }], bad);
+}
+
+/** Low cooler for small cases: one block of fins with a fan on top that blows down. */
+function makeLow(tall: number, [cx, cy, cz]: V3, bad?: boolean): Piece {
+  const kit = new Kit(bad), top = Math.max(22, tall - 8), half = 47;
+  kit.box("metal", "#a9aaae", [44, 44, 10], [cx, cy, cz + 9], 1.5);
+  kit.span("matte", "#0a0a0b", [cx - half + 2, cy - half + 2, cz + 14], [cx + half - 2, cy + half - 2, cz + top - 3], 0);
+  for (let x = -half; x <= half - 0.7; x += 2.9) kit.span("metal", "#74767b", [cx + x, cy - half, cz + 13], [cx + x + 0.7, cy + half, cz + top], 0);
+  kit.add("satin", "#1f1f22", slab(roundRect(96, 96, 6, 6), tall - top, 0.8, [Array.from({ length: 40 }, (_, i) => [Math.cos(-i * Math.PI / 20) * 44, Math.sin(-i * Math.PI / 20) * 44] as P2)]), [cx, cy, cz + top]);
+  kit.add("glow", "#8d0a13", new THREE.RingGeometry(41.5, 43.4, 60), [cx, cy, cz + top + 0.6]);
+  const fans = makeFans([{ at: [cx, cy, cz + tall - 1] }], bad, 44), piece = kit.piece(fans.tick, [fans.group]);
+  return { ...piece, dispose() { piece.dispose(); fans.dispose(); } };
 }

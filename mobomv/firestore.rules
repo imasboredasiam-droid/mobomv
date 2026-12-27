@@ -67,6 +67,12 @@ service cloud.firestore {
         && request.resource.data.selections.size() <= 12;
     }
 
+    // Parts you add or change in Admin > Parts, all in one record called "parts".
+    match /catalog/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && id == 'parts';
+    }
+
     // Real photos on the 3D parts: everyone reads, admins manage.
     // The record called "list" only holds the names of the parts that have a photo.
     match /partPhotos/{id} {

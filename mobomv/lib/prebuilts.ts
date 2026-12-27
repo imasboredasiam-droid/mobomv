@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { loadParts } from "@/lib/partsStore";
 import { total, toSel, type Sel } from "@/lib/parts";
 
 // Ready-made builds that you add in Admin → Ready-made builds and show on the homepage.
@@ -31,12 +32,14 @@ const fix = (id: string, d: Record<string, unknown>): Prebuilt => ({
 
 export async function getPrebuilts(): Promise<Prebuilt[]> {
   if (!db) return [];
+  await loadParts(); // so parts you added are known
   const snap = await getDocs(collection(db, "prebuilts"));
   return snap.docs.map((d) => fix(d.id, d.data())).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }
 
 export async function getPrebuilt(id: string): Promise<Prebuilt | null> {
   if (!db) return null;
+  await loadParts();
   const snap = await getDoc(doc(db, "prebuilts", id));
   return snap.exists() ? fix(snap.id, snap.data()) : null;
 }

@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ChipLoader from "./ChipLoader";
 import PhotoMarks, { type Marks } from "./PhotoMarks";
-import { CATS, DEFAULT_SEL, type Part, type Sel } from "@/lib/parts";
+import { CATS, startSel, type Part, type Sel } from "@/lib/parts";
 import { BOARDS } from "@/lib/pc3d/layout";
 import { firstSpots, RAISED, type PartPhoto } from "@/lib/pc3d/photo";
 import { cornerRatio, guessCorners, openPicture, packPhoto, straighten, toneOf, unpackPhoto, type Picture, type Point } from "@/lib/photoTools";
@@ -17,7 +17,7 @@ const WIDTH = { gpu: 1100, board: 960 };
 /** A build that fits around the part, so the preview shows no other problems. */
 function previewBuild(cat: PhotoCat, part: Part): Sel {
   const cpu = cat === "board" ? CATS.cpu.o.find((c) => c.sock === part.sock)?.id : undefined, ram = cat === "board" ? CATS.ram.o.find((r) => r.type === part.ram)?.id : undefined;
-  return { ...DEFAULT_SEL, ...(cpu && { cpu }), ...(ram && { ram }), [cat]: part.id };
+  return { ...startSel(), ...(cpu && { cpu }), ...(ram && { ram }), [cat]: part.id };
 }
 const evenFans = (n: number, ratio: number) => { const r = Math.min(0.42 / n, 0.41 / ratio); return Array.from({ length: n }, (_, i) => [(i + 0.5) / n, 0.5 / ratio, r]).flat(); };
 

@@ -8,6 +8,7 @@ import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
 import { CATS, get, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
 
+import { useParts } from "@/lib/partsStore";
 import ChipLoader from "./ChipLoader";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 const STEPS = ["Submitted", "Reviewing", "Ordered", "Delivered"];
@@ -29,6 +30,7 @@ function Row({ open, onToggle, title, sub, children }: { open: boolean; onToggle
 }
 
 export default function AccountBuilds() {
+  useParts(); // draw again when the parts list has loaded
   const [section, setSection] = useState<"saved" | "sent" | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [builds, setBuilds] = useState<SavedBuild[] | null>(null);
