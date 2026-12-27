@@ -397,6 +397,8 @@ b, strong, label { font-weight: 700; }
   .photo-side .hero-3d { height: 42vh; }
 }
 
+.from-shop, .opt .from-shop { display: block; color: var(--red); font-weight: 600; }
+
 /* admin: parts and prices */
 .part-rows { list-style: none; margin: 0; padding: 0; }
 .part-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); }

@@ -2,7 +2,7 @@ export type Cat = "cpu" | "cooler" | "board" | "ram" | "gpu" | "ssd" | "psu" | "
 export type Part = {
   id: string; n: string; s: string; p: number;
   sock?: string; w?: number; ram?: string; ff?: string; type?: string;
-  shop?: { name: string; url: string };
+  shop?: string;                      // the shop this part comes from, shown to customers
   k?: number; len?: number; sl?: number; max?: number; h?: number; ffs?: string[];
   minPsu?: number;                    // graphics card: power supply the maker recommends
   tall?: number; rad?: number;        // cooler: height in mm (air) or radiator size (liquid)

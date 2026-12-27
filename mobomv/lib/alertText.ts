@@ -1,0 +1,35 @@
+// What the Telegram alerts say. Plain code, so tests/alertText.test.ts can test it.
+// Phone numbers and emails are left out on purpose: they stay in the admin panel.
+
+export type Kind = "order" | "shopOrder" | "listing" | "build";
+type Data = Record<string, unknown>;
+type Value = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; arrayValue?: { values?: Value[] }; mapValue?: { fields?: Record<string, Value> } };
+
+/** Where each kind is saved, and the only fields the alert needs. */
+export const KINDS: Record<Kind, { path: (uid: string) => string; fields: string[]; page: string }> = {
+  order: { path: () => "orders", fields: ["name", "note", "items", "total"], page: "/admin/orders" },
+  shopOrder: { path: () => "shopOrders", fields: ["name", "items", "total"], page: "/admin/shop" },
+  listing: { path: () => "listings", fields: ["name", "price", "note"], page: "/admin/shop" },
+  build: { path: (uid) => `users/${uid}/builds`, fields: ["name", "totalMvr"], page: "/admin/orders" },
+};
+export const isKind = (k: unknown): k is Kind => typeof k === "string" && Object.hasOwn(KINDS, k);
+
+/** Turns a record from the Firestore web address into normal values. */
+export const plain = (v: Value): unknown =>
+  v.mapValue ? plainAll(v.mapValue.fields) : v.arrayValue ? (v.arrayValue.values ?? []).map(plain) : v.integerValue !== undefined ? Number(v.integerValue) : v.stringValue ?? v.doubleValue ?? v.booleanValue ?? null;
+export const plainAll = (fields: Record<string, Value> = {}): Data => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, plain(v)]));
+
+const words = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const money = (v: unknown) => `MVR ${(Number(v) || 0).toLocaleString("en-US")}`;
+
+export function alertText(kind: Kind, d: Data, site: string): string {
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 12) as Data[], name = words(d.name, 60), note = words(d.note, 300);
+  const list = items.map((i) => `• ${words(i?.name, 80)}: ${money(i?.price)}${i?.shop ? ` (${words(i.shop, 40)})` : ""}`);
+  const lines = {
+    order: ["🖥️ New PC build to review", `${name}, ${money(d.total)}`, ...list, note && `Note: ${note}`],
+    shopOrder: ["🛒 New shop order", `${name}, ${money(d.total)}`, ...list],
+    listing: ["🏷️ Someone wants to sell an item", `${name}, ${money(d.price)}`, note],
+    build: ["💾 Someone saved a build", `${name}, ${money(d.totalMvr)}`],
+  }[kind];
+  return [...lines.filter(Boolean), "", site + KINDS[kind].page].join("\n").slice(0, 3900);
+}

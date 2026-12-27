@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, increment, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "./firebase";
+import { notify } from "./notify";
 
 export type Item = { id: string; ownerId: string; name: string; price: number; note: string; photo: string; clicks: number; carts: number; sold?: boolean };
 export type Listing = { id: string; userId: string; email: string; phone: string; name: string; price: number; note: string; photo: string; status: string };
@@ -15,8 +16,8 @@ export const getMyItems = (uid: string) => list<Item>("shop", "ownerId", uid);
 export const getListings = (uid?: string) => (uid ? list<Listing>("listings", "userId", uid) : list<Listing>("listings"));
 export const getShopOrders = (uid?: string) => (uid ? list<ShopOrder>("shopOrders", "userId", uid) : list<ShopOrder>("shopOrders"));
 
-export const submitListing = (l: Omit<Listing, "id" | "status">) => addDoc(collection(db!, "listings"), { ...l, status: "Pending", createdAt: serverTimestamp() });
-export const placeOrder = (o: object) => addDoc(collection(db!, "shopOrders"), { ...o, status: "Submitted", createdAt: serverTimestamp() });
+export const submitListing = (l: Omit<Listing, "id" | "status">) => addDoc(collection(db!, "listings"), { ...l, status: "Pending", createdAt: serverTimestamp() }).then((r) => notify("listing", r.id));
+export const placeOrder = (o: object) => addDoc(collection(db!, "shopOrders"), { ...o, status: "Submitted", createdAt: serverTimestamp() }).then((r) => notify("shopOrder", r.id));
 // Counts each signed-in person once per item. The rules refuse a second count.
 export async function bump(id: string, key: "clicks" | "carts", uid?: string) {
   if (!db || !uid) return;

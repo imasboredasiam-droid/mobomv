@@ -41,7 +41,7 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
         <div className="review">
           <h3>Review your build</h3>
           {(Object.keys(CATS) as Cat[]).map((c) => (
-            <p key={c}><span>{get(sel, c).n}</span><b>{mvr(get(sel, c).p)}</b></p>
+            <p key={c}><span>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{mvr(get(sel, c).p)}</b></p>
           ))}
           <p><b>Estimated total</b><b>{mvr(total(sel))}</b></p>
           <small>Nothing is charged here. Final prices are confirmed with you.</small>

@@ -38,9 +38,9 @@ function OrderEditor({ order }: { order: Order }) {
         const s = supply[item.cat] ?? blank;
         return (
           <fieldset key={item.cat} style={{ marginBottom: 10 }}>
-            <legend>{CATS[item.cat]?.t}: {item.name} ({mvr(item.price)})</legend>
+            <legend>{CATS[item.cat]?.t}: {item.name} ({mvr(item.price)}){item.shop && `, from ${item.shop}`}</legend>
             {listed !== item.price && <p>Check this price. Current list price: {listed ? mvr(listed) : "not listed"}</p>}
-            <label>Bought from<input value={s.shop} maxLength={60} onChange={(e) => set(item.cat, { shop: e.target.value })} /></label>
+            <label>Bought from<input value={s.shop} placeholder={item.shop} maxLength={60} onChange={(e) => set(item.cat, { shop: e.target.value })} /></label>
             <label>Price (MVR)<input type="number" min={0} value={s.price ?? ""} onChange={(e) => set(item.cat, { price: e.target.value === "" ? null : Number(e.target.value) })} /></label>
             <label>Delivery date<input type="date" value={s.delivery} onChange={(e) => set(item.cat, { delivery: e.target.value })} /></label>
           </fieldset>

@@ -75,16 +75,18 @@ export default function PartsAdmin() {
     if (!made.part) return setStatus({ text: made.error, bad: true });
     if (parts.some((o) => o.id !== id && o.n.toLowerCase() === made.part.n.toLowerCase())) return setStatus({ text: "There is already a part with this name. Edit that one instead.", bad: true });
     const part = old?.hidden ? { ...made.part, hidden: true } : made.part;
-    if (await run(() => savePart(cat, part), `${part.n} ${editing ? "is saved." : "is now in the builder."}`, photoKind ? `${cat}:${id}` : undefined)) { setEditing(null); setForm(emptyForm(cat)); setPreview(id); }
+    if (await run(() => savePart(cat, part), `${part.n} ${editing ? "is saved." : "is now in the builder."}`, photoKind ? `${cat}:${id}` : undefined)) { setEditing(null); setForm({ ...emptyForm(cat), shop: editing ? "" : (form.shop ?? "") }); setPreview(id); } // the next part is often from the same shop
   }
   function takeOff(part: Part) {
     if (live.length < 2) return setStatus({ text: `The builder needs at least one part here. Add another ${CATS[cat].t.toLowerCase()} first.`, bad: true });
     if (window.confirm(`Take ${part.n} off the list? People can't pick it any more. You can put it back later.`)) run(() => savePart(cat, { ...part, hidden: true }), `${part.n} is off the list.`);
   }
 
+  const shops = [...new Set(cats.flatMap((c) => CATS[c].o.map((o) => o.shop)).filter((s): s is string => !!s))].sort();
+
   const row = (part: Part) => (
     <li key={part.id} className="part-row">
-      <span><b>{part.n}</b><small>{part.s}</small></span>
+      <span><b>{part.n}</b><small>{part.s}{part.shop && ` · From ${part.shop}`}</small></span>
       <b className="mono">{mvr(part.p)}</b>
       <div className="row-actions">
         <button type="button" className="btn" disabled={busy} onClick={() => open(cat, part)}>Edit</button>
@@ -121,6 +123,10 @@ export default function PartsAdmin() {
                 <div className="pick-grid">
                   <label>Name<input maxLength={60} value={form.n} onChange={(e) => setForm({ ...form, n: e.target.value })} placeholder="Brand and model" /></label>
                   <label>Price (MVR)<input inputMode="numeric" value={form.p} onChange={(e) => setForm({ ...form, p: e.target.value })} /></label>
+                  <label>Shop it comes from (optional)
+                    <input maxLength={40} list="list-shops" value={form.shop ?? ""} onChange={(e) => setForm({ ...form, shop: e.target.value })} placeholder="Customers see this" />
+                    <datalist id="list-shops">{shops.map((s) => <option key={s} value={s} />)}</datalist>
+                  </label>
                   {FIELDS[cat].filter((x) => !x.when || x.when(form)).map((x) => <Ask key={x.key} x={x} form={form} set={(k, v) => setForm((f) => ({ ...f, [k]: v }))} />)}
                 </div>
                 <label>Short line under the name (optional)

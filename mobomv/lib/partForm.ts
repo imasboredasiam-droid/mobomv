@@ -69,7 +69,7 @@ export function autoLine(c: Cat, p: Partial<Part>): string {
 
 /** Empty answers for a new part. */
 export function emptyForm(c: Cat): Form {
-  const f: Form = { n: "", s: "", p: "" };
+  const f: Form = { n: "", s: "", p: "", shop: "" };
   for (const x of FIELDS[c]) f[x.key] = x.kind === "choice" ? x.options[0][0] : x.kind === "many" ? x.options.map(([v]) => v).join(",") : "";
   if (c === "gpu") f.fans = "3";
   if (c === "cooler") f.rad = "240";
@@ -79,7 +79,7 @@ export function emptyForm(c: Cat): Form {
 /** A saved part, turned back into answers. */
 export function toForm(c: Cat, p: Part): Form {
   const f = emptyForm(c), all = p as unknown as Record<string, unknown>;
-  f.n = p.n; f.p = String(p.p); f.s = p.s === autoLine(c, p) ? "" : p.s;
+  f.shop = p.shop ?? ""; f.n = p.n; f.p = String(p.p); f.s = p.s === autoLine(c, p) ? "" : p.s;
   for (const x of FIELDS[c]) { const v = all[x.key]; if (v !== undefined) f[x.key] = Array.isArray(v) ? v.join(",") : String(v); }
   if (c === "cooler") f.kind = p.rad ? "liquid" : "air";
   if (c === "ram") f.lights = p.lights === false ? "no" : "yes";
@@ -127,7 +127,7 @@ export function toPart(c: Cat, id: string, f: Form): { part: Part; error?: undef
     for (const r of RADS) { const v = out[`rad${r}`] as number | undefined; delete out[`rad${r}`]; if (v) rads[r] = Math.min(v, max); }
     out.rads = rads; out.h = Math.round(((out.mm as number) / CASE_MM[out.look as keyof typeof CASE_MM]) * 1000) / 1000; delete out.mm;
   }
-  const part = { ...out, id, n, s: "", p: Math.round(p) } as Part;
+  const shop = (f.shop ?? "").trim().slice(0, 40), part = { ...out, id, n, s: "", p: Math.round(p), ...(shop && { shop }) } as Part;
   part.s = (f.s ?? "").trim().slice(0, 80) || autoLine(c, part);
   return { part };
 }

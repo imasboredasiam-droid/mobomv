@@ -29,6 +29,16 @@ On Vercel, add the same names under Settings > Environment Variables.
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
   paste it into Firebase console > Firestore > Rules and press Publish.
 
+## Alerts on your phone (Telegram)
+
+New builds, orders and items to sell send you a Telegram message. Add these on Vercel under
+Settings > Environment Variables, then redeploy:
+
+- `TELEGRAM_BOT_TOKEN`: from @BotFather in Telegram. Keep it secret
+- `TELEGRAM_CHAT_ID`: press "Send a test alert" in Admin and it shows you the number
+
+`app/api/notify/route.ts` sends them and `lib/alertText.ts` has the words.
+
 ## Tests
 
     npm test

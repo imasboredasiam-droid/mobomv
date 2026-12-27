@@ -135,7 +135,7 @@ export default function Builder() {
                 return (
                   <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
                     <i className="dot" aria-hidden="true" />
-                    <span className="opt-text"><b>{o.n}</b><small>{o.s}</small></span>
+                    <span className="opt-text"><b>{o.n}</b><small>{o.s}</small>{o.shop && <small className="from-shop">From {o.shop}</small>}</span>
                     <em>{mvr(o.p)}</em>
                   </button>
                 );

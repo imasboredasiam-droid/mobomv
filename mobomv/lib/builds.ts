@@ -11,6 +11,7 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { notify } from "@/lib/notify";
 import { loadParts } from "@/lib/partsStore";
 
 export type SavedBuild = {
@@ -40,6 +41,7 @@ export async function saveBuild(
     totalMvr,
     updatedAt: serverTimestamp(),
   });
+  notify("build", result.id);
   return result.id;
 }
 

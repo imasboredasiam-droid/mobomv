@@ -19,9 +19,10 @@ test("editing a built-in part without changes keeps it the same", () => {
   }
 });
 test("your own parts show up and are checked", () => {
-  const board = make("board", { n: "ASUS TUF B550M", p: "2,500", sock: "am4", ram: "DDR4", ff: "mATX" }), psu = make("psu", { n: "MSI A750", w: "750", ff: "ATX" });
-  assert.deepEqual([board.sock, board.p, board.s], ["AM4", 2500, "AM4, DDR4, mATX"]);
+  const board = make("board", { n: "ASUS TUF B550M", p: "2,500", sock: "am4", ram: "DDR4", ff: "mATX" }), psu = make("psu", { n: "MSI A750", w: "750", ff: "ATX", shop: " Shop A " });
+  assert.deepEqual([board.sock, board.p, board.s], ["AM4", 2500, "AM4, DDR4, mATX"]); assert.equal(psu.shop, "Shop A"); assert.ok(!("shop" in board));
   applyParts({ "board-pnew1": board, "psu-pnew1": psu });
+  assert.equal(CATS.psu.o.find((o) => o.id === "pnew1")!.shop, "Shop A");
   const sel: Sel = { ...DEFAULT_SEL, board: "pnew1", psu: "pnew1" };
   assert.equal(get(sel, "board").n, "ASUS TUF B550M");
   assert.deepEqual(check(sel).list.filter((x) => !x.ok).map((x) => x.title), ["Socket", "Memory type", "Power"]);

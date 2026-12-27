@@ -72,7 +72,7 @@ export default function AccountBuilds() {
             return (
               <Row key={build.id} open={openId === build.id} onToggle={() => toggle(build.id)} title={build.name} sub={mvr(total(sel))}>
                 <View3D sel={sel} />
-                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}</span><b>{mvr(get(sel, c).p)}</b></p>)}
+                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{mvr(get(sel, c).p)}</b></p>)}
                 <div className="acc-actions">
                   <Link className="btn" href={`/builder?build=${build.id}`}>Edit</Link>
                   <button type="button" className="btn" onClick={() => {
@@ -111,7 +111,7 @@ export default function AccountBuilds() {
                   const s = order.supply?.[item.cat];
                   return (
                     <p className="acc-part" key={item.cat}>
-                      <span><small>{CATS[item.cat]?.t}</small>{item.name}<small>Shop: {s?.shop || "not chosen yet"} · Delivery: {s?.delivery || "to be confirmed"}</small></span>
+                      <span><small>{CATS[item.cat]?.t}</small>{item.name}<small>Shop: {s?.shop || item.shop || "not chosen yet"} · Delivery: {s?.delivery || "to be confirmed"}</small></span>
                       <b>{mvr(s?.price ?? item.price)}{s?.price == null && <small>estimate</small>}</b>
                     </p>
                   );
