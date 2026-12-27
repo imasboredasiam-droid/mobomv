@@ -1,6 +1,6 @@
 import Link from "next/link";
 import HeroPreview from "@/components/HeroPreview";
-import Logo from "@/components/Logo";
+import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ShopCards from "@/components/ShopCards";
 import CornerAd from "@/components/CornerAd";
@@ -72,11 +72,7 @@ export default function Home() {
         <Contact />
       </main>
 
-      <footer className="site-footer">
-        <Logo />
-        <p>Built in the Maldives. The parts and prices on this site are samples until shops list their own.</p>
-        <p>© 2026 MoboMV. All rights reserved.</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
