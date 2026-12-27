@@ -6,11 +6,12 @@ import PhotoMarks, { type Marks } from "./PhotoMarks";
 import { CATS, startSel, type Part, type Sel } from "@/lib/parts";
 import { BOARDS } from "@/lib/pc3d/layout";
 import { firstSpots, RAISED, type PartPhoto } from "@/lib/pc3d/photo";
-import { cornerRatio, guessCorners, openPicture, packPhoto, straighten, toneOf, unpackPhoto, type Picture, type Point } from "@/lib/photoTools";
+import { cornerRatio, guessCorners, openPicture, packPhoto, reshape, straighten, toneOf, unpackPhoto, type Picture, type Point } from "@/lib/photoTools";
 import type { PhotoCat } from "@/lib/photos";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 
 type Flat = { canvas: HTMLCanvasElement; url: string; outline?: number[] };
+type Base = { canvas: HTMLCanvasElement; ratio: number; outline?: number[] }; // the straightened photo before it is made wider or narrower
 type Source = { picture: Picture; url: string };
 const WIDTH = { gpu: 1100, board: 960 };
 
@@ -19,6 +20,9 @@ function previewBuild(cat: PhotoCat, part: Part): Sel {
   const cpu = cat === "board" ? CATS.cpu.o.find((c) => c.sock === part.sock)?.id : undefined, ram = cat === "board" ? CATS.ram.o.find((r) => r.type === part.ram)?.id : undefined;
   return { ...startSel(), ...(cpu && { cpu }), ...(ram && { ram }), [cat]: part.id };
 }
+const limit = (r: number) => Math.min(4, Math.max(1.4, r)); // the shapes a graphics card can have, width / height
+/** Fans are saved as parts of the photo's width, so their height in the photo changes with its shape. */
+const moveFans = (f: number[], from: number, to: number) => f.map((v, i) => (i % 3 === 1 ? +((v * from) / to).toFixed(4) : v));
 const evenFans = (n: number, ratio: number) => { const r = Math.min(0.42 / n, 0.41 / ratio); return Array.from({ length: n }, (_, i) => [(i + 0.5) / n, 0.5 / ratio, r]).flat(); };
 
 export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }: { cat: PhotoCat; part: Part; saved: PartPhoto | null; busy: boolean; onSave: (p: PartPhoto) => void; onRemove: () => void }) {
@@ -28,6 +32,9 @@ export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }
   const [flat, setFlat] = useState<Flat | null>(null);
   const [ratio, setRatio] = useState(1);
   const [fans, setFans] = useState<number[]>([]);      // x, y, size as parts of the photo's width
+  const [base, setBase] = useState<Base | null>(null);
+  const [wide, setWide] = useState(1);                 // a photo taken from an angle makes round fans look oval. This makes them round again
+  const soon = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [spin, setSpin] = useState(true);
   const [spots, setSpots] = useState<Record<string, number[]>>({});
   const [photo, setPhoto] = useState<PartPhoto | null>(null); // what the 3D view shows
@@ -37,13 +44,14 @@ export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }
   // Start from the saved photo, if this part has one.
   useEffect(() => {
     let open = true;
-    setSource(null); setFlat(null); setMessage(""); setPhoto(saved); setSpots({ ...guess, ...saved?.spots }); setFans([]); setSpin(true);
+    setSource(null); setFlat(null); setBase(null); setWide(1); setMessage(""); setPhoto(saved); setSpots({ ...guess, ...saved?.spots }); setFans([]); setSpin(true);
     if (saved) unpackPhoto(saved.img).then((canvas) => {
       if (!open) return;
-      setFlat({ canvas, url: saved.img, outline: saved.outline?.length ? saved.outline : undefined }); setRatio(saved.ratio);
+      const outline = saved.outline?.length ? saved.outline : undefined;
+      setFlat({ canvas, url: saved.img, outline }); setBase({ canvas, ratio: saved.ratio, outline }); setRatio(saved.ratio);
       setSpin(!!saved.fans?.length); setFans(saved.fans?.length ? saved.fans : evenFans(part.fans ?? 3, saved.ratio));
     }).catch(() => setMessage("The saved photo could not be opened. Add it again."));
-    return () => { open = false; };
+    return () => { open = false; clearTimeout(soon.current); };
   }, [saved, guess, part]);
 
   function finish(f: Flat, r: number, useFans: number[], useSpin: boolean, useSpots: Record<string, number[]>) {
@@ -51,9 +59,18 @@ export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }
     setPhoto({ img: f.url, ratio: r, outline: f.outline, tones, ...(card ? { fans: useSpin ? useFans : [] } : { spots: useSpots }) });
   }
   function flatten(s: Source, c: Point[], newFans: boolean) {
-    const r = card ? Math.min(4, Math.max(1.4, cornerRatio(c))) : BOARDS[ff].w / BOARDS[ff].h, out = straighten(s.picture, c, WIDTH[cat], r);
-    const next: Flat = { canvas: out.flat, url: packPhoto(out.flat), outline: card ? out.outline : undefined }, f = newFans || !fans.length ? evenFans(part.fans ?? 3, r) : fans;
-    setFlat(next); setRatio(r); setFans(f); finish(next, r, f, spin, spots);
+    clearTimeout(soon.current);
+    const own = card ? limit(cornerRatio(c)) : BOARDS[ff].w / BOARDS[ff].h, out = straighten(s.picture, c, WIDTH[cat], own), outline = card ? out.outline : undefined;
+    const k = card && !newFans ? wide : 1, r = card ? limit(own * k) : own, canvas = k === 1 ? out.flat : reshape(out.flat, WIDTH[cat], r);
+    const next: Flat = { canvas, url: packPhoto(canvas), outline }, f = newFans || !fans.length ? evenFans(part.fans ?? 3, r) : moveFans(fans, ratio, r);
+    setBase({ canvas: out.flat, ratio: own, outline }); setWide(k); setFlat(next); setRatio(r); setFans(f); finish(next, r, f, spin, spots);
+  }
+  /** Makes the photo wider or narrower, and keeps every circle on its fan. */
+  function widen(k: number) {
+    if (!base) return;
+    const r = limit(base.ratio * k), canvas = k === 1 ? base.canvas : reshape(base.canvas, WIDTH.gpu, r), next: Flat = { canvas, url: packPhoto(canvas), outline: base.outline }, f = moveFans(fans, ratio, r);
+    setWide(k); setFlat(next); setRatio(r); setFans(f);
+    clearTimeout(soon.current); soon.current = setTimeout(() => finish(next, r, f, spin, spots), 150); // the 3D view follows when the slider rests
   }
   async function pick(f?: File) {
     if (!f) return;
@@ -84,7 +101,7 @@ export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }
         {source && (
           <>
             <h2>2. Put the red dots on the {thing}&rsquo;s corners</h2>
-            <p>Drag each dot to a corner of the {thing} itself.</p>
+            <p>Drag each dot to a corner of the {thing} itself.{card && " Leave out the metal bracket, and make sure no fan is cut off."}</p>
             <PhotoMarks src={source.url} w={source.picture.canvas.width} h={source.picture.canvas.height} label={`Corners of the ${thing}`} marks={{ dots: corners }} onChange={(m) => setCorners(m.dots as Point[])} onDone={(m) => flatten(source, m.dots as Point[], false)} />
           </>
         )}
@@ -93,6 +110,10 @@ export default function PhotoEditor({ cat, part, saved, busy, onSave, onRemove }
             <h2>{source ? "3" : "2"}. Put the circles on the fans</h2>
             <label className="check-line"><input type="checkbox" checked={spin} onChange={(e) => { setSpin(e.target.checked); finish(flat, ratio, fans, e.target.checked, spots); }} /> Make the fans spin</label>
             {spin && <>
+              <label className="wide-line">Do the fans look oval? Slide until they are round.
+                <span><small>Narrower</small><input type="range" min={0.6} max={1.7} step={0.01} value={wide} onChange={(e) => widen(Number(e.target.value))} /><small>Wider</small></span>
+              </label>
+              <p>Then drag each circle onto its fan. The dot on the right changes its size.</p>
               <PhotoMarks src={flat.url} w={W} h={H} label="Fans" marks={fanMarks} onChange={(m) => setFans(readFans(m))} onDone={(m) => finish(flat, ratio, readFans(m), spin, spots)} />
               <div className="row-actions">
                 {[1, 2, 3, 4].map((n) => <button key={n} type="button" className="btn" aria-pressed={fans.length / 3 === n} onClick={() => { const f = evenFans(n, ratio); setFans(f); finish(flat, ratio, f, spin, spots); }}>{n} {n === 1 ? "fan" : "fans"}</button>)}

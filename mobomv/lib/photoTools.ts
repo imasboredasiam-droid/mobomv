@@ -117,6 +117,12 @@ function simplify(p: Point[], tolerance: number): Point[] {
   return far <= tolerance ? [a, b] : [...simplify(p.slice(0, at + 1), tolerance).slice(0, -1), ...simplify(p.slice(at), tolerance)];
 }
 
+/** The same photo, made wider or narrower. ratio is width / height. */
+export function reshape(c: HTMLCanvasElement, width: number, ratio: number) {
+  const out = sheet(width, width / ratio), g = pen(out); g.imageSmoothingQuality = "high";
+  g.drawImage(c, 0, 0, out.width, out.height); return out;
+}
+
 /** Average colour of an area (left, top, right, bottom from 0 to 1). */
 export function toneOf(c: HTMLCanvasElement, [l, t, r, b]: number[], dim = 1) {
   const one = sheet(1, 1), g = pen(one), mid = sheet(24, 24), m = pen(mid);
