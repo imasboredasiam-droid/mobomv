@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { onAuthStateChanged } from "firebase/auth";
+import PhotoEditor from "@/components/PhotoEditor";
+import SiteHeader from "@/components/SiteHeader";
+import { auth } from "@/lib/firebase";
+import { isAdmin } from "@/lib/ads";
+import { CATS } from "@/lib/parts";
+import type { PartPhoto } from "@/lib/pc3d/photo";
+import { getPhoto, photoList, removePhoto, savePhoto, type PhotoCat } from "@/lib/photos";
+
+const KINDS: PhotoCat[] = ["gpu", "board"];
+
+export default function PhotosAdmin() {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [cat, setCat] = useState<PhotoCat>("gpu");
+  const [id, setId] = useState(CATS.gpu.o[0].id);
+  const [done, setDone] = useState<string[]>([]);
+  const [saved, setSaved] = useState<PartPhoto | null>(null);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    if (!auth) return setAllowed(false);
+    return onAuthStateChanged(auth, async (user) => {
+      const ok = user ? await isAdmin(user.uid).catch(() => false) : false;
+      setAllowed(ok);
+      if (ok) photoList().then(setDone);
+    });
+  }, []);
+  useEffect(() => {
+    if (!allowed) return;
+    let open = true;
+    setReady(false);
+    getPhoto(cat, id).then((p) => { if (open) { setSaved(p); setReady(true); } });
+    return () => { open = false; };
+  }, [allowed, cat, id]);
+
+  const part = CATS[cat].o.find((o) => o.id === id)!;
+  function choose(value: string) { const [c, i] = value.split(":"); setCat(c as PhotoCat); setId(i); setStatus(""); }
+  async function run(action: () => Promise<void>, photo: PartPhoto | null, text: string) {
+    setBusy(true); setStatus("Working…");
+    try { await action(); setSaved(photo); setDone(await photoList()); setStatus(text); }
+    catch { setStatus("That did not work. Check that the new Firestore rules are published."); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <section className="card extra-wide">
+          <h1>Part photos</h1>
+          <p><Link href="/admin" className="back-link">← Back to admin</Link></p>
+          {allowed === null && <p>Checking your account…</p>}
+          {allowed === false && <p><Link href="/account">Sign in</Link> with an admin account.</p>}
+          {allowed && (
+            <>
+              <p>Put the real product photo on a graphics card or motherboard in the 3D PC. Parts without a photo keep the MoboMV look.</p>
+              <label>Part
+                <select value={`${cat}:${id}`} onChange={(e) => choose(e.target.value)}>
+                  {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
+                </select>
+              </label>
+              {status && <p role="status">{status}</p>}
+              {ready ? <PhotoEditor key={`${cat}:${id}`} cat={cat} part={part} saved={saved} busy={busy}
+                onSave={(p) => run(() => savePhoto(cat, id, p), p, `Saved. ${part.n} now shows its photo in the builder.`)}
+                onRemove={() => { if (window.confirm(`Remove the photo of ${part.n}?`)) run(() => removePhoto(cat, id), null, "Photo removed."); }} /> : <p>Loading…</p>}
+            </>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}

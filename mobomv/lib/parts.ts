@@ -9,6 +9,9 @@ export type Part = {
   slots?: number; coolMax?: number;   // case: graphics card thickness, air cooler height
   psus?: string[];                    // case: power supply sizes it takes
   rads?: Record<number, number>;      // case: radiator size -> longest card with it fitted
+  look?: "show" | "tower" | "small";  // case: which 3D case it is drawn as
+  fans?: number;                      // graphics card: fans on the front in 3D (3 if left out)
+  lights?: boolean;                   // memory: false = no light bar in 3D
 };
 export type Sel = Record<Cat, string> & { color?: string };
 // Case colours people can pick. The case is drawn in this colour in 3D.
@@ -38,12 +41,12 @@ export const CATS: Record<Cat, { t: string; o: Part[] }> = {
   ram: { t: "Memory", o: [
     { id: "64", n: "G.Skill Trident Z5 Neo 64GB", s: "2x32GB DDR5-6000 CL30", type: "DDR5", k: 2, p: 6000 },
     { id: "32", n: "Corsair Vengeance 32GB", s: "2x16GB DDR5-6000", type: "DDR5", k: 2, p: 3000 },
-    { id: "32d4", n: "Kingston Fury Beast 32GB", s: "2x16GB DDR4-3200", type: "DDR4", k: 2, p: 1700 },
+    { id: "32d4", n: "Kingston Fury Beast 32GB", s: "2x16GB DDR4-3200", type: "DDR4", k: 2, lights: false, p: 1700 },
   ] },
   gpu: { t: "Graphics card", o: [
     { id: "5090a", n: "ASUS ROG Astral RTX 5090", s: "358 mm, 3.8 slots, 575W", len: 358, w: 575, minPsu: 1000, sl: 3.8, p: 66700 },
-    { id: "5090", n: "NVIDIA RTX 5090 Founders", s: "304 mm, 2 slots, 575W", len: 304, w: 575, minPsu: 1000, sl: 2, p: 30800 },
-    { id: "5080", n: "NVIDIA RTX 5080 Founders", s: "304 mm, 2 slots, 360W", len: 304, w: 360, minPsu: 850, sl: 2, p: 15400 },
+    { id: "5090", n: "NVIDIA RTX 5090 Founders", s: "304 mm, 2 slots, 575W", len: 304, fans: 2, w: 575, minPsu: 1000, sl: 2, p: 30800 },
+    { id: "5080", n: "NVIDIA RTX 5080 Founders", s: "304 mm, 2 slots, 360W", len: 304, fans: 2, w: 360, minPsu: 850, sl: 2, p: 15400 },
   ] },
   ssd: { t: "Storage", o: [
     { id: "990p2", n: "Samsung 990 PRO 2TB", s: "NVMe M.2, PCIe 4.0", p: 3500 },
@@ -57,9 +60,9 @@ export const CATS: Record<Cat, { t: string; o: Part[] }> = {
     { id: "650", n: "Corsair CX650", s: "650W Bronze, ATX size", ff: "ATX", w: 650, p: 1100 },
   ] },
   case: { t: "Case", o: [
-    { id: "large", n: "Lian Li O11 Dynamic EVO XL", s: "GPU up to 460 mm, ATX", max: 460, slots: 8, coolMax: 167, psus: ["ATX", "SFX"], rads: { 240: 460, 360: 460 }, h: 5.3, ffs: ["ATX", "mATX", "ITX"], p: 3800 },
-    { id: "mid", n: "Fractal Design North", s: "GPU up to 355 mm, ATX", max: 355, slots: 7, coolMax: 170, psus: ["ATX", "SFX"], rads: { 240: 355, 360: 300 }, h: 4.7, ffs: ["ATX", "mATX", "ITX"], p: 2200 },
-    { id: "mini", n: "Cooler Master NR200P V2", s: "GPU up to 357 mm, mini-ITX", max: 357, slots: 3, coolMax: 67, psus: ["SFX"], rads: { 240: 357 }, h: 3.9, ffs: ["ITX"], p: 1700 },
+    { id: "large", look: "show", n: "Lian Li O11 Dynamic EVO XL", s: "GPU up to 460 mm, ATX", max: 460, slots: 8, coolMax: 167, psus: ["ATX", "SFX"], rads: { 240: 460, 360: 460 }, h: 5.3, ffs: ["ATX", "mATX", "ITX"], p: 3800 },
+    { id: "mid", look: "tower", n: "Fractal Design North", s: "GPU up to 355 mm, ATX", max: 355, slots: 7, coolMax: 170, psus: ["ATX", "SFX"], rads: { 240: 355, 360: 300 }, h: 4.7, ffs: ["ATX", "mATX", "ITX"], p: 2200 },
+    { id: "mini", look: "small", n: "Cooler Master NR200P V2", s: "GPU up to 357 mm, mini-ITX", max: 357, slots: 3, coolMax: 67, psus: ["SFX"], rads: { 240: 357 }, h: 3.9, ffs: ["ITX"], p: 1700 },
   ] },
 };
 

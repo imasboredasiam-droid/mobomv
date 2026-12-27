@@ -67,6 +67,22 @@ service cloud.firestore {
         && request.resource.data.selections.size() <= 12;
     }
 
+    // Real photos on the 3D parts: everyone reads, admins manage.
+    // The record called "list" only holds the names of the parts that have a photo.
+    match /partPhotos/{id} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin() && (id == 'list' || (
+        request.resource.data.keys().hasOnly(['img', 'ratio', 'outline', 'fans', 'spots', 'tones', 'updatedAt'])
+        && text(request.resource.data.img, 700000)
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*')
+        && request.resource.data.ratio is number
+        && request.resource.data.outline is list
+        && request.resource.data.fans is list
+        && request.resource.data.spots is map
+        && request.resource.data.tones is map));
+    }
+
     // PC builds sent for review. Prices here are estimates that staff confirm.
     match /orders/{orderId} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());

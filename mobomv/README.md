@@ -16,7 +16,12 @@ On Vercel, add the same names under Settings > Environment Variables.
 ## Where things are
 
 - `lib/parts.ts`: the parts, sample prices and compatibility checks
-- `components/Scene.tsx`: the 3D PC (drawn in code, no downloaded models)
+- `components/Scene.tsx`: the 3D view (camera, lights, dragging)
+- `lib/pc3d`: the 3D PC itself, drawn in code with no downloaded models.
+  `layout.ts` decides where every part goes, and each part has its own file
+  (`case.ts`, `board.ts`, `gpu.ts`, `cooling.ts`, `fans.ts`). `light.ts` and `studio.ts` are the light
+- `app/admin/photos`, `lib/photos.ts`: real product photos on the graphics cards and
+  motherboards. Until a part has a photo it shows the MoboMV look
 - `app/shop`, `lib/shop.ts`: the shop
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:

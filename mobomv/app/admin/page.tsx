@@ -78,6 +78,7 @@ export default function AdminPage() {
               <Link href="/admin/orders" className="btn">Orders and saved builds</Link>
               <Link href="/admin/messages" className="btn">Homepage messages</Link>
               <Link href="/admin/builds" className="btn">Ready-made builds</Link>
+              <Link href="/admin/photos" className="btn">Part photos</Link>
             </div>
             <h2>Shop ads</h2>
             <form className="subcard" onSubmit={submit}>

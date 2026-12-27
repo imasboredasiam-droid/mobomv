@@ -366,3 +366,30 @@ b, strong, label { font-weight: 700; }
   .two-boxes #builds { order: -1; }
   .contact-links .btn { width: 100%; }
 }
+
+/* 3D view without zoom (homepage): a finger can still scroll the page up and down over it */
+.swipe-past, .swipe-past * { touch-action: pan-y !important; }
+
+/* admin: photos on the 3D parts */
+.card.extra-wide { max-width: 1240px; }
+.photo-tool { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; margin-top: 10px; }
+.photo-tool > * { min-width: 0; }
+.photo-steps > h2:first-child { margin-top: 0; }
+.photo-side { position: sticky; top: 16px; }
+.photo-side .hero-3d { height: min(62vh, 520px); }
+.check-line { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.check-line input { width: 20px; height: 20px; accent-color: var(--red); }
+.marks { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: 10px; background: #17171a; touch-action: none; user-select: none; }
+.marks-dim { fill: rgba(0, 0, 0, .42); pointer-events: none; }
+.marks-line { fill: none; stroke: #e8102a; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.marks-box { fill: rgba(232, 16, 42, .13); stroke: #e8102a; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: move; }
+.marks-grip, .marks-dot { fill: #e8102a; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.marks-grip { cursor: nwse-resize; }
+.marks-dot { cursor: grab; }
+.marks-name { fill: #fff; font-family: var(--body); font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, .85); stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.marks [tabindex]:focus-visible { outline: none; stroke: #ffd84d; }
+@media (max-width: 860px) {
+  .photo-tool { grid-template-columns: 1fr; }
+  .photo-side { position: static; order: -1; }
+  .photo-side .hero-3d { height: 42vh; }
+}
