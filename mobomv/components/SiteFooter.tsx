@@ -3,7 +3,7 @@ import Logo, { LogoMark } from "./Logo";
 
 // ---- Footer words: change these to edit the bottom of the page ----
 const PROMISE = ["Your build,", "our promise."];
-const STORY = "Founded in Malé. Building for every island, no matter what.";
+export const STORY = "Founded in Malé. Building for every island, no matter what.";
 const NOTE = "The parts and prices on this site are samples until shops list their own.";
 const LINKS: { title: string; links: [string, string][] }[] = [
   { title: "Build", links: [["Open the builder", "/builder"], ["Ready builds", "/#builds"], ["What it checks", "/#checks"]] },

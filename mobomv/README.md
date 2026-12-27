@@ -29,6 +29,13 @@ On Vercel, add the same names under Settings > Environment Variables.
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
   paste it into Firebase console > Firestore > Rules and press Publish.
 
+## Coming soon page
+
+Admin > Coming soon page turns the whole site into one page with "Coming soon" and the 3D PC.
+Admin and Account stay open: go to /admin to turn it off again. The page is
+`components/ComingSoon.tsx`. A new page that should close too needs `SiteGate` around it,
+like `app/shop/layout.tsx`.
+
 ## Alerts on your phone (Telegram)
 
 New builds, orders and items to sell send you a Telegram message. Add these on Vercel under

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HeroPreview from "@/components/HeroPreview";
+import SiteGate from "@/components/SiteGate";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ShopCards from "@/components/ShopCards";
@@ -20,6 +21,7 @@ const checks = [
 
 export default function Home() {
   return (
+    <SiteGate>
     <div className="home">
       <SiteHeader />
       <CornerAd />
@@ -74,5 +76,6 @@ export default function Home() {
 
       <SiteFooter />
     </div>
+    </SiteGate>
   );
 }

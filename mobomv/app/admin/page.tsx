@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import AlertTest from "@/components/AlertTest";
+import ComingSoonSwitch from "@/components/ComingSoonSwitch";
 import SiteHeader from "@/components/SiteHeader";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -82,6 +83,7 @@ export default function AdminPage() {
               <Link href="/admin/parts" className="btn">Parts and prices</Link>
               <Link href="/admin/photos" className="btn">Part photos</Link>
             </div>
+            <ComingSoonSwitch />
             <AlertTest />
             <h2>Shop ads</h2>
             <form className="subcard" onSubmit={submit}>

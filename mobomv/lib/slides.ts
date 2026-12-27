@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { SWITCH_ID } from "@/lib/comingSoon";
 
 export type Slide = { id: string; title: string; text: string; seconds: number; createdAt?: { toMillis(): number } };
 type Input = Pick<Slide, "title" | "text" | "seconds">;
@@ -13,7 +14,7 @@ export async function getSlides(): Promise<Slide[]> {
   if (!db) return [];
   const snap = await getDocs(collection(db, "slides"));
   return snap.docs
-    .filter((d) => d.id !== INTRO_ID && d.id !== CONTACT_ID)
+    .filter((d) => d.id !== INTRO_ID && d.id !== CONTACT_ID && d.id !== SWITCH_ID)
     .map((d) => ({ ...(d.data() as Omit<Slide, "id">), id: d.id }))
     .sort((a, b) => (a.createdAt?.toMillis() ?? 0) - (b.createdAt?.toMillis() ?? 0));
 }
@@ -41,6 +42,11 @@ export async function getContact(): Promise<Contact> {
 }
 export const saveContact = (c: Contact) =>
   setDoc(doc(need(), "slides", CONTACT_ID), { title: "Contact links", text: "", seconds: 0, ...c, createdAt: serverTimestamp() });
+
+// The "Coming soon" switch, for the admin page. It is saved in lib/comingSoonAction.ts.
+export async function getComingSoon(): Promise<boolean> {
+  return (await getDoc(doc(need(), "slides", SWITCH_ID))).data()?.comingSoon === true;
+}
 
 export const addSlide = async (s: Input) => { await addDoc(collection(need(), "slides"), { ...s, createdAt: serverTimestamp() }); };
 export const updateSlide = (id: string, s: Input) => updateDoc(doc(need(), "slides", id), { ...s });
