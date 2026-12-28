@@ -19,8 +19,8 @@ test("a PC to improve shows the specs, the use and the budget", () => {
   assert.equal(t, "🔧 Someone wants their PC improved\nGaming, budget MVR 3,000\nGTX 1650 i5\nWants to be on the rankings\n\nhttps://x.test/admin/improve");
 });
 test("a submitted build and a new member have their own words", () => {
-  assert.equal(alertText("submission", { name: "reef_rig", parts: "RTX 4060\nRyzen 5", price: 11500 }, S), "🏆 Someone submitted a build for the rankings\nreef_rig\nRTX 4060 Ryzen 5\nCost them MVR 11,500\n\nhttps://x.test/admin/rankings");
-  assert.match(alertText("member", { name: "reef_rig", fee: 100 }, S), /become a member\nreef_rig, MVR 100\n.*bank app/);
+  assert.equal(alertText("submission", { name: "reef_rig", parts: "RTX 4060\nRyzen 5", price: 11500 }, S), "🏆 Someone sent photos of their PC for the rankings\nreef_rig\nRTX 4060 Ryzen 5\nCost them MVR 11,500\n\nhttps://x.test/admin/rankings");
+  assert.match(alertText("member", { name: "reef_rig", fee: 100 }, S), /become a member\nreef_rig, MVR 100\n.*slip/);
 });
 test("free members and the test message", () => {
   assert.match(alertText("member", { name: "reef_rig", fee: 0 }, S), /joined for free\nreef_rig/);

@@ -31,3 +31,15 @@ export function daysLeft(f: Fee, now: number) {
   const left = f.on ? (startOf(f.from) - now) / 864e5 : 0;
   return left <= 0 || left > 31 ? "" : left < 1 ? "Last free day" : left < 2 ? "1 day left" : `${Math.floor(left)} days left`;
 }
+
+/** The code someone writes as the remark of their transfer, like MV-7K2QX9. It is made from their account,
+ *  so it is always the same for one person, and nobody can pick another one. */
+export function payCode(uid: string): string {
+  const LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0, O, 1 or I, which look alike
+  let a = 0x811c9dc5, b = 0x9e3779b9;
+  for (const ch of uid) { a = Math.imul(a ^ ch.charCodeAt(0), 0x01000193); b = Math.imul(b ^ ch.charCodeAt(0), 0x85ebca6b) ^ (b >>> 13); }
+  a = Math.imul(a ^ (a >>> 15), 0xc2b2ae35) >>> 0; b = Math.imul(b ^ (b >>> 16), 0x27d4eb2f) >>> 0;
+  let out = "";
+  for (let i = 0; i < 3; i++) out += LETTERS[(a >>> (i * 9)) & 31] + LETTERS[(b >>> (i * 9)) & 31];
+  return `MV-${out}`;
+}

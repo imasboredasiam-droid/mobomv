@@ -29,9 +29,9 @@ function Row({ open, onToggle, title, sub, children }: { open: boolean; onToggle
   );
 }
 
-export default function AccountBuilds() {
+/** One part of the profile: saved builds, or builds sent to the shop. */
+export default function AccountBuilds({ section }: { section: "saved" | "sent" }) {
   useParts(); // draw again when the parts list has loaded
-  const [section, setSection] = useState<"saved" | "sent" | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [builds, setBuilds] = useState<SavedBuild[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -42,11 +42,6 @@ export default function AccountBuilds() {
   useEffect(() => { loadBuilds(); loadOrders(); }, []);
 
   const toggle = (id: string) => setOpenId(openId === id ? null : id);
-  const openSection = (next: "saved" | "sent") => {
-    setSection(section === next ? null : next);
-    setOpenId(null);
-    setMessage("");
-  };
 
   async function act(action: () => Promise<void>, done: string) {
     try {
@@ -60,9 +55,6 @@ export default function AccountBuilds() {
 
   return (
     <>
-      <button type="button" className="acc-section" aria-expanded={section === "saved"} onClick={() => openSection("saved")}>
-        My saved builds{builds ? ` (${builds.length})` : ""}
-      </button>
       {section === "saved" && (
         <div>
           {!builds && <p>Loading…</p>}
@@ -90,9 +82,6 @@ export default function AccountBuilds() {
         </div>
       )}
 
-      <button type="button" className="acc-section" aria-expanded={section === "sent"} onClick={() => openSection("sent")}>
-        Sent to shop{orders ? ` (${orders.length})` : ""}
-      </button>
       {section === "sent" && (
         <div>
           {!orders && <p>Loading…</p>}

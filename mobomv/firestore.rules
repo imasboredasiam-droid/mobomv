@@ -222,6 +222,11 @@ service cloud.firestore {
         && request.resource.data.status == 'Active'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && isFree();
+      // They can say that they sent the slip. It does not make them a member.
+      allow update: if isMe(userId)
+        && resource.data.status == 'Waiting'
+        && request.resource.data.sentSlip == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sentSlip']);
       allow delete: if isAdmin();
     }
 
@@ -229,29 +234,30 @@ service cloud.firestore {
     match /submissions/{id} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isMe(request.resource.data.userId)
-        && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'name', 'parts', 'sel',
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'name', 'parts',
              'price', 'hasPhoto', 'status', 'createdAt'])
-        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        // Nobody can send a build until you have confirmed their payment.
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'Active'
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'Waiting'
         && request.resource.data.createdAt == request.time
         && text(request.resource.data.phone, 20)
         && text(request.resource.data.name, 24)
         && text(request.resource.data.parts, 300)
-        && request.resource.data.sel is map
-        && request.resource.data.sel.size() <= 12
         && (request.resource.data.price == null || price(request.resource.data.price))
         && request.resource.data.hasPhoto is bool;
       allow update, delete: if isAdmin();
     }
-    // The photo of their PC. Admins delete it when they decide.
+    // The photos of their PC. Admins delete them when they decide.
     match /submissionPhotos/{id} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isMe(request.resource.data.userId)
-        && request.resource.data.keys().hasOnly(['userId', 'photo'])
+        && request.resource.data.keys().hasOnly(['userId', 'photo', 'inside'])
         && getAfter(/databases/$(database)/documents/submissions/$(id)).data.userId == request.auth.uid
         && text(request.resource.data.photo, 450000)
-        && request.resource.data.photo.matches('data:image/jpeg;base64,.*');
+        && request.resource.data.photo.matches('data:image/jpeg;base64,.*')
+        && text(request.resource.data.inside, 450000)
+        && request.resource.data.inside.matches('data:image/jpeg;base64,.*');
       allow delete: if isAdmin();
     }
     match /users/{userId}/votes/{pcId} {

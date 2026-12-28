@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { DEFAULT_SEL } from "../lib/parts.ts";
 import { board, FIRST_BOARDS, oneLine, openBoards, places, readBoards, result, ruleText, type Board, type Ranked } from "../lib/rankBoard.ts";
 
-const pc = (id: string, d: Partial<Ranked> = {}): Ranked => ({ id, name: id, parts: "", sel: DEFAULT_SEL, score: null, price: null, founding: false, votes: 0, cats: [], img: "", at: 1, ...d });
+const pc = (id: string, d: Partial<Ranked> = {}): Ranked => ({ id, name: id, parts: "", sel: DEFAULT_SEL, score: null, price: null, founding: false, verified: false, votes: 0, cats: [], img: "", at: 1, ...d });
 const cat = (d: Partial<Board> = {}): Board => ({ id: "x", name: "X", by: "votes", max: null, pick: false, note: "", ...d });
 const ids = (l: Ranked[]) => l.map((p) => p.id).join("");
 const [fast, cool, budget] = FIRST_BOARDS;

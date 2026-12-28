@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import LivePc from "./LivePc";
+import Verified from "./Verified";
 import type { Board, Ranked } from "@/lib/rankBoard";
 import { getBoards, getRanked, useRankingsOpen } from "@/lib/rankings";
 
@@ -15,7 +16,7 @@ export default function TopPcs() {
       <div className="rank-head"><div><h2>Top PCs in the Maldives</h2><p className="box-lead">{by.name}, picked by your votes.</p></div><Link href="/rankings" className="btn">See the rankings</Link></div>
       <ol>
         {pcs.map((p, i) => (
-          <li key={p.id}><LivePc tap sel={p.sel} img={p.img} alt={`${p.name}'s PC`} /><Link href={`/rankings?pc=${encodeURIComponent(p.id)}`}><b className="rank-no">#{i + 1}</b><b>{p.name}</b></Link></li>
+          <li key={p.id}><LivePc tap sel={p.sel} img={p.img} alt={`${p.name}'s PC`} /><Link href={`/rankings?pc=${encodeURIComponent(p.id)}`}><b className="rank-no">#{i + 1}</b><b>{p.name}{p.verified && <Verified />}</b></Link></li>
         ))}
       </ol>
     </section>

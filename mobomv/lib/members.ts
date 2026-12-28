@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { FEE_ID, FREE, feeNow, readFee, startOf, type Fee } from "@/lib/memberFee";
 import { notify } from "@/lib/notify";
@@ -8,6 +8,7 @@ export type Member = {
   id: string; name: string; email: string; phone: string;
   status: "Waiting" | "Active"; // Waiting = you have not seen the payment yet
   fee: number;                  // what they had to pay when they joined. 0 = joined for free
+  sentSlip?: boolean;           // they pressed "Send your slip"
   createdAt?: { toDate(): Date };
 };
 
@@ -37,10 +38,22 @@ export async function join(name: string, phone: string, fee: number) {
   notify("member", user.uid);
 }
 
+/** They pressed "Send your slip": you get a Telegram message to look for the money. */
+export async function slipSent() {
+  const { db, user } = need();
+  await updateDoc(doc(db, "members", user.uid), { sentSlip: true });
+  notify("slip", user.uid);
+}
+
 // Admin only
 export async function getMembers(): Promise<Member[]> {
   const got = await getDocs(collection(need().db, "members")), time = (m: Member) => m.createdAt?.toDate().getTime() ?? Date.now();
   return got.docs.map((d) => ({ ...(d.data() as Omit<Member, "id">), id: d.id })).sort((a, b) => time(b) - time(a));
 }
 export const confirmMember = (id: string) => updateDoc(doc(need().db, "members", id), { status: "Active" });
-export const removeMember = (id: string) => deleteDoc(doc(need().db, "members", id));
+/** Also takes the check mark off their PCs on the rankings. */
+export async function removeMember(id: string) {
+  const { db } = need(), theirs = await getDocs(query(collection(db, "submissions"), where("userId", "==", id)));
+  await Promise.all(theirs.docs.filter((d) => d.data().status === "Allowed").map((d) => updateDoc(doc(db, "rankings", d.id), { verified: false }).catch(() => {})));
+  await deleteDoc(doc(db, "members", id));
+}

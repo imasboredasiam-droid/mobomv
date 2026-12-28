@@ -13,6 +13,7 @@ import { getFee } from "@/lib/members";
 import { getBoards, getMyVotes, getRanked, useRankingsOpen, vote } from "@/lib/rankings";
 import ChipLoader from "./ChipLoader";
 import LivePc from "./LivePc";
+import Verified from "./Verified";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 
 /** The rankings page. /rankings?pc=... shows one PC in 3D. */
@@ -75,7 +76,7 @@ export default function Rankings() {
           <div className="hero-3d frame" role="img" aria-label={`${one.name}'s PC in 3D`}><Scene sel={one.sel} page /></div>
           <section className="card">
             <p className="rank-tags">{places(one.id, boards, pcs).map((x) => <span key={x.id} className={x.place === 1 ? "first" : ""}>#{x.place} {x.name}</span>)}{one.founding && <span>Founding builder</span>}</p>
-            <h1>{one.name}</h1>
+            <h1>{one.name}{one.verified && <Verified />}</h1>
             <p className="improve-lead">{[one.score !== null && pointsText(one.score), voting && votesText(one.votes), one.price !== null && mvr(one.price)].filter(Boolean).join(", ")}</p>
             <ul className="rank-parts">{one.parts.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul>
             <p className="fine">The 3D shows the closest match to this PC, so it may not look exactly the same.</p>
@@ -113,7 +114,7 @@ export default function Rankings() {
             <LivePc key={first.id} sel={first.sel} img={first.img} alt={`${first.name}'s PC`} />
             <div className="rank-about">
               <b className="rank-no">#1</b>
-              <h2>{first.name}</h2>
+              <h2>{first.name}{first.verified && <Verified />}</h2>
               <p>{oneLine(first.parts)}</p>
               <p className="rank-tags"><b>{result(now, first)}</b>{first.founding && <span>Founding builder</span>}</p>
               <div className="row-actions"><Link href={see(first)} className="btn primary">View in 3D</Link>{voteButton(first)}</div>
@@ -124,7 +125,7 @@ export default function Rankings() {
               <li key={p.id}>
                 <Link href={see(p)} aria-label={`See ${p.name}'s PC in 3D`}><img src={p.img} alt="" width={800} height={600} loading="lazy" /></Link>
                 <b className="rank-no">#{i + 2}</b>
-                <div><b>{p.name}</b><span>{oneLine(p.parts)}</span></div>
+                <div><b>{p.name}{p.verified && <Verified />}</b><span>{oneLine(p.parts)}</span></div>
                 <b>{result(now, p)}</b>
                 <div className="row-actions"><Link href={see(p)} className="btn">View in 3D</Link>{now.by === "votes" && voteButton(p)}</div>
               </li>

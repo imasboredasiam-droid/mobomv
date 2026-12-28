@@ -8,6 +8,7 @@ export type Ranked = {
   score: number | null;    // benchmark points
   price: number | null;    // what the PC costs in MVR
   founding: boolean; votes: number;
+  verified: boolean;       // the check mark: this PC belongs to a verified member
   cats: string[];          // the hand-picked categories it is in
   img: string;             // a picture taken from the 3D, so the list stays fast on phones
   at: number;              // when it was added. Earlier wins a tie

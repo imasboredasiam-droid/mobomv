@@ -14,7 +14,7 @@ import {
 import { auth, firebaseConfigured } from "@/lib/firebase";
 import { notify } from "@/lib/notify";
 import { saveUserProfile } from "@/lib/users";
-import AccountBuilds from "@/components/AccountBuilds";
+import Profile from "@/components/Profile";
 
 const MESSAGES: Record<string, string> = {
   "auth/invalid-credential": "Wrong email or password.",
@@ -128,11 +128,8 @@ export default function AuthPanel() {
   if (user) {
     return (
       <section className="card acc-card">
-        <h1>Your MoboMV account</h1>
-        <p>Signed in as <strong>{user.email}</strong></p>
-        {user.metadata.creationTime && <p>Member since {new Date(user.metadata.creationTime).toLocaleDateString()}</p>}
-        <p><small>MoboMV staff can see your saved builds and orders.</small></p>
-        <AccountBuilds key={user.uid} />
+        <Profile key={user.uid} user={user} />
+        <p className="fine">MoboMV staff can see your builds and orders.{user.metadata.creationTime && ` You made this account on ${new Date(user.metadata.creationTime).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`}</p>
         <button className="btn" type="button" onClick={() => signOut(auth!)}>Sign out</button>
       </section>
     );

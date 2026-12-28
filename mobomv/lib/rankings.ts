@@ -14,7 +14,7 @@ function need() { if (!db) throw new Error("Firebase is not configured"); return
 const num = (v: unknown) => (typeof v === "number" ? v : null);
 const fix = (id: string, d: Record<string, unknown>): Ranked => ({
   id, name: String(d.name ?? ""), parts: String(d.parts ?? ""), sel: toSel((d.sel ?? {}) as Partial<Sel>),
-  score: num(d.score), price: num(d.price), founding: d.founding === true, votes: num(d.votes) ?? 0, cats: Array.isArray(d.cats) ? d.cats.map(String) : [], img: String(d.img ?? ""),
+  score: num(d.score), price: num(d.price), founding: d.founding === true, verified: d.verified === true, votes: num(d.votes) ?? 0, cats: Array.isArray(d.cats) ? d.cats.map(String) : [], img: String(d.img ?? ""),
   at: (d.createdAt as { toDate(): Date } | null)?.toDate().getTime() ?? Date.now(),
 });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { daysLeft, feeLine, feeNow, FREE, readFee, type Fee } from "../lib/memberFee.ts";
+import { daysLeft, feeLine, feeNow, FREE, payCode, readFee, type Fee } from "../lib/memberFee.ts";
 const fee: Fee = { on: true, amount: 100, from: "2027-01-01", how: "Transfer", whatsapp: "7771234" };
 const at = (t: string) => Date.parse(`${t}+05:00`), before = at("2026-12-31T23:59:59"), after = at("2027-01-01T00:00:00");
 
@@ -18,4 +18,9 @@ test("it can't be on without a way to pay", () => {
   assert.deepEqual(readFee(undefined), FREE); assert.deepEqual(readFee(fee), fee);
   for (const d of [{ ...fee, how: " " }, { ...fee, whatsapp: "" }]) assert.equal(readFee(d).on, false);
   assert.equal(readFee({ ...fee, from: "soon", amount: -4 }).from, FREE.from);
+});
+test("everyone has their own payment code, and it never changes", () => {
+  const uid = (n: number) => `Xk${n}aBcDeFgHiJkLmNoPqRsT${n * 7}`, all = new Set(Array.from({ length: 20000 }, (_, i) => payCode(uid(i))));
+  assert.match(payCode(uid(1)), /^MV-[2-9A-HJ-NP-Z]{6}$/); assert.equal(payCode(uid(1)), payCode(uid(1)));
+  assert.ok(all.size >= 19998, `${20000 - all.size} codes are the same`);
 });

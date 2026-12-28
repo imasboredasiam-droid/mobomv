@@ -34,7 +34,10 @@ On Vercel, add the same names under Settings > Environment Variables.
   in `app/admin/rankings`. You also add, change and remove the categories there. `lib/rankBoard.ts` has the sorting
 - `app/rankings/submit`, `components/SubmitBuild.tsx`, `lib/submissions.ts`: people become a
   member and submit their build. `lib/members.ts` and `lib/memberFee.ts` are the membership and its price.
-  You allow builds, confirm payments and set the price in `app/admin/rankings`
+  You confirm payments, build the PCs in 3D and set the price in `app/admin/rankings`. Only confirmed members
+  can send a build: the page and `firestore.rules` both check it. `payCode` makes the code for the transfer remark
+- `components/Profile.tsx`: the menu people see in Account
+- `public/logos`: the official WhatsApp and Viber logos go here
 - `components/LivePc.tsx`: puts a PC in 3D anywhere on the site
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
