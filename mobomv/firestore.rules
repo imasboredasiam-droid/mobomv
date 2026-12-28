@@ -158,6 +158,43 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Improve my PC: people send their PC, admins reply. Only the sender and admins can see it.
+    match /improve/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isMe(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'specs', 'use',
+             'budget', 'hasPhoto', 'rank', 'status', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'Waiting'
+        && request.resource.data.createdAt == request.time
+        && text(request.resource.data.phone, 20)
+        && text(request.resource.data.specs, 500)
+        && request.resource.data.use in ['Gaming', 'School or work', 'Video editing', 'Streaming']
+        && price(request.resource.data.budget)
+        && request.resource.data.hasPhoto is bool
+        && request.resource.data.rank is bool;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'first', 'next',
+             'keep', 'now', 'after', 'items', 'updatedAt']);
+      // After the reply, the sender can only say yes to it.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'Answered'
+        && request.resource.data.status == 'Wanted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+    // The screenshot is kept apart, so lists load fast. It is saved together with its request.
+    match /improvePhotos/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isMe(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId', 'img'])
+        && getAfter(/databases/$(database)/documents/improve/$(id)).data.userId == request.auth.uid
+        && text(request.resource.data.img, 700000)
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*');
+      allow delete: if isAdmin();
+    }
+
     // Shop orders: every price must match the live shop, and nothing may be sold already.
     match /shopOrders/{id} {
       function shopItem(items, i) {

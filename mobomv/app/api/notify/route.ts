@@ -34,7 +34,9 @@ export async function POST(request: Request) {
     const got = await read(`${KINDS[kind].path(uid)}/${id}`, token, KINDS[kind].fields);
     if (!got.ok) return reply({ error: "Not found." }, 404);
     const record = await got.json();
-    if (now - Date.parse(record.createTime) > FRESH) return reply({ ok: false }); // only new records
+    const yes = kind === "improveYes"; // this one is about a change to an older record
+    if (now - Date.parse(yes ? record.updateTime : record.createTime) > FRESH) return reply({ ok: false }); // only new records
+    if (yes && record.fields?.status?.stringValue !== "Wanted") return reply({ ok: false });
     sent.set(key, now);
     const done = await send(alertText(kind, plainAll(record.fields), SITE));
     if (!done.ok) { sent.delete(key); console.error("Telegram refused the alert:", done.status); }

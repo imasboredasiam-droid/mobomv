@@ -9,10 +9,9 @@ export default function SiteHeader() {
       <Link href="/" aria-label="MoboMV home"><Logo /></Link>
       <div className="header-end">
       <nav aria-label="Main">
-        <Link href="/" className="phone-only">Home</Link>
-        <Link href="/#checks" className="wide-only">What it does</Link>
-        <Link href="/#builds" className="wide-only">Ready builds</Link>
-        <Link href="/#shops" className="wide-only">For shops</Link>
+        <Link href="/improve" className="btn solid"><span className="wide-only">Improve my PC</span><span className="phone-only">Improve</span></Link>
+        <Link href="/#builds" className="wide-only roomy">Ready builds</Link>
+        <Link href="/#shops" className="wide-only roomy">For shops</Link>
         <Link href="/shop" className="shop-link">Shop</Link>
         <Link href="/shop?tab=sell">Sell</Link>
         <Link href="/account" className="wide-only">Account</Link>

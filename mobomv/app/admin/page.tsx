@@ -76,6 +76,7 @@ export default function AdminPage() {
         {allowed && (
           <>
             <div className="row-actions">
+              <Link href="/admin/improve" className="btn">Improve my PC</Link>
               <Link href="/admin/shop" className="btn">Manage shop</Link>
               <Link href="/admin/orders" className="btn">Orders and saved builds</Link>
               <Link href="/admin/messages" className="btn">Homepage messages</Link>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CATS, DEFAULT_SEL, check, get, toSel, total, type Cat, type Sel } from "../lib/parts.ts";
+import { CATS, DEFAULT_SEL, check, get, toSel, total, upgrades, type Cat, type Sel } from "../lib/parts.ts";
 
 const small: Sel = { cpu: "9800x3d", cooler: "aio240", board: "b650i", ram: "32", gpu: "5090", ssd: "sn7100", psu: "sf1000", case: "mini" };
 const failed = (change: Partial<Sel>, base = DEFAULT_SEL) => check({ ...base, ...change }).list.filter((x) => !x.ok).map((x) => x.title);
@@ -33,4 +33,8 @@ test("part ids are unique and defaults exist", () => {
     assert.equal(new Set(o.map((p) => p.id)).size, o.length, cat);
     assert.equal(get(DEFAULT_SEL, cat as Cat).id, DEFAULT_SEL[cat as Cat]);
   }
+});
+test("upgrades lists only the parts that change, and never a missing part", () => {
+  assert.deepEqual(upgrades(DEFAULT_SEL, DEFAULT_SEL), []);
+  assert.deepEqual(upgrades(small, { ...small, gpu: "5080", ssd: "none", color: "white" }).map((u) => [u.cat, u.price]), [["gpu", get({ ...small, gpu: "5080" }, "gpu").p]]);
 });

@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { phone } from "@/lib/phone";
 import { getContact, type Contact as Links } from "@/lib/slides";
 import { ChatIcon, InstagramIcon, PhoneIcon } from "./Icons";
 
-// Phone numbers: keep the digits; a 7-digit Maldives number gets +960 in front.
-const phone = (n: string) => { const d = n.replace(/\D/g, ""); return d.length === 7 ? "960" + d : d; };
 const insta = (u: string) => u.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/\/.*$/, "");
 
 export default function Contact() {

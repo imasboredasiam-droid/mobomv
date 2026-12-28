@@ -1,7 +1,7 @@
 // What the Telegram alerts say. Plain code, so tests/alertText.test.ts can test it.
 // Phone numbers and emails are left out on purpose: they stay in the admin panel.
 
-export type Kind = "order" | "shopOrder" | "listing" | "build";
+export type Kind = "order" | "shopOrder" | "listing" | "build" | "improve" | "improveYes";
 type Data = Record<string, unknown>;
 type Value = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; arrayValue?: { values?: Value[] }; mapValue?: { fields?: Record<string, Value> } };
 
@@ -11,6 +11,8 @@ export const KINDS: Record<Kind, { path: (uid: string) => string; fields: string
   shopOrder: { path: () => "shopOrders", fields: ["name", "items", "total"], page: "/admin/shop" },
   listing: { path: () => "listings", fields: ["name", "price", "note"], page: "/admin/shop" },
   build: { path: (uid) => `users/${uid}/builds`, fields: ["name", "totalMvr"], page: "/admin/orders" },
+  improve: { path: () => "improve", fields: ["specs", "use", "budget", "rank"], page: "/admin/improve" },
+  improveYes: { path: () => "improve", fields: ["status", "items"], page: "/admin/improve" },
 };
 export const isKind = (k: unknown): k is Kind => typeof k === "string" && Object.hasOwn(KINDS, k);
 
@@ -30,6 +32,8 @@ export function alertText(kind: Kind, d: Data, site: string): string {
     shopOrder: ["🛒 New shop order", `${name}, ${money(d.total)}`, ...list],
     listing: ["🏷️ Someone wants to sell an item", `${name}, ${money(d.price)}`, note],
     build: ["💾 Someone saved a build", `${name}, ${money(d.totalMvr)}`],
+    improve: ["🔧 Someone wants their PC improved", `${words(d.use, 40)}, budget ${money(d.budget)}`, words(d.specs, 300), d.rank === true && "Wants to be on the rankings"],
+    improveYes: ["✅ Someone wants the upgrades you picked", ...list],
   }[kind];
   return [...lines.filter(Boolean), "", site + KINDS[kind].page].join("\n").slice(0, 3900);
 }

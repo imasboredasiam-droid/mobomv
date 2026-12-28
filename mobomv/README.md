@@ -27,6 +27,9 @@ On Vercel, add the same names under Settings > Environment Variables.
 - `app/admin/partners`, `lib/logos.ts`: the moving "Partners" and "Trusted by" logos on the
   homepage. The speed is `SPEED` in `components/LogoStream.tsx`
 - `app/shop`, `lib/shop.ts`: the shop
+- `app/improve`, `components/ImprovePanel.tsx`: people send their PC and read your reply there.
+  You reply in `app/admin/improve`. `lib/improve.ts` saves it all, and `components/BeforeAfter.tsx`
+  is the now and after 3D view
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
   paste it into Firebase console > Firestore > Rules and press Publish.
@@ -40,7 +43,7 @@ like `app/shop/layout.tsx`.
 
 ## Alerts on your phone (Telegram)
 
-New builds, orders and items to sell send you a Telegram message. Add these on Vercel under
+New builds, orders, items to sell and PCs to improve send you a Telegram message. Add these on Vercel under
 Settings > Environment Variables, then redeploy:
 
 - `TELEGRAM_BOT_TOKEN`: from @BotFather in Telegram. Keep it secret

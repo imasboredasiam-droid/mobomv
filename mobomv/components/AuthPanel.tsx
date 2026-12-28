@@ -25,10 +25,13 @@ const MESSAGES: Record<string, string> = {
   "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
   "auth/network-request-failed": "Network problem. Check your connection and try again.",
   "auth/user-disabled": "This account has been disabled.",
+  // Fix: Firebase console > Authentication > Settings > Authorized domains > add the site's address.
+  "auth/unauthorized-domain": "Google sign-in is not switched on for this web address yet. Use your email instead, or tell MoboMV.",
 };
 
 function friendly(err: unknown) {
   const code = (err as { code?: string })?.code ?? "";
+  if (!MESSAGES[code]) console.error("Sign-in problem:", code || err); // so the real reason can be found
   return MESSAGES[code] ?? "Something went wrong. Please try again.";
 }
 

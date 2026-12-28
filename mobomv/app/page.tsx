@@ -8,6 +8,7 @@ import ShopCards from "@/components/ShopCards";
 import CornerAd from "@/components/CornerAd";
 import HeroText from "@/components/HeroText";
 import ChecksIntro from "@/components/ChecksIntro";
+import ImproveBand from "@/components/ImproveBand";
 import ReadyBuilds from "@/components/ReadyBuilds";
 import Contact from "@/components/Contact";
 
@@ -32,7 +33,7 @@ export default function Home() {
             <HeroText />
             <div className="hero-actions">
               <Link href="/builder" className="btn primary big">Start a build</Link>
-              <Link href="/shop?tab=sell" className="btn big">Sell a part</Link>
+              <Link href="/improve" className="btn primary solid big">Improve my PC</Link>
             </div>
           </div>
           <div className="hero-3d frame" aria-hidden="true"><HeroPreview /></div>
@@ -40,6 +41,7 @@ export default function Home() {
       </div>
 
       <main>
+        <ImproveBand />
         <section className="two-boxes" id="checks">
           <div className="box">
             <h2>What it does for you</h2>

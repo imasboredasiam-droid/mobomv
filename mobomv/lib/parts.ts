@@ -129,3 +129,8 @@ export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu!, Math.ce
 
 export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, 0);
 export const mvr = (n: number) => "MVR " + n.toLocaleString("en-US");
+
+/** The parts that change between two PCs, for the Improve my PC reply. "None" parts are left out: there is nothing to buy. */
+export const upgrades = (now: Sel, after: Sel) =>
+  (Object.keys(CATS) as Cat[]).filter((c) => now[c] !== after[c] && after[c] !== "none")
+    .map((cat) => { const { n, p, shop } = get(after, cat); return { cat, name: n, price: p, ...(shop && { shop }) }; });
