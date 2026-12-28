@@ -9,6 +9,7 @@ import CornerAd from "@/components/CornerAd";
 import HeroText from "@/components/HeroText";
 import ChecksIntro from "@/components/ChecksIntro";
 import ImproveBand from "@/components/ImproveBand";
+import JoinBanner from "@/components/JoinBanner";
 import ReadyBuilds from "@/components/ReadyBuilds";
 import TopPcs from "@/components/TopPcs";
 import Contact from "@/components/Contact";
@@ -42,6 +43,7 @@ export default function Home() {
       </div>
 
       <main>
+        <JoinBanner />
         <ImproveBand />
         <TopPcs />
         <section className="two-boxes" id="checks">

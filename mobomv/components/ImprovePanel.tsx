@@ -1,10 +1,15 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getMyPcs, sendPc, shrinkShot, USES, type Improve } from "@/lib/improve";
+import { DEFAULT_SEL, type Sel } from "@/lib/parts";
 import AuthPanel from "./AuthPanel";
 import ImproveReply from "./ImproveReply";
+import LivePc from "./LivePc";
+
+const EXAMPLE: Sel = { ...DEFAULT_SEL, case: "mid", gpu: "5080", cooler: "d15g2", board: "b650m" };
 
 /** The Improve my PC page: sign in, send your PC, and read the replies. */
 export default function ImprovePanel() {
@@ -13,7 +18,6 @@ export default function ImprovePanel() {
   const [pcs, setPcs] = useState<Improve[]>([]);
   const [use, setUse] = useState<string>(USES[0]);
   const [photo, setPhoto] = useState("");
-  const [rank, setRank] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState(false);
@@ -39,8 +43,8 @@ export default function ImprovePanel() {
     if (!(budget > 0 && budget <= 1_000_000)) return setMsg("Type your budget as a number, like 3000.");
     setBusy(true); setMsg("");
     try {
-      await sendPc({ specs, use, budget: Math.round(budget), phone: String(d.get("phone")).trim(), rank, ...(rank && { username: String(d.get("username")).trim() }) }, photo);
-      form.reset(); setPhoto(""); setUse(USES[0]); setRank(false); setSent(true);
+      await sendPc({ specs, use, budget: Math.round(budget), phone: String(d.get("phone")).trim(), rank: false }, photo);
+      form.reset(); setPhoto(""); setUse(USES[0]); setSent(true);
       await load();
     } catch { setMsg("Your PC could not be sent. Check your connection and try again."); }
     finally { setBusy(false); }
@@ -83,16 +87,15 @@ export default function ImprovePanel() {
                 <label>Upgrade budget (MVR)<input name="budget" inputMode="numeric" required maxLength={12} placeholder="3000" /></label>
                 <label>WhatsApp or Viber number<input name="phone" type="tel" required maxLength={20} placeholder="Only MoboMV sees this" /></label>
               </div>
-              <label className="rank-tick"><input type="checkbox" checked={rank} onChange={(e) => setRank(e.target.checked)} /><span><b>Put my PC on the Maldives rankings</b>We make a 3D version of your PC. People see your username, your parts and your results, never your number or email.</span></label>
-              {rank && <label>Username for the rankings<input name="username" required maxLength={24} placeholder="Not your full name" /></label>}
               <button className="btn primary solid big" type="submit" disabled={busy}>{busy ? "Sending…" : "Send my PC"}</button>
             </form>
           )}
           {msg && <p role="alert" className="warn">{msg}</p>}
+          <p className="to-rank"><b>Proud of your PC?</b> <Link href="/rankings/submit">Put it on the Maldives rankings</Link>.</p>
         </section>
 
         <aside className="card get-back">
-          <img src="/improve.jpg" alt="A PC with a wood side panel, in 3D" width={1300} height={800} />
+          <LivePc sel={EXAMPLE} img="/improve.jpg" alt="An example PC with a wood side panel" />
           <div>
             <h2>What you get back</h2>
             <p>An example reply:</p>

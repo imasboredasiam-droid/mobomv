@@ -61,17 +61,17 @@ export async function removePc(id: string) {
   await batch.commit();
 }
 
-const MAX = 650_000; // letters. The database rules allow 700,000
+const MAX = 650_000; // letters. The database rules allow 700,000 here, and 450,000 for Submit my build
 
 /** Makes a screenshot small enough for the database, but keeps it as big as possible so the text stays readable. */
-export async function shrinkShot(file: File): Promise<string> {
+export async function shrinkShot(file: File, max = MAX): Promise<string> {
   const img = await createImageBitmap(file), c = document.createElement("canvas"), g = c.getContext("2d")!;
   for (const [side, quality] of [[1800, 0.8], [1500, 0.75], [1200, 0.7], [900, 0.65], [700, 0.6]]) {
     const k = Math.min(1, side / Math.max(img.width, img.height));
     c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
     g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     const out = c.toDataURL("image/jpeg", quality);
-    if (out.length <= MAX) return out;
+    if (out.length <= max) return out;
   }
   throw new Error("too big");
 }

@@ -2,6 +2,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, s
 import { db } from "@/lib/firebase";
 import { SWITCH_ID } from "@/lib/comingSoon";
 import { BOARDS_ID } from "@/lib/rankBoard";
+import { FEE_ID } from "@/lib/memberFee";
 
 export type Slide = { id: string; title: string; text: string; seconds: number; createdAt?: { toMillis(): number } };
 /** Records in this collection that hold the moving logos (lib/logos.ts), not a hero message. */
@@ -19,7 +20,7 @@ export const allSlides = () => (asking ??= getDocs(collection(need(), "slides"))
 
 export async function getSlides(): Promise<Slide[]> {
   if (!db) return [];
-  const snap = await allSlides(), other: string[] = [INTRO_ID, CONTACT_ID, SWITCH_ID, BOARDS_ID, ...Object.values(LOGO_IDS)];
+  const snap = await allSlides(), other: string[] = [INTRO_ID, CONTACT_ID, SWITCH_ID, BOARDS_ID, FEE_ID, ...Object.values(LOGO_IDS)];
   return snap.docs
     .filter((d) => !other.includes(d.id))
     .map((d) => ({ ...(d.data() as Omit<Slide, "id">), id: d.id }))

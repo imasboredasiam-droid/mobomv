@@ -31,7 +31,11 @@ On Vercel, add the same names under Settings > Environment Variables.
   You reply in `app/admin/improve`. `lib/improve.ts` saves it all, and `components/BeforeAfter.tsx`
   is the now and after 3D view
 - `app/rankings`, `components/Rankings.tsx`: the PC rankings. You manage them, and open them to everyone,
-  in `app/admin/rankings`. `lib/rankBoard.ts` has the sorting and the Best budget price limit
+  in `app/admin/rankings`. You also add, change and remove the categories there. `lib/rankBoard.ts` has the sorting
+- `app/rankings/submit`, `components/SubmitBuild.tsx`, `lib/submissions.ts`: people become a
+  member and submit their build. `lib/members.ts` and `lib/memberFee.ts` are the membership and its price.
+  You allow builds, confirm payments and set the price in `app/admin/rankings`
+- `components/LivePc.tsx`: puts a PC in 3D anywhere on the site
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
   paste it into Firebase console > Firestore > Rules and press Publish.
@@ -45,7 +49,7 @@ like `app/shop/layout.tsx`.
 
 ## Alerts on your phone (Telegram)
 
-New builds, orders, items to sell and PCs to improve send you a Telegram message. Add these on Vercel under
+New builds, orders, items to sell, PCs to improve and builds for the rankings send you a Telegram message. Add these on Vercel under
 Settings > Environment Variables, then redeploy:
 
 - `TELEGRAM_BOT_TOKEN`: from @BotFather in Telegram. Keep it secret

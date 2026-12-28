@@ -11,10 +11,14 @@ test("a new build shows the parts and the shops, but no contact details", () => 
   for (const k of Object.values(KINDS)) assert.ok(!k.fields.some((f) => /phone|email|photo/i.test(f)));
 });
 test("odd records never break an alert", () => {
-  for (const k of ["order", "shopOrder", "listing", "build", "improve", "improveYes"] as const) { assert.ok(alertText(k, {}, S).includes(S)); assert.ok(alertText(k, { items: [null, 3], name: "x".repeat(9999), note: "y".repeat(9999) }, S).length <= 3900); }
+  for (const k of ["order", "shopOrder", "listing", "build", "improve", "improveYes", "submission", "member"] as const) { assert.ok(alertText(k, {}, S).includes(S)); assert.ok(alertText(k, { items: [null, 3], name: "x".repeat(9999), note: "y".repeat(9999) }, S).length <= 3900); }
   assert.ok(!isKind("toString") && !isKind(null) && isKind("build"));
 });
 test("a PC to improve shows the specs, the use and the budget", () => {
   const t = alertText("improve", { specs: "GTX 1650\ni5", use: "Gaming", budget: 3000, rank: true }, S);
   assert.equal(t, "🔧 Someone wants their PC improved\nGaming, budget MVR 3,000\nGTX 1650 i5\nWants to be on the rankings\n\nhttps://x.test/admin/improve");
+});
+test("a submitted build and a new member have their own words", () => {
+  assert.equal(alertText("submission", { name: "reef_rig", parts: "RTX 4060\nRyzen 5", price: 11500 }, S), "🏆 Someone submitted a build for the rankings\nreef_rig\nRTX 4060 Ryzen 5\nCost them MVR 11,500\n\nhttps://x.test/admin/rankings");
+  assert.match(alertText("member", { name: "reef_rig", fee: 100 }, S), /become a member\nreef_rig, MVR 100\n.*bank app/);
 });
