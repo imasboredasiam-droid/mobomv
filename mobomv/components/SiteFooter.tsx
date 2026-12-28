@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo, { LogoMark } from "./Logo";
+import RankingsLink from "./RankingsLink";
 
 // ---- Footer words: change these to edit the bottom of the page ----
 const PROMISE = ["Your build,", "our promise."];
@@ -58,7 +59,7 @@ export default function SiteFooter() {
           {LINKS.map((g) => (
             <div key={g.title}>
               <h3>{g.title}</h3>
-              <ul>{g.links.map(([name, href]) => <li key={href}><Link href={href}>{name}</Link></li>)}</ul>
+              <ul>{g.links.map(([name, href]) => <li key={href}><Link href={href}>{name}</Link></li>)}{g.title === "MoboMV" && <RankingsLink place="footer" />}</ul>
             </div>
           ))}
         </nav>

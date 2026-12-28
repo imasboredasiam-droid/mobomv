@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import RankingsLink from "./RankingsLink";
 import ThemeToggle from "./ThemeToggle";
 import { UserIcon } from "./Icons";
 
@@ -11,7 +12,7 @@ export default function SiteHeader() {
       <nav aria-label="Main">
         <Link href="/improve" className="btn solid"><span className="wide-only">Improve my PC</span><span className="phone-only">Improve</span></Link>
         <Link href="/#builds" className="wide-only roomy">Ready builds</Link>
-        <Link href="/#shops" className="wide-only roomy">For shops</Link>
+        <RankingsLink place="menu" />
         <Link href="/shop" className="shop-link">Shop</Link>
         <Link href="/shop?tab=sell">Sell</Link>
         <Link href="/account" className="wide-only">Account</Link>

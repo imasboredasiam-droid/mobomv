@@ -11,7 +11,7 @@ export type Upgrade = { cat: Cat; name: string; price: number; shop?: string };
 export type Reply = { first: string; next: string; keep: string; now: Sel; after: Sel };
 export type Improve = {
   id: string; userId: string; email: string; phone: string; specs: string; use: string; budget: number;
-  hasPhoto: boolean; rank: boolean;
+  hasPhoto: boolean; rank: boolean; username?: string;
   status: "Waiting" | "Answered" | "Wanted"; // Wanted = they pressed "I want these upgrades"
   createdAt?: { toDate(): Date };
   items?: Upgrade[]; // the upgrades and their prices on the day you replied
@@ -22,7 +22,7 @@ function need() {
   return { db, user: auth.currentUser };
 }
 
-export async function sendPc(d: { phone: string; specs: string; use: string; budget: number; rank: boolean }, photo: string) {
+export async function sendPc(d: { phone: string; specs: string; use: string; budget: number; rank: boolean; username?: string }, photo: string) {
   const { db, user } = need();
   const ref = doc(collection(db, "improve")), batch = writeBatch(db);
   batch.set(ref, { ...d, userId: user.uid, email: user.email, hasPhoto: !!photo, status: "Waiting", createdAt: serverTimestamp() });

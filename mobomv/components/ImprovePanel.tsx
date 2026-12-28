@@ -13,6 +13,7 @@ export default function ImprovePanel() {
   const [pcs, setPcs] = useState<Improve[]>([]);
   const [use, setUse] = useState<string>(USES[0]);
   const [photo, setPhoto] = useState("");
+  const [rank, setRank] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState(false);
@@ -38,8 +39,8 @@ export default function ImprovePanel() {
     if (!(budget > 0 && budget <= 1_000_000)) return setMsg("Type your budget as a number, like 3000.");
     setBusy(true); setMsg("");
     try {
-      await sendPc({ specs, use, budget: Math.round(budget), phone: String(d.get("phone")).trim(), rank: d.get("rank") === "on" }, photo);
-      form.reset(); setPhoto(""); setUse(USES[0]); setSent(true);
+      await sendPc({ specs, use, budget: Math.round(budget), phone: String(d.get("phone")).trim(), rank, ...(rank && { username: String(d.get("username")).trim() }) }, photo);
+      form.reset(); setPhoto(""); setUse(USES[0]); setRank(false); setSent(true);
       await load();
     } catch { setMsg("Your PC could not be sent. Check your connection and try again."); }
     finally { setBusy(false); }
@@ -82,7 +83,8 @@ export default function ImprovePanel() {
                 <label>Upgrade budget (MVR)<input name="budget" inputMode="numeric" required maxLength={12} placeholder="3000" /></label>
                 <label>WhatsApp or Viber number<input name="phone" type="tel" required maxLength={20} placeholder="Only MoboMV sees this" /></label>
               </div>
-              <label className="rank-tick"><input type="checkbox" name="rank" /><span><b>Put my PC on the Maldives rankings</b>The rankings open soon. We make a 3D version of your PC, and people only see your username.</span></label>
+              <label className="rank-tick"><input type="checkbox" checked={rank} onChange={(e) => setRank(e.target.checked)} /><span><b>Put my PC on the Maldives rankings</b>We make a 3D version of your PC. People see your username, your parts and your results, never your number or email.</span></label>
+              {rank && <label>Username for the rankings<input name="username" required maxLength={24} placeholder="Not your full name" /></label>}
               <button className="btn primary solid big" type="submit" disabled={busy}>{busy ? "Sending…" : "Send my PC"}</button>
             </form>
           )}

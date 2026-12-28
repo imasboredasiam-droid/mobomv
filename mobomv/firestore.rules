@@ -163,7 +163,7 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isMe(request.resource.data.userId)
         && request.resource.data.keys().hasOnly(['userId', 'email', 'phone', 'specs', 'use',
-             'budget', 'hasPhoto', 'rank', 'status', 'createdAt'])
+             'budget', 'hasPhoto', 'rank', 'username', 'status', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'Waiting'
         && request.resource.data.createdAt == request.time
@@ -172,7 +172,8 @@ service cloud.firestore {
         && request.resource.data.use in ['Gaming', 'School or work', 'Video editing', 'Streaming']
         && price(request.resource.data.budget)
         && request.resource.data.hasPhoto is bool
-        && request.resource.data.rank is bool;
+        && request.resource.data.rank is bool
+        && text(request.resource.data.get('username', ''), 24);
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'first', 'next',
              'keep', 'now', 'after', 'items', 'updatedAt']);
@@ -184,6 +185,29 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
       allow delete: if isAdmin();
     }
+    // PC rankings: everyone reads, admins manage, and signed-in people can vote once for each PC.
+    match /rankings/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+      // A vote changes the count by 1, only together with that person's own mark below.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+        && ((request.resource.data.votes == resource.data.votes + 1
+              && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(id))
+              && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(id)))
+          || (request.resource.data.votes == resource.data.votes - 1
+              && exists(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(id))
+              && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/votes/$(id))));
+    }
+    match /users/{userId}/votes/{pcId} {
+      allow read: if isMe(userId);
+      allow create: if isMe(userId)
+        && request.resource.data.keys().hasOnly(['at'])
+        && getAfter(/databases/$(database)/documents/rankings/$(pcId)).data.votes == get(/databases/$(database)/documents/rankings/$(pcId)).data.votes + 1;
+      allow delete: if isMe(userId)
+        && getAfter(/databases/$(database)/documents/rankings/$(pcId)).data.votes == get(/databases/$(database)/documents/rankings/$(pcId)).data.votes - 1;
+    }
+
     // The screenshot is kept apart, so lists load fast. It is saved together with its request.
     match /improvePhotos/{id} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());

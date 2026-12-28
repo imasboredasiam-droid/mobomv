@@ -89,9 +89,16 @@ function Fit({ D, H, W, page }: { D: number; H: number; W: number; page: boolean
   return null;
 }
 
+/** Hands out a way to take a picture of the view (Admin > Rankings). Copy the canvas right away: the browser clears it. */
+function Snap({ give }: { give: (take: () => HTMLCanvasElement) => void }) {
+  const state = useThree((s) => s.get);
+  useEffect(() => give(() => { const { gl, scene, camera } = state(); gl.render(scene, camera); return gl.domElement; }), [give, state]);
+  return null;
+}
+
 /** photos: leave out to use the saved product photos, or pass your own ({} = always the MoboMV look). card: false hides the graphics card.
  *  page: the view is part of a page that people scroll (the homepage). */
-export default function Scene({ sel, spin = true, page = false, card = true, photos }: { sel: Sel; spin?: boolean; page?: boolean; card?: boolean; photos?: Photos }) {
+export default function Scene({ sel, spin = true, page = false, card = true, photos, onReady }: { sel: Sel; spin?: boolean; page?: boolean; card?: boolean; photos?: Photos; onReady?: (take: () => HTMLCanvasElement) => void }) {
   const [calm, setCalm] = useState(true), [touch, setTouch] = useState(false);
   const [created, setCreated] = useState(false);
   const [seen, setSeen] = useState(true);
@@ -118,6 +125,7 @@ export default function Scene({ sel, spin = true, page = false, card = true, pho
     <div ref={box} className={page ? "swipe-past" : undefined}>
       <Canvas flat shadows={{ type: THREE.PCFShadowMap }} frameloop={!seen ? "never" : turning ? "always" : "demand"} onCreated={() => setCreated(true)} camera={{ position: VIEW.clone().multiplyScalar(25).toArray(), fov: FOV, near: 2, far: 140 }} dpr={[1, SHARP[slow]]} gl={{ alpha: true, antialias: true }}>
         <Studio />
+        {onReady && <Snap give={onReady} />}
         <group scale={0.01}>{jobs.map((job) => <Part key={job.key} job={job} spin={turning} />)}</group>
         {turning && <Drive half={touch} onSlow={() => setSlow((n) => n + 1)} />}
         <Fit D={x1 * 2} H={y1 * 2} W={glass * 2} page={page} />

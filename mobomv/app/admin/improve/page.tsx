@@ -3,31 +3,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import ImproveReply from "@/components/ImproveReply";
+import PartPicks from "@/components/PartPicks";
 import SiteHeader from "@/components/SiteHeader";
 import { isAdmin } from "@/lib/ads";
 import { auth } from "@/lib/firebase";
 import { getAllPcs, getPhoto, removePc, sendReply, type Improve, type Reply } from "@/lib/improve";
-import { CASE_COLORS, CATS, check, mvr, onSale, startSel, toSel, upgrades, type Cat, type Sel } from "@/lib/parts";
+import { check, mvr, startSel, toSel, upgrades, type Cat } from "@/lib/parts";
 import { phone } from "@/lib/phone";
-
-function Pick({ sel, onPick }: { sel: Sel; onPick: (key: Cat | "color", id: string) => void }) {
-  return (
-    <>
-      {(Object.keys(CATS) as Cat[]).map((c) => (
-        <label key={c}>{CATS[c].t}
-          <select value={sel[c]} onChange={(e) => onPick(c, e.target.value)}>
-            {onSale(c, sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n}, {mvr(o.p)}</option>)}
-          </select>
-        </label>
-      ))}
-      <label>Case colour
-        <select value={sel.color ?? "black"} onChange={(e) => onPick("color", e.target.value)}>
-          {CASE_COLORS.map((k) => <option key={k.id} value={k.id}>{k.n}</option>)}
-        </select>
-      </label>
-    </>
-  );
-}
 
 function Editor({ pc, onSend }: { pc: Improve; onSend: (r: Reply) => Promise<void> }) {
   const [r, setR] = useState<Reply>(() => {
@@ -53,8 +35,8 @@ function Editor({ pc, onSend }: { pc: Improve; onSend: (r: Reply) => Promise<voi
       <label>Buy next (optional)<textarea {...words("next")} /></label>
       <label>Keep (optional)<textarea {...words("keep")} placeholder="Parts that are still fine" /></label>
       <div className="two-picks">
-        <fieldset><legend>Their PC now</legend><p className="field-help">Not on the list? Pick the closest one. This is only for the 3D picture.</p><Pick sel={r.now} onPick={pickNow} /></fieldset>
-        <fieldset><legend>After the upgrade</legend><p className="field-help">Change only the parts they should buy. Those are the ones with a price.</p><Pick sel={r.after} onPick={pickAfter} /></fieldset>
+        <fieldset><legend>Their PC now</legend><p className="field-help">Not on the list? Pick the closest one. This is only for the 3D picture.</p><PartPicks sel={r.now} onPick={pickNow} /></fieldset>
+        <fieldset><legend>After the upgrade</legend><p className="field-help">Change only the parts they should buy. Those are the ones with a price.</p><PartPicks sel={r.after} onPick={pickAfter} /></fieldset>
       </div>
       <p><b>{items.length ? `They will see: ${items.map((i) => i.name).join(", ")}. Total ${mvr(sum)}` : "No parts picked to buy yet, so they will only see your words."}</b></p>
       {sum > pc.budget && <p className="warn">This is {mvr(sum - pc.budget)} over their budget of {mvr(pc.budget)}.</p>}
@@ -116,7 +98,7 @@ export default function AdminImprove() {
                 <h2>{TITLES[status]} ({some.length})</h2>
                 {some.map((pc) => (
                   <div key={`${pc.id}${status}`} className="subcard">
-                    <p><b>{pc.use}, budget {mvr(pc.budget)}</b>{pc.rank && <> <span className="ready-tag">Wants to be on the rankings</span></>}</p>
+                    <p><b>{pc.use}, budget {mvr(pc.budget)}</b>{pc.rank && <> <Link href="/admin/rankings" className="ready-tag">Wants to be on the rankings</Link></>}</p>
                     <p>{pc.email}, {pc.phone}</p>
                     {pc.specs && <p className="their-words">{pc.specs}</p>}
                     {pc.hasPhoto && <Shot id={pc.id} />}

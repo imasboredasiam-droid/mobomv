@@ -10,6 +10,7 @@ import HeroText from "@/components/HeroText";
 import ChecksIntro from "@/components/ChecksIntro";
 import ImproveBand from "@/components/ImproveBand";
 import ReadyBuilds from "@/components/ReadyBuilds";
+import TopPcs from "@/components/TopPcs";
 import Contact from "@/components/Contact";
 
 const checks = [
@@ -42,6 +43,7 @@ export default function Home() {
 
       <main>
         <ImproveBand />
+        <TopPcs />
         <section className="two-boxes" id="checks">
           <div className="box">
             <h2>What it does for you</h2>
