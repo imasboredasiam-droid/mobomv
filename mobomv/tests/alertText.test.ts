@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alertText, isKind, KINDS, plainAll } from "../lib/alertText.ts";
+import { alertText, isKind, KINDS, plainAll, sampleText, type Kind } from "../lib/alertText.ts";
 const S = "https://x.test";
 
 test("a new build shows the parts and the shops, but no contact details", () => {
@@ -11,7 +11,7 @@ test("a new build shows the parts and the shops, but no contact details", () => 
   for (const k of Object.values(KINDS)) assert.ok(!k.fields.some((f) => /phone|email|photo/i.test(f)));
 });
 test("odd records never break an alert", () => {
-  for (const k of ["order", "shopOrder", "listing", "build", "improve", "improveYes", "submission", "member"] as const) { assert.ok(alertText(k, {}, S).includes(S)); assert.ok(alertText(k, { items: [null, 3], name: "x".repeat(9999), note: "y".repeat(9999) }, S).length <= 3900); }
+  for (const k of Object.keys(KINDS) as Kind[]) { assert.ok(alertText(k, {}, S).includes(S)); assert.ok(alertText(k, { items: [null, 3], name: "x".repeat(9999), note: "y".repeat(9999) }, S).length <= 3900); }
   assert.ok(!isKind("toString") && !isKind(null) && isKind("build"));
 });
 test("a PC to improve shows the specs, the use and the budget", () => {
@@ -21,4 +21,8 @@ test("a PC to improve shows the specs, the use and the budget", () => {
 test("a submitted build and a new member have their own words", () => {
   assert.equal(alertText("submission", { name: "reef_rig", parts: "RTX 4060\nRyzen 5", price: 11500 }, S), "🏆 Someone submitted a build for the rankings\nreef_rig\nRTX 4060 Ryzen 5\nCost them MVR 11,500\n\nhttps://x.test/admin/rankings");
   assert.match(alertText("member", { name: "reef_rig", fee: 100 }, S), /become a member\nreef_rig, MVR 100\n.*bank app/);
+});
+test("free members and the test message", () => {
+  assert.match(alertText("member", { name: "reef_rig", fee: 0 }, S), /joined for free\nreef_rig/);
+  assert.equal(sampleText(S).split("\n\n").length, Object.keys(KINDS).length + 2);
 });

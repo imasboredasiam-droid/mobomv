@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "@/lib/firebase";
+import { failedAlerts } from "@/lib/notify";
 
 type Answer = { step?: string; chats?: { id: string; name: string }[]; error?: string };
 const HELP: Record<string, string> = {
@@ -13,6 +14,8 @@ const HELP: Record<string, string> = {
 /** Tests the Telegram alerts, and walks you through what is still missing. */
 export default function AlertTest() {
   const [answer, setAnswer] = useState<Answer | null>(null), [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<ReturnType<typeof failedAlerts>>([]);
+  useEffect(() => { const look = () => setFailed(failedAlerts()); look(); const again = setInterval(look, 3000); return () => clearInterval(again); }, []);
   async function run() {
     setBusy(true); setAnswer(null);
     try {
@@ -25,8 +28,9 @@ export default function AlertTest() {
   return (
     <div className="subcard">
       <h2>Alerts on your phone</h2>
-      <p>You get a Telegram message when someone sends a build, orders from the shop, wants to sell an item, or saves a new build.</p>
+      <p>You get a Telegram message for new accounts, members, submitted builds, PCs to improve, orders, cancelled orders, items to sell and saved builds. The test sends one message that lists them all.</p>
       <button type="button" className="btn" disabled={busy} onClick={run}>{busy ? "Sending…" : "Send a test alert"}</button>
+      {failed.map((f, i) => <p key={i} className="warn">An alert from this browser (<b>{f.kind}</b>) did not go out: {f.why}. It is tried again by itself.</p>)}
       <div role="status">
         {answer?.error && <p>{answer.error}</p>}
         {answer?.step && HELP[answer.step] && <p>{HELP[answer.step]}</p>}

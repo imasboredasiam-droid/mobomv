@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AdStrip from "@/components/AdStrip";
+import AlertKeeper from "@/components/AlertKeeper";
 
 export const metadata: Metadata = {
   title: "MoboMV | The Motherboard of the Maldives",
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("mobomv-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}` }} />
       </head>
       <body>
+        <AlertKeeper />
         <AdStrip />
         {children}
       </body>

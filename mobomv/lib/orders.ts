@@ -46,6 +46,7 @@ export const getAllOrders = () => fetchOrders(false);
 export async function cancelOrder(id: string) {
   const { db } = need();
   await updateDoc(doc(db, "orders", id), { status: "Cancelled", updatedAt: serverTimestamp() });
+  notify("orderCancel", id);
 }
 
 export async function saveOrder(id: string, status: string, supply: Order["supply"], paid: boolean, loadedStatus: string) {

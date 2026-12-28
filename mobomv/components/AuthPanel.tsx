@@ -12,6 +12,7 @@ import {
   type User,
 } from "firebase/auth";
 import { auth, firebaseConfigured } from "@/lib/firebase";
+import { notify } from "@/lib/notify";
 import { saveUserProfile } from "@/lib/users";
 import AccountBuilds from "@/components/AccountBuilds";
 
@@ -52,7 +53,12 @@ export default function AuthPanel() {
       setUser(next);
       setReady(true);
       // A failed profile write must not block signing in.
-      if (next) saveUserProfile(next).catch(console.error);
+      if (next) saveUserProfile(next).then(() => {
+        const made = Date.parse(next.metadata.creationTime ?? ""), key = `mobomv-new-${next.uid}`;
+        if (Date.now() - made > 10 * 60 * 1000 || sessionStorage.getItem(key)) return; // only a brand new account, and only once
+        sessionStorage.setItem(key, "1");
+        notify("account", next.uid);
+      }).catch(console.error);
     });
   }, []);
 

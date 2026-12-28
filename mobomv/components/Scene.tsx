@@ -1,7 +1,7 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import ChipLoader from "./ChipLoader";
 import type { Sel } from "@/lib/parts";
@@ -96,9 +96,24 @@ function Snap({ give }: { give: (take: () => HTMLCanvasElement) => void }) {
   return null;
 }
 
+type Props = { sel: Sel; spin?: boolean; page?: boolean; card?: boolean; photos?: Photos; onReady?: (take: () => HTMLCanvasElement) => void };
+
+/** Some old phones and browsers can't show 3D. Then only this box says so, and the rest of the page keeps working. */
+class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  componentDidCatch(error: unknown) { console.warn("The 3D view could not start:", error); }
+  render() {
+    return this.state.broken
+      ? <div className="no-3d"><img src="/chip.svg" alt="" width={72} height={72} /><p>This browser can&apos;t show 3D. Try another browser or phone to see the PC.</p></div>
+      : this.props.children;
+  }
+}
+export default function Scene(props: Props) { return <Safe><View {...props} /></Safe>; }
+
 /** photos: leave out to use the saved product photos, or pass your own ({} = always the MoboMV look). card: false hides the graphics card.
  *  page: the view is part of a page that people scroll (the homepage). */
-export default function Scene({ sel, spin = true, page = false, card = true, photos, onReady }: { sel: Sel; spin?: boolean; page?: boolean; card?: boolean; photos?: Photos; onReady?: (take: () => HTMLCanvasElement) => void }) {
+function View({ sel, spin = true, page = false, card = true, photos, onReady }: Props) {
   const [calm, setCalm] = useState(true), [touch, setTouch] = useState(false);
   const [created, setCreated] = useState(false);
   const [seen, setSeen] = useState(true);

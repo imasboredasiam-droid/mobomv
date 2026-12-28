@@ -34,7 +34,7 @@ export async function getMe(fee: Fee): Promise<Member | null> {
 export async function join(name: string, phone: string, fee: number) {
   const { db, user } = need();
   await setDoc(doc(db, "members", user.uid), { name, phone, email: user.email, status: fee ? "Waiting" : "Active", fee, createdAt: serverTimestamp() });
-  if (fee) notify("member", user.uid);
+  notify("member", user.uid);
 }
 
 // Admin only

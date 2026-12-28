@@ -683,3 +683,5 @@ body:has(.soon) .ad-strip { display: none; }
 .join-do .btn { background: #fff; color: #111; border-color: #fff; }
 .join-do .btn:hover { background: #f0f0f0; }
 .days { padding: 4px 16px; font-size: 19px; border: 2px solid #fff; border-radius: 999px; white-space: nowrap; }
+.no-3d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; padding: 20px; text-align: center; color: #fff; }
+.no-3d p { max-width: 30ch; margin: 0; font-size: 18px; line-height: 1.35; }

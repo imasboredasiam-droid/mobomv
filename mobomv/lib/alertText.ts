@@ -1,7 +1,7 @@
 // What the Telegram alerts say. Plain code, so tests/alertText.test.ts can test it.
 // Phone numbers and emails are left out on purpose: they stay in the admin panel.
 
-export type Kind = "order" | "shopOrder" | "listing" | "build" | "improve" | "improveYes" | "submission" | "member";
+export type Kind = "order" | "shopOrder" | "listing" | "build" | "improve" | "improveYes" | "submission" | "member" | "account" | "orderCancel";
 type Data = Record<string, unknown>;
 type Value = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; arrayValue?: { values?: Value[] }; mapValue?: { fields?: Record<string, Value> } };
 
@@ -13,9 +13,13 @@ export const KINDS: Record<Kind, { path: (uid: string) => string; fields: string
   build: { path: (uid) => `users/${uid}/builds`, fields: ["name", "totalMvr"], page: "/admin/orders" },
   improve: { path: () => "improve", fields: ["specs", "use", "budget", "rank"], page: "/admin/improve" },
   submission: { path: () => "submissions", fields: ["name", "parts", "price"], page: "/admin/rankings" },
+  account: { path: () => "users", fields: ["createdAt"], page: "/admin" },
+  orderCancel: { path: () => "orders", fields: ["name", "total", "status"], page: "/admin/orders" },
   member: { path: () => "members", fields: ["name", "fee"], page: "/admin/rankings" },
   improveYes: { path: () => "improve", fields: ["status", "items"], page: "/admin/improve" },
 };
+/** Alerts about a change to an older record, and what its status has to be. */
+export const CHANGED: Partial<Record<Kind, string>> = { improveYes: "Wanted", orderCancel: "Cancelled" };
 export const isKind = (k: unknown): k is Kind => typeof k === "string" && Object.hasOwn(KINDS, k);
 
 /** Turns a record from the Firestore web address into normal values. */
@@ -36,8 +40,18 @@ export function alertText(kind: Kind, d: Data, site: string): string {
     build: ["💾 Someone saved a build", `${name}, ${money(d.totalMvr)}`],
     improve: ["🔧 Someone wants their PC improved", `${words(d.use, 40)}, budget ${money(d.budget)}`, words(d.specs, 300), d.rank === true && "Wants to be on the rankings"],
     submission: ["🏆 Someone submitted a build for the rankings", name, words(d.parts, 300), Number(d.price) > 0 && `Cost them ${money(d.price)}`],
-    member: ["💳 Someone wants to become a member", `${name}, ${money(d.fee)}`, "The slip comes to your WhatsApp. Look for the money in your bank app before you confirm"],
+    member: Number(d.fee) > 0
+      ? ["💳 Someone wants to become a member", `${name}, ${money(d.fee)}`, "The slip comes to your WhatsApp. Look for the money in your bank app before you confirm"]
+      : ["🎉 New member, joined for free", name],
+    account: ["👤 Someone made a MoboMV account"],
+    orderCancel: ["❌ Someone cancelled their PC build order", `${name}, ${money(d.total)}`],
     improveYes: ["✅ Someone wants the upgrades you picked", ...list],
   }[kind];
   return [...lines.filter(Boolean), "", site + KINDS[kind].page].join("\n").slice(0, 3900);
+}
+
+/** One message that shows every alert, for "Send a test alert" in Admin. */
+export function sampleText(site: string): string {
+  const items = [{ name: "Example part", price: 1000 }], d = { name: "Example", specs: "Example specs", parts: "Example parts", use: "Gaming", budget: 1000, price: 1000, total: 1000, totalMvr: 1000, fee: 100, items };
+  return ["✅ MoboMV alerts are working. You get one of these each time:", ...(Object.keys(KINDS) as Kind[]).map((k) => alertText(k, d, site).split("\n").slice(0, 1).join("")), site + "/admin"].join("\n\n");
 }

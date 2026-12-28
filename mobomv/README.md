@@ -49,7 +49,7 @@ like `app/shop/layout.tsx`.
 
 ## Alerts on your phone (Telegram)
 
-New builds, orders, items to sell, PCs to improve and builds for the rankings send you a Telegram message. Add these on Vercel under
+New builds, orders, items to sell, PCs to improve and builds for the rankings send you a Telegram message, and so do new accounts, new members and cancelled orders. Add these on Vercel under
 Settings > Environment Variables, then redeploy:
 
 - `TELEGRAM_BOT_TOKEN`: from @BotFather in Telegram. Keep it secret

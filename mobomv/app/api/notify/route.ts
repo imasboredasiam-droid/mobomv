@@ -1,10 +1,10 @@
-import { alertText, isKind, KINDS, plainAll } from "@/lib/alertText";
+import { alertText, CHANGED, isKind, KINDS, plainAll, sampleText } from "@/lib/alertText";
 
 // Sends you a Telegram message when a customer sends or saves something.
 // The browser only says which record is new. This reads the record itself, with the customer's own sign-in,
 // so nobody can send you made-up alerts: the database refuses records that aren't theirs.
 export const dynamic = "force-dynamic";
-const SITE = "https://mobomv.vercel.app", FRESH = 10 * 60 * 1000;
+const SITE = "https://mobomv.vercel.app", FRESH = 60 * 60 * 1000; // the browser keeps trying for an hour (lib/notify.ts)
 const sent = new Map<string, number>(); // records that already had an alert
 
 const reply = (body: object, status = 200) => Response.json(body, { status });
@@ -26,22 +26,22 @@ export async function POST(request: Request) {
   try {
     if (kind === "test") return await test(token, uid);
     if (!isKind(kind) || typeof id !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(id)) return reply({ error: "Unknown alert." }, 400);
-    if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) return reply({ ok: false });
+    if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) { console.error("Alerts are off: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing on Vercel."); return reply({ ok: false, why: "setup" }); }
 
     const now = Date.now(), key = `${kind}/${id}`;
     for (const [k, at] of sent) if (now - at > FRESH) sent.delete(k);
     if (sent.has(key)) return reply({ ok: true });
     const got = await read(`${KINDS[kind].path(uid)}/${id}`, token, KINDS[kind].fields);
-    if (!got.ok) return reply({ error: "Not found." }, 404);
+    if (!got.ok) { console.error(`Alert "${kind}": the database answered ${got.status}. Are the newest firestore.rules published?`); return reply({ ok: false, why: `database ${got.status}` }, 404); }
     const record = await got.json();
-    const yes = kind === "improveYes"; // this one is about a change to an older record
-    if (now - Date.parse(yes ? record.updateTime : record.createTime) > FRESH) return reply({ ok: false }); // only new records
-    if (yes && record.fields?.status?.stringValue !== "Wanted") return reply({ ok: false });
+    const status = CHANGED[kind]; // set when the alert is about a change to an older record
+    if (now - Date.parse(status ? record.updateTime : record.createTime) > FRESH) return reply({ ok: false, why: "old" }); // only new records
+    if (status && record.fields?.status?.stringValue !== status) return reply({ ok: false, why: "old" });
     sent.set(key, now);
     const done = await send(alertText(kind, plainAll(record.fields), SITE));
     if (!done.ok) { sent.delete(key); console.error("Telegram refused the alert:", done.status); }
-    return reply({ ok: done.ok });
-  } catch { console.error("The alert could not be sent."); return reply({ ok: false }, 502); } // never log the error itself: it can hold the bot token
+    return reply(done.ok ? { ok: true } : { ok: false, why: `telegram ${done.status}` });
+  } catch { console.error("The alert could not be sent."); return reply({ ok: false, why: "connection" }, 502); } // never log the error itself: it can hold the bot token
 }
 
 /** The "Send a test alert" button in Admin. It also finds your chat ID the first time. */
@@ -55,6 +55,6 @@ async function test(token: string, uid: string) {
     const chats = new Map(result.flatMap((u) => (u.message?.chat ? [[u.message.chat.id, u.message.chat.first_name ?? u.message.chat.title ?? ""] as const] : [])));
     return reply({ step: "chat", chats: [...chats].map(([id, name]) => ({ id: String(id), name })) });
   }
-  const done = await send("✅ MoboMV alerts are working.");
+  const done = await send(sampleText(SITE));
   return reply({ step: done.ok ? "done" : done.status === 401 || done.status === 404 ? "badToken" : "badChat" });
 }
