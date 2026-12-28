@@ -3,6 +3,7 @@ import HeroPreview from "@/components/HeroPreview";
 import SiteGate from "@/components/SiteGate";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import LogoStreams from "@/components/LogoStream";
 import ShopCards from "@/components/ShopCards";
 import CornerAd from "@/components/CornerAd";
 import HeroText from "@/components/HeroText";
@@ -58,7 +59,8 @@ export default function Home() {
           </div>
         </section>
 
-        <ShopCards />
+        {/* Partner logos. Until you have some, the "Shops we work with" cards show here. */}
+        <LogoStreams><ShopCards /></LogoStreams>
 
         <section className="redband" id="shops">
           <div className="cream-card">

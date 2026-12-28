@@ -82,6 +82,7 @@ export default function AdminPage() {
               <Link href="/admin/builds" className="btn">Ready-made builds</Link>
               <Link href="/admin/parts" className="btn">Parts and prices</Link>
               <Link href="/admin/photos" className="btn">Part photos</Link>
+              <Link href="/admin/partners" className="btn">Partner logos</Link>
             </div>
             <ComingSoonSwitch />
             <AlertTest />

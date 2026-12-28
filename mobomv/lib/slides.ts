@@ -1,8 +1,10 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, type QuerySnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { SWITCH_ID } from "@/lib/comingSoon";
 
 export type Slide = { id: string; title: string; text: string; seconds: number; createdAt?: { toMillis(): number } };
+/** Records in this collection that hold the moving logos (lib/logos.ts), not a hero message. */
+export const LOGO_IDS = { partners: "logos-partners", trusted: "logos-trusted" } as const;
 type Input = Pick<Slide, "title" | "text" | "seconds">;
 
 function need() {
@@ -10,11 +12,15 @@ function need() {
   return db;
 }
 
+// The hero messages and the moving logos ask at the same moment, so they share one download.
+let asking: Promise<QuerySnapshot> | null = null;
+export const allSlides = () => (asking ??= getDocs(collection(need(), "slides")).finally(() => { asking = null; }));
+
 export async function getSlides(): Promise<Slide[]> {
   if (!db) return [];
-  const snap = await getDocs(collection(db, "slides"));
+  const snap = await allSlides(), other: string[] = [INTRO_ID, CONTACT_ID, SWITCH_ID, ...Object.values(LOGO_IDS)];
   return snap.docs
-    .filter((d) => d.id !== INTRO_ID && d.id !== CONTACT_ID && d.id !== SWITCH_ID)
+    .filter((d) => !other.includes(d.id))
     .map((d) => ({ ...(d.data() as Omit<Slide, "id">), id: d.id }))
     .sort((a, b) => (a.createdAt?.toMillis() ?? 0) - (b.createdAt?.toMillis() ?? 0));
 }

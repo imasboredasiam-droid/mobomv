@@ -24,6 +24,8 @@ On Vercel, add the same names under Settings > Environment Variables.
   (`case.ts`, `board.ts`, `gpu.ts`, `cooling.ts`, `fans.ts`). `light.ts` and `studio.ts` are the light
 - `app/admin/photos`, `lib/photos.ts`: real product photos on the graphics cards and
   motherboards. Until a part has a photo it shows the MoboMV look
+- `app/admin/partners`, `lib/logos.ts`: the moving "Partners" and "Trusted by" logos on the
+  homepage. The speed is `SPEED` in `components/LogoStream.tsx`
 - `app/shop`, `lib/shop.ts`: the shop
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
