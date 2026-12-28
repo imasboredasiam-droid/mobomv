@@ -7,25 +7,21 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { isAdmin } from "@/lib/ads";
 import { auth } from "@/lib/firebase";
 import { mvr } from "@/lib/parts";
-import { board, oneLine, openBoards, places, type Board, type Ranked } from "@/lib/rankBoard";
-import { getMyVotes, getRanked, useRankingsOpen, vote } from "@/lib/rankings";
+import { board, oneLine, openBoards, places, pointsText, result, ruleText, votesText, type Board, type Ranked } from "@/lib/rankBoard";
+import { getBoards, getMyVotes, getRanked, useRankingsOpen, vote } from "@/lib/rankings";
 import ChipLoader from "./ChipLoader";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
-
-const votes = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "vote" : "votes"}`;
-const points = (n: number) => `${n.toLocaleString("en-US")} points`;
-const result = (b: Board, p: Ranked) => (b === "cool" ? votes(p.votes) : b === "fast" ? points(p.score!) : mvr(p.price!));
 
 /** The rankings page. /rankings?pc=... shows one PC in 3D. */
 export default function Rankings() {
   const open = useRankingsOpen(), wanted = useSearchParams().get("pc");
   const [user, setUser] = useState<User | null>(null), [admin, setAdmin] = useState(false);
-  const [pcs, setPcs] = useState<Ranked[] | null>(null);
+  const [pcs, setPcs] = useState<Ranked[] | null>(null), [boards, setBoards] = useState<Board[]>([]);
   const [mine, setMine] = useState<string[]>([]);
-  const [show, setShow] = useState<Board | null>(null);
+  const [show, setShow] = useState("");
   const [busy, setBusy] = useState(""), [msg, setMsg] = useState("");
 
-  useEffect(() => { getRanked().then(setPcs).catch(() => { setPcs([]); setMsg("The rankings could not load. Refresh the page to try again."); }); }, []);
+  useEffect(() => { Promise.all([getRanked(), getBoards()]).then(([p, b]) => { setBoards(b); setPcs(p); }).catch(() => { setPcs([]); setMsg("The rankings could not load. Refresh the page to try again."); }); }, []);
   useEffect(() => {
     if (!auth) return;
     return onAuthStateChanged(auth, (next) => {
@@ -48,8 +44,9 @@ export default function Rankings() {
     } catch { setMsg("Your vote did not go through. Refresh the page and try again."); }
     finally { setBusy(""); }
   }
-  const voteButton = (p: Ranked) => (
-    <button type="button" className="btn" aria-pressed={mine.includes(p.id)} aria-label={`Vote for ${p.name}`} disabled={busy === p.id} onClick={() => press(p)}>{mine.includes(p.id) ? "Voted" : "Vote for looks"}</button>
+  const voting = boards.some((b) => b.by === "votes"); // no vote button when no category uses votes
+  const voteButton = (p: Ranked) => voting && (
+    <button type="button" className="btn" aria-pressed={mine.includes(p.id)} aria-label={`Vote for ${p.name}`} disabled={busy === p.id} onClick={() => press(p)}>{mine.includes(p.id) ? "Voted" : "Vote"}</button>
   );
   const note = msg && <p role="alert" className="warn">{msg === "sign in" ? <><Link href="/account">Sign in</Link> to vote. It&apos;s free.</> : msg}</p>;
 
@@ -72,9 +69,9 @@ export default function Rankings() {
         <div className="rank-view">
           <div className="hero-3d frame" role="img" aria-label={`${one.name}'s PC in 3D`}><Scene sel={one.sel} page /></div>
           <section className="card">
-            <p className="rank-tags">{places(one.id, pcs).map((x) => <span key={x.name} className={x.place === 1 ? "first" : ""}>#{x.place} {x.name}</span>)}{one.founding && <span>Founding builder</span>}</p>
+            <p className="rank-tags">{places(one.id, boards, pcs).map((x) => <span key={x.id} className={x.place === 1 ? "first" : ""}>#{x.place} {x.name}</span>)}{one.founding && <span>Founding builder</span>}</p>
             <h1>{one.name}</h1>
-            <p className="improve-lead">{[one.score !== null && points(one.score), votes(one.votes), one.price !== null && mvr(one.price)].filter(Boolean).join(", ")}</p>
+            <p className="improve-lead">{[one.score !== null && pointsText(one.score), voting && votesText(one.votes), one.price !== null && mvr(one.price)].filter(Boolean).join(", ")}</p>
             <ul className="rank-parts">{one.parts.split("\n").filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul>
             <p className="fine">The 3D shows the closest match to this PC, so it may not look exactly the same.</p>
             <div className="rank-do">
@@ -88,7 +85,9 @@ export default function Rankings() {
     </div>
   );
 
-  const tabs = openBoards(pcs), now = tabs.find((b) => b.id === show) ?? tabs[0], [first, ...rest] = board(now.id, pcs);
+  const tabs = openBoards(boards, pcs), now = tabs.find((b) => b.id === show) ?? tabs[0];
+  if (!now) return <section className="card extra-wide">{note}</section>; // loading failed
+  const [first, ...rest] = board(now, pcs);
   const see = (p: Ranked) => `/rankings?pc=${encodeURIComponent(p.id)}`;
   return (
     <section className="card extra-wide rankings">
@@ -101,7 +100,7 @@ export default function Rankings() {
       </div>
       {hidden}
       {tabs.length > 1 && <div className="tabs" role="group" aria-label="Choose a ranking">{tabs.map((b) => <button key={b.id} type="button" className="btn" aria-pressed={b.id === now.id} onClick={() => setShow(b.id)}>{b.name}</button>)}</div>}
-      <p>{tabs.length === 1 && <b>{now.name}. </b>}{now.rule}</p>
+      <p>{tabs.length === 1 && <b>{now.name}. </b>}{ruleText(now)}</p>
       {note}
       {!first ? <p><b>No PCs yet. Yours could be the first.</b></p> : (
         <>
@@ -111,7 +110,7 @@ export default function Rankings() {
               <b className="rank-no">#1</b>
               <h2>{first.name}</h2>
               <p>{oneLine(first.parts)}</p>
-              <p className="rank-tags"><b>{result(now.id, first)}</b>{first.founding && <span>Founding builder</span>}</p>
+              <p className="rank-tags"><b>{result(now, first)}</b>{first.founding && <span>Founding builder</span>}</p>
               <div className="row-actions"><Link href={see(first)} className="btn primary">View in 3D</Link>{voteButton(first)}</div>
             </div>
           </article>
@@ -121,8 +120,8 @@ export default function Rankings() {
                 <img src={p.img} alt={`${p.name}'s PC`} width={800} height={600} loading="lazy" />
                 <b className="rank-no">#{i + 2}</b>
                 <div><b>{p.name}</b><span>{oneLine(p.parts)}</span></div>
-                <b>{result(now.id, p)}</b>
-                <div className="row-actions"><Link href={see(p)} className="btn">View in 3D</Link>{now.id === "cool" && voteButton(p)}</div>
+                <b>{result(now, p)}</b>
+                <div className="row-actions"><Link href={see(p)} className="btn">View in 3D</Link>{now.by === "votes" && voteButton(p)}</div>
               </li>
             ))}
           </ol>

@@ -647,3 +647,10 @@ body:has(.soon) .ad-strip { display: none; }
   .rank-row img { width: 90px; }
   .rank-row .row-actions { grid-column: 1 / -1; }
 }
+.board-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.board-row b { font-size: 20px; }
+.board-row span { display: block; font-size: 16px; line-height: 1.35; }
+.board-row .row-actions { margin: 0; }
+.board-row + .btn { margin-top: 12px; }
+.board-form { margin-top: 12px; padding-top: 4px; border-top: 2px solid var(--ink); }
+@media (max-width: 860px) { .board-row { grid-template-columns: 1fr; } }

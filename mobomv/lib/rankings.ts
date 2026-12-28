@@ -5,7 +5,7 @@ import { SWITCH_ID } from "@/lib/comingSoon";
 import { auth, db } from "@/lib/firebase";
 import { toSel, type Sel } from "@/lib/parts";
 import { loadParts } from "@/lib/partsStore";
-import type { Ranked } from "@/lib/rankBoard";
+import { BOARDS_ID, readBoards, type Board, type Ranked } from "@/lib/rankBoard";
 
 // Maldives PC rankings. You add and change PCs in Admin > Rankings. Visitors can only vote.
 export type RankedInput = Omit<Ranked, "id" | "votes" | "at">;
@@ -14,7 +14,7 @@ function need() { if (!db) throw new Error("Firebase is not configured"); return
 const num = (v: unknown) => (typeof v === "number" ? v : null);
 const fix = (id: string, d: Record<string, unknown>): Ranked => ({
   id, name: String(d.name ?? ""), parts: String(d.parts ?? ""), sel: toSel((d.sel ?? {}) as Partial<Sel>),
-  score: num(d.score), price: num(d.price), founding: d.founding === true, votes: num(d.votes) ?? 0, img: String(d.img ?? ""),
+  score: num(d.score), price: num(d.price), founding: d.founding === true, votes: num(d.votes) ?? 0, cats: Array.isArray(d.cats) ? d.cats.map(String) : [], img: String(d.img ?? ""),
   at: (d.createdAt as { toDate(): Date } | null)?.toDate().getTime() ?? Date.now(),
 });
 
@@ -30,6 +30,12 @@ export async function getRankedOne(id: string): Promise<Ranked | null> {
   const got = await getDoc(doc(db, "rankings", id));
   return got.exists() ? fix(got.id, got.data()) : null;
 }
+
+/** The categories, in the order they show. They are kept in the slides collection, so they need no rules of their own. */
+export async function getBoards(): Promise<Board[]> {
+  return readBoards(db ? (await getDoc(doc(db, "slides", BOARDS_ID))).data()?.boards : null);
+}
+export const saveBoards = (boards: Board[]) => setDoc(doc(need(), "slides", BOARDS_ID), { title: "Ranking categories", text: "", seconds: 0, boards });
 
 /** The PCs this person voted for. */
 export async function getMyVotes(): Promise<string[]> {
