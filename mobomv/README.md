@@ -31,7 +31,7 @@ On Vercel, add the same names under Settings > Environment Variables.
   You reply in `app/admin/improve`. `lib/improve.ts` saves it all, and `components/BeforeAfter.tsx`
   is the now and after 3D view
 - `app/rankings`, `components/Rankings.tsx`: the PC rankings. You manage them, and open them to everyone,
-  in `app/admin/rankings`. You also add, change and remove the categories there. `lib/rankBoard.ts` has the sorting
+  in `app/admin/rankings`. `lib/rankBoard.ts` has the sorting and the Best budget price limit
 - `app/admin`: admin pages
 - `firestore.rules`: database rules. Changing this file does nothing by itself:
   paste it into Firebase console > Firestore > Rules and press Publish.
