@@ -6,7 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { CASE_COLORS, CATS, check, mvr, onSale, startSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, check, mvr, onSale, partPrice, startSel, total, type Cat, type Sel } from "@/lib/parts";
 import { useParts } from "@/lib/partsStore";
 import { addPrebuilt, getPrebuilts, removePrebuilt, shownPrice, updatePrebuilt, type Prebuilt } from "@/lib/prebuilts";
 
@@ -82,7 +82,7 @@ export default function ReadyBuildsAdmin() {
                   {(Object.keys(CATS) as Cat[]).map((c) => (
                     <label key={c}>{CATS[c].t}
                       <select value={form.sel[c]} onChange={(e) => setForm({ ...form, sel: { ...form.sel, [c]: e.target.value } })}>
-                        {onSale(c, form.sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n} — {mvr(o.p)}</option>)}
+                        {onSale(c, form.sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n} — {partPrice(o.n, o.p)}</option>)}
                       </select>
                     </label>
                   ))}

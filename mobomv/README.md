@@ -22,8 +22,8 @@ On Vercel, add the same names under Settings > Environment Variables.
 - `lib/pc3d`: the 3D PC itself, drawn in code with no downloaded models.
   `layout.ts` decides where every part goes, and each part has its own file
   (`case.ts`, `board.ts`, `gpu.ts`, `cooling.ts`, `fans.ts`). `light.ts` and `studio.ts` are the light
-- `app/admin/photos`, `lib/photos.ts`: real product photos on the graphics cards and
-  motherboards. Until a part has a photo it shows the MoboMV look
+- `app/admin/photos`, `lib/photos.ts`: real product photos on every kind of part.
+  Until a part has a photo it shows the MoboMV look. `lib/pc3d/wear.ts` decides where each photo goes
 - `app/admin/partners`, `lib/logos.ts`: the moving "Partners" and "Trusted by" logos on the
   homepage. The speed is `SPEED` in `components/LogoStream.tsx`
 - `app/shop`, `lib/shop.ts`: the shop

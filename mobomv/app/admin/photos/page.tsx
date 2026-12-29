@@ -12,7 +12,7 @@ import type { PartPhoto } from "@/lib/pc3d/photo";
 import { useParts } from "@/lib/partsStore";
 import { getPhoto, photoList, removePhoto, savePhoto, type PhotoCat } from "@/lib/photos";
 
-const KINDS: PhotoCat[] = ["gpu", "board"];
+const KINDS = Object.keys(CATS) as PhotoCat[];
 
 export default function PhotosAdmin() {
   const { state } = useParts(), loaded = state !== "loading";
@@ -37,7 +37,7 @@ export default function PhotosAdmin() {
   useEffect(() => {
     if (!loaded) return;
     const [c, i] = (new URLSearchParams(window.location.search).get("part") ?? "").split(":"), kind = KINDS.find((k) => k === c);
-    if (kind && CATS[kind].o.some((o) => o.id === i)) { setCat(kind); setId(i); }
+    if (kind && i !== "none" && CATS[kind].o.some((o) => o.id === i)) { setCat(kind); setId(i); }
   }, [loaded]);
   useEffect(() => {
     if (!allowed || !loaded) return;
@@ -69,10 +69,10 @@ export default function PhotosAdmin() {
           {allowed && loaded && (
             <>
               <p>Is the part not in the list? <Link href="/admin/parts">Add it in Parts</Link> first.</p>
-              <p>Put the real product photo on a graphics card or motherboard in the 3D PC. Parts without a photo keep the MoboMV look.</p>
+              <p>Put the real product photo on any part in the 3D PC. Parts without a photo keep the MoboMV look.</p>
               <label>Part
                 <select value={`${cat}:${id}`} onChange={(e) => choose(e.target.value)}>
-                  {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{o.hidden ? " (off the list)" : ""}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
+                  {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.filter((o) => o.id !== "none").map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{o.hidden ? " (off the list)" : ""}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
                 </select>
               </label>
               {status && <p role="status">{status}</p>}

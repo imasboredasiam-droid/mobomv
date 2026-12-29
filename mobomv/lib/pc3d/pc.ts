@@ -1,4 +1,4 @@
-import { check, get, type Sel } from "../parts.ts";
+import { check, get, type Cat, type Sel } from "../parts.ts";
 import { makeBoard, makeCables, makeMemory, type CableRun } from "./board";
 import { makeCase, makePower } from "./case";
 import { makeAir, makeLiquid } from "./cooling";
@@ -7,12 +7,13 @@ import { cardPlug, makeCard } from "./gpu";
 import type { Piece, V3 } from "./kit";
 import { boardShape, layout } from "./layout.ts";
 import { makePhotoBoard, makePhotoCard, photoCardHeight, type PartPhoto } from "./photo";
+import { makeCoolerFoot, makePhotoMemory, makePlate, placeFor } from "./wear";
 
 // Turns the picked parts into a list of 3D pieces. A piece is only built again when its key changes.
 export type Job = { key: string; make: () => Piece; at?: V3 };
 
-/** Real product photos for the picked graphics card and motherboard, if they have one. */
-export type Photos = { gpu?: PartPhoto | null; board?: PartPhoto | null };
+/** Real product photos for the picked parts, if they have one. */
+export type Photos = Partial<Record<Cat, PartPhoto | null>>;
 
 const ids = new WeakMap<PartPhoto, number>(); let nextId = 1;
 const photoId = (p?: PartPhoto | null) => { if (!p) return 0; if (!ids.has(p)) ids.set(p, nextId++); return ids.get(p)!; };
@@ -24,7 +25,13 @@ export function pcJobs(sel: Sel, photos: Photos = {}, withCard = true): Job[] {
   const cpu = get(sel, "cpu"), board = get(sel, "board"), ram = get(sel, "ram"), gpu = get(sel, "gpu"), cooler = get(sel, "cooler"), psu = get(sel, "psu"), ssd = get(sel, "ssd");
   const b = boardShape(l.ff, spots), [bx, by, bz] = l.board;
 
-  const power = { w: psu.w!, sfx: psu.ff === "SFX", bad: bad.psu }, box = { l, white: sel.color === "white", bad: bad.case, psu: power };
+  // a photo on a flat side of a part
+  const wear = (c: Cat) => {
+    const photo = photos[c], part = get(sel, c), place = photo && placeFor(c, part, photo, l, spots); if (!photo || !place) return null;
+    add(`${c}Photo`, [place, photoId(photo), bad[c]], () => makePlate({ ...place, photo, bad: bad[c] }));
+    return place;
+  };
+  const power = { w: psu.w!, sfx: psu.ff === "SFX", bad: bad.psu, photo: !!wear("psu") }, box = { l, white: sel.color === "white", bad: bad.case, psu: power };
   add("case", [l.x0, l.y0, l.kind, l.ff, l.fans.side.length, l.rad.side, box.white, box.bad, power], () => makeCase(box));
   const all = [...l.fans.side, ...l.fans.rear, ...l.fans.floor, ...l.fans.front];
   add("fans", all, () => makeFans(all));
@@ -34,10 +41,14 @@ export function pcJobs(sel: Sel, photos: Photos = {}, withCard = true): Job[] {
   if (boardPhoto) add("boardPhoto", [l.ff, photoId(boardPhoto), main.bad], () => makePhotoBoard({ ff: l.ff, photo: boardPhoto, bad: main.bad }), l.board);
   else add("board", main, () => makeBoard(main), l.board);
   const memory = { ff: l.ff, lights: ram.lights !== false, spots, bad: bad.ram };
-  add("ram", memory, () => makeMemory(memory), l.board);
+  const ramPhoto = photos.ram;
+  if (ramPhoto) add("ramPhoto", [memory, photoId(ramPhoto)], () => makePhotoMemory({ ...memory, photo: ramPhoto }), l.board);
+  else add("ram", memory, () => makeMemory(memory), l.board);
+  wear("ssd"); wear("case"); if (!cooled) wear("cpu"); // a cooler hides the processor
 
   const top: V3 = [l.cpu[0], l.cpu[1], l.cpu[2]];
-  if (cooler.rad) { const o = { size: cooler.rad, cpu: top, ...l.rad, bad: bad.cooler }; add("liquid", o, () => makeLiquid(o)); }
+  if (cooler.rad) { const o = { size: cooler.rad, cpu: top, ...l.rad, bad: bad.cooler }; add("liquid", o, () => makeLiquid(o)); wear("cooler"); }
+  else if (cooler.tall && photos.cooler) { const p = wear("cooler"); if (p) { const o = { cpu: top, high: p.at[2] - top[2], bad: bad.cooler }; add("foot", o, () => makeCoolerFoot(o)); } }
   else if (cooler.tall) { const o = { tall: cooler.tall, cpu: top, bad: bad.cooler }; add("air", o, () => makeAir(o)); }
 
   const card = { len: gpu.len!, slots: gpu.sl!, fans: gpu.fans ?? 3, stand: l.stand, bad: bad.gpu };

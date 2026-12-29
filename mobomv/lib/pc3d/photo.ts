@@ -9,8 +9,8 @@ import { lit } from "./light";
 export type PartPhoto = {
   img: string;                        // the straightened photo (JPEG, saved as text)
   ratio: number;                      // width / height of the photo
-  outline?: number[];                 // graphics card: its edge as x,y,x,y... from 0 to 1, from the top left
-  fans?: number[];                    // graphics card: x,y,size of each fan, as parts of the photo's width (y too)
+  outline?: number[];                 // its edge as x,y,x,y... from 0 to 1, from the top left
+  fans?: number[];                    // graphics card and cooler: x,y,size of each fan, as parts of the photo's width (y too)
   spots?: Record<string, number[]>;   // motherboard: raised areas as left,top,right,bottom from 0 to 1
   tones?: Record<string, string>;     // colours for the sides
 };
@@ -30,13 +30,13 @@ export function firstSpots(ff: string): Record<string, number[]> {
   return out;
 }
 
-function photoSkin(img: string, bad?: boolean) {
+export function photoSkin(img: string, bad?: boolean) {
   const tex = new THREE.TextureLoader().load(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const mat = lit(new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: bad ? FLAG : "#ffffff", emissiveIntensity: bad ? 0.8 : 0.34, color: bad ? "#d8a520" : "#a6a6a6", roughness: 0.6, metalness: 0 }));
   return { mat, dispose() { tex.dispose(); mat.dispose(); } };
 }
 /** Flat shape cut out of the photo. w and h are the size of the whole photo in mm, with its top left at x = 0, y = 0. */
-function cutPhoto(geo: THREE.BufferGeometry, w: number, h: number) {
+export function cutPhoto(geo: THREE.BufferGeometry, w: number, h: number) {
   const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / w; uv[i * 2 + 1] = 1 + p.getY(i) / h; }
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));

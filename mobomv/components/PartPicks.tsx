@@ -1,5 +1,5 @@
 "use client";
-import { CASE_COLORS, CATS, mvr, onSale, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, onSale, partPrice, type Cat, type Sel } from "@/lib/parts";
 
 /** One dropdown for every part, and the case colour. */
 export default function PartPicks({ sel, onPick, prices = true }: { sel: Sel; prices?: boolean; onPick: (key: Cat | "color", id: string) => void }) {
@@ -8,7 +8,7 @@ export default function PartPicks({ sel, onPick, prices = true }: { sel: Sel; pr
       {(Object.keys(CATS) as Cat[]).map((c) => (
         <label key={c}>{CATS[c].t}
           <select value={sel[c]} onChange={(e) => onPick(c, e.target.value)}>
-            {onSale(c, sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n}{prices && `, ${mvr(o.p)}`}</option>)}
+            {onSale(c, sel[c]).map((o) => <option key={o.id} value={o.id}>{o.n}{prices && `, ${partPrice(o.n, o.p)}`}</option>)}
           </select>
         </label>
       ))}

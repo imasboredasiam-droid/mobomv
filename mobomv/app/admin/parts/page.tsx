@@ -8,7 +8,7 @@ import ChipLoader from "@/components/ChipLoader";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { CATS, mvr, startSel, type Cat, type Part } from "@/lib/parts";
+import { CATS, partPrice, startSel, type Cat, type Part } from "@/lib/parts";
 import { autoLine, emptyForm, FIELDS, isBuiltIn, toForm, toPart, type Field, type Form } from "@/lib/partForm";
 import { isChanged, resetPart, savePart, useParts } from "@/lib/partsStore";
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false, loading: () => <ChipLoader /> });
@@ -57,7 +57,7 @@ export default function PartsAdmin() {
   }, []);
 
   const parts = CATS[cat].o.filter((o) => o.id !== "none"), live = parts.filter((o) => !o.hidden), off = parts.filter((o) => o.hidden);
-  const old = parts.find((o) => o.id === editing), photoKind = cat === "gpu" || cat === "board", now = toPart(cat, "new", { ...form, n: "x", p: "1", s: "" }).part;
+  const old = parts.find((o) => o.id === editing), now = toPart(cat, "new", { ...form, n: "x", p: "1", s: "" }).part;
 
   function open(c: Cat, part?: Part) {
     setCat(c); setEditing(part?.id ?? null); setForm(part ? toForm(c, part) : emptyForm(c)); setPreview(null); setStatus({ text: "" });
@@ -75,7 +75,7 @@ export default function PartsAdmin() {
     if (!made.part) return setStatus({ text: made.error, bad: true });
     if (parts.some((o) => o.id !== id && o.n.toLowerCase() === made.part.n.toLowerCase())) return setStatus({ text: "There is already a part with this name. Edit that one instead.", bad: true });
     const part = old?.hidden ? { ...made.part, hidden: true } : made.part;
-    if (await run(() => savePart(cat, part), `${part.n} ${editing ? "is saved." : "is now in the builder."}`, photoKind ? `${cat}:${id}` : undefined)) { setEditing(null); setForm({ ...emptyForm(cat), shop: editing ? "" : (form.shop ?? "") }); setPreview(id); } // the next part is often from the same shop
+    if (await run(() => savePart(cat, part), `${part.n} ${editing ? "is saved." : "is now in the builder."}`, `${cat}:${id}`)) { setEditing(null); setForm({ ...emptyForm(cat), shop: editing ? "" : (form.shop ?? "") }); setPreview(id); } // the next part is often from the same shop
   }
   function takeOff(part: Part) {
     if (live.length < 2) return setStatus({ text: `The builder needs at least one part here. Add another ${CATS[cat].t.toLowerCase()} first.`, bad: true });
@@ -87,10 +87,10 @@ export default function PartsAdmin() {
   const row = (part: Part) => (
     <li key={part.id} className="part-row">
       <span><b>{part.n}</b><small>{part.s}{part.shop && ` · From ${part.shop}`}</small></span>
-      <b className="mono">{mvr(part.p)}</b>
+      <b className="mono">{partPrice(part.n, part.p)}</b>
       <div className="row-actions">
         <button type="button" className="btn" disabled={busy} onClick={() => open(cat, part)}>Edit</button>
-        {photoKind && <Link className="btn" href={`/admin/photos?part=${cat}:${part.id}`}>Photo</Link>}
+        <Link className="btn" href={`/admin/photos?part=${cat}:${part.id}`}>Photo</Link>
         <button type="button" className="btn" disabled={busy} aria-pressed={preview === part.id} onClick={() => setPreview(preview === part.id ? null : part.id)}>3D</button>
         {part.hidden ? <button type="button" className="btn" disabled={busy} onClick={() => run(() => savePart(cat, { ...part, hidden: undefined }), `${part.n} is back on the list.`)}>Put back</button>
           : <button type="button" className="btn" disabled={busy} onClick={() => takeOff(part)}>Remove</button>}
@@ -122,7 +122,7 @@ export default function PartsAdmin() {
                 <h2>{old ? `Edit ${old.n}` : `Add: ${CATS[cat].t.toLowerCase()}`}</h2>
                 <div className="pick-grid">
                   <label>Name<input maxLength={60} value={form.n} onChange={(e) => setForm({ ...form, n: e.target.value })} placeholder="Brand and model" /></label>
-                  <label>Price (MVR)<input inputMode="numeric" value={form.p} onChange={(e) => setForm({ ...form, p: e.target.value })} /></label>
+                  <label>Price (MVR)<input inputMode="numeric" value={form.p} onChange={(e) => setForm({ ...form, p: e.target.value })} /><small className="field-help">Type 0 if it comes with another part. People then see &quot;Included&quot;.</small></label>
                   <label>Shop it comes from (optional)
                     <input maxLength={40} list="list-shops" value={form.shop ?? ""} onChange={(e) => setForm({ ...form, shop: e.target.value })} placeholder="Customers see this" />
                     <datalist id="list-shops">{shops.map((s) => <option key={s} value={s} />)}</datalist>

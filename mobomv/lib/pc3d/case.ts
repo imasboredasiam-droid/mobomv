@@ -18,7 +18,7 @@ const slot = (kit: Kit, x0: number, y0: number, x1: number, y1: number, z: numbe
   kit.label(x1 - x0, y1 - y0, (g, W, H) => { const c = Math.min(W, H) * 0.36; g.beginPath(); g.moveTo(c, 0); g.lineTo(W - c, 0); g.lineTo(W, c); g.lineTo(W, H - c); g.lineTo(W - c, H); g.lineTo(c, H); g.lineTo(0, H - c); g.lineTo(0, c); g.closePath(); g.fillStyle = "#0b0b0c"; g.fill(); g.strokeStyle = rim; g.lineWidth = Math.min(W, H) * 0.09; g.stroke(); }, [(x0 + x1) / 2, (y0 + y1) / 2, z]);
 };
 
-export type CaseOptions = { l: Layout; white?: boolean; bad?: boolean; psu: { w: number; sfx: boolean; bad?: boolean } };
+export type CaseOptions = { l: Layout; white?: boolean; bad?: boolean; psu: { w: number; sfx: boolean; bad?: boolean; photo?: boolean } }; // photo: its photo is shown in the window, instead of the words
 
 export function makeCase({ l, white, bad, psu }: CaseOptions): Piece {
   const kit = new Kit(), dim = white ? 0.4 : 1, { x0, x1, y0, y1, lid, floor, tray, glass, back } = l, W = glass - back, D = x1 - x0, mz = (glass + back) / 2, my = (floor + lid) / 2;
@@ -78,7 +78,7 @@ export function makeCase({ l, white, bad, psu }: CaseOptions): Piece {
     const s = l.shroud; // cover over the power supply, with a window
     kit.span("satin", deep, [x0 + 3, floor, tray], [x1 - 22, s, glass - 5], 1.2);
     kit.span("satin", rim, [x0 + 22, floor + 20, glass - 5.4], [x0 + 196, s - 16, glass - 4.7], 0.3); kit.span("matte", "#101012", [x0 + 24, floor + 22, glass - 5], [x0 + 194, s - 18, glass - 4.4], 0.2);
-    kit.text("MOBOMV", 12, WHITE, [x0 + 36, (floor + s) / 2 + 1, glass - 4], undefined, 0.08, "left"); kit.text(`${psu.w} W`, 9, "#f0404a", [x0 + 182, (floor + s) / 2 + 1, glass - 4], undefined, 0.06, "right");
+    if (!psu.photo) kit.text("MOBOMV", 12, WHITE, [x0 + 36, (floor + s) / 2 + 1, glass - 4], undefined, 0.08, "left").text(`${psu.w} W`, 9, "#f0404a", [x0 + 182, (floor + s) / 2 + 1, glass - 4], undefined, 0.06, "right");
     kit.shadow(D - 60, 80, 30, 0.5 * dim, [(x0 + x1) / 2, s + 0.2, tray + 46], up);
     // front: upright wooden bars with air gaps
     kit.span("matte", "#0d0d0e", [x1 - 20, floor, back + 3.4], [x1 - 9, lid, glass - 0.4], 0.3);

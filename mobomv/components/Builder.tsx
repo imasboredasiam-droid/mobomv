@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
 import { getPrebuilt } from "@/lib/prebuilts";
 import { getRankedOne } from "@/lib/rankings";
-import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, onSale, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, onSale, partPrice, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { useParts } from "@/lib/partsStore";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
@@ -148,7 +148,7 @@ export default function Builder() {
                   <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
                     <i className="dot" aria-hidden="true" />
                     <span className="opt-text"><b>{o.n}</b><small>{o.s}</small>{o.shop && <small className="from-shop">From {o.shop}</small>}</span>
-                    <em>{mvr(o.p)}</em>
+                    <em>{partPrice(o.n, o.p)}</em>
                   </button>
                 );
               })}

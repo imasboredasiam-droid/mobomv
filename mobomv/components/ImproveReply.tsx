@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CATS, mvr, toSel } from "@/lib/parts";
+import { CATS, mvr, partPrice, toSel } from "@/lib/parts";
 import { wantUpgrades, type Improve } from "@/lib/improve";
 import BeforeAfter from "./BeforeAfter";
 
@@ -37,7 +37,7 @@ export default function ImproveReply({ pc, onChange, preview = false }: { pc: Im
         <>
           <ul className="upgrades">
             {items.map((i) => (
-              <li key={i.cat}><span><small>{CATS[i.cat]?.t}</small><b>{i.name}</b>{i.shop && <span className="from-shop">From {i.shop}</span>}</span><b className="mono">{mvr(i.price)}</b></li>
+              <li key={i.cat}><span><small>{CATS[i.cat]?.t}</small><b>{i.name}</b>{i.shop && <span className="from-shop">From {i.shop}</span>}</span><b className="mono">{partPrice(i.name, i.price)}</b></li>
             ))}
             <li className="sum"><b>All upgrades</b><b className="mono">{mvr(sum)}</b></li>
           </ul>

@@ -1,13 +1,14 @@
 "use client";
 import { deleteField, doc, getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { db } from "@/lib/firebase";
-import type { Sel } from "@/lib/parts";
+import { CATS, type Cat, type Sel } from "@/lib/parts";
 import type { Photos } from "@/lib/pc3d/pc";
 import type { PartPhoto } from "@/lib/pc3d/photo";
 
 // Real product photos for the 3D parts. You add them in Admin > Part photos.
-export type PhotoCat = "gpu" | "board";
+export type PhotoCat = Cat; // every part can have one
+const ALL = Object.keys(CATS) as Cat[];
 const nameOf = (cat: PhotoCat, id: string) => `${cat}-${id}`;
 const LIST = "list"; // a small record with the names of the parts that have a photo
 const seen = new Map<string, Promise<PartPhoto | null>>(); // each photo is loaded once per visit
@@ -44,15 +45,16 @@ export async function removePhoto(cat: PhotoCat, id: string) {
   seen.delete(key); list = null;
 }
 
-/** The photos for the picked graphics card and motherboard. */
+/** The photos for the picked parts. */
 export function usePhotos(sel: Sel, off = false): Photos {
-  const { gpu, board } = sel, [got, setGot] = useState<{ gpu: [string, PartPhoto | null]; board: [string, PartPhoto | null] } | null>(null);
+  const [got, setGot] = useState<Partial<Record<Cat, [string, PartPhoto | null]>>>({}), ids = ALL.map((c) => sel[c]).join(" ");
   useEffect(() => {
     if (off) return;
     let open = true;
-    Promise.all([getPhoto("gpu", gpu), getPhoto("board", board)]).then(([g, b]) => { if (open) setGot({ gpu: [gpu, g], board: [board, b] }); });
+    const picked = ids.split(" ");
+    Promise.all(ALL.map(async (c, i) => [c, [picked[i], await getPhoto(c, picked[i])]] as const)).then((all) => { if (open) setGot(Object.fromEntries(all)); });
     return () => { open = false; };
-  }, [gpu, board, off]);
-  const same = <T,>(p: [string, T] | undefined, id: string) => (p && p[0] === id ? p[1] : null);
-  return { gpu: same(got?.gpu, gpu), board: same(got?.board, board) };
+  }, [ids, off]);
+  // while new photos load, a part never wears the photo of the part before it
+  return useMemo(() => { const picked = ids.split(" "); return Object.fromEntries(ALL.map((c, i) => [c, got[c]?.[0] === picked[i] ? got[c]![1] : null])); }, [got, ids]);
 }

@@ -35,7 +35,7 @@ export const FIELDS: Record<Cat, Field[]> = {
     { key: "len", label: "Length", kind: "number", min: 120, max: 450, unit: "mm" },
     { key: "sl", label: "Thickness", kind: "number", min: 1, max: 4.5, unit: "slots", help: "For example 2 or 2.5." },
     { key: "w", label: "Power", kind: "number", min: 20, max: 800, unit: "watts" },
-    { key: "minPsu", label: "Power supply the maker recommends", kind: "number", min: 200, max: 2000, unit: "watts" },
+    { key: "minPsu", label: "Power supply the maker recommends", kind: "number", min: 200, max: 2000, unit: "watts", optional: true, help: "Leave empty if you don't know it. The site works it out from the watts." },
     { key: "fans", label: "Fans on the front", kind: "choice", options: [["1", "1"], ["2", "2"], ["3", "3"]] },
   ],
   ssd: [],
@@ -96,7 +96,7 @@ export function toPart(c: Cat, id: string, f: Form): { part: Part; error?: undef
   const n = (f.n ?? "").trim(), p = Number((f.p ?? "").replace(/[,\s]/g, "")), out: Record<string, unknown> = {};
   if (!n) return { error: "Type the name of the part." };
   if (n.length > 60) return { error: "The name is too long. Use 60 letters or less." };
-  if (!(f.p ?? "").trim() || !Number.isFinite(p) || p < 1 || p > 1000000) return { error: "Type the price in MVR as a number." };
+  if (!(f.p ?? "").trim() || !Number.isFinite(p) || p < 0 || p > 1000000) return { error: "Type the price in MVR as a number. Type 0 if it comes with another part." };
   for (const x of FIELDS[c]) {
     if (x.when && !x.when(f)) continue;
     const v = (f[x.key] ?? "").trim();

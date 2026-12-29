@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
 import { getAllBuilds, getAllOrders, saveOrder, STATUSES, type CustomerBuild, type Order, type Supply } from "@/lib/orders";
 import { useParts } from "@/lib/partsStore";
-import { CATS, mvr, type Cat } from "@/lib/parts";
+import { CATS, mvr, partPrice, type Cat } from "@/lib/parts";
 
 const blank: Supply = { shop: "", price: null, delivery: "" };
 
@@ -38,8 +38,8 @@ function OrderEditor({ order }: { order: Order }) {
         const s = supply[item.cat] ?? blank;
         return (
           <fieldset key={item.cat} style={{ marginBottom: 10 }}>
-            <legend>{CATS[item.cat]?.t}: {item.name} ({mvr(item.price)}){item.shop && `, from ${item.shop}`}</legend>
-            {listed !== item.price && <p>Check this price. Current list price: {listed ? mvr(listed) : "not listed"}</p>}
+            <legend>{CATS[item.cat]?.t}: {item.name} ({partPrice(item.name, item.price)}){item.shop && `, from ${item.shop}`}</legend>
+            {listed !== item.price && <p>Check this price. Current list price: {listed === undefined ? "not listed" : partPrice(item.name, listed)}</p>}
             <label>Bought from<input value={s.shop} placeholder={item.shop} maxLength={60} onChange={(e) => set(item.cat, { shop: e.target.value })} /></label>
             <label>Price (MVR)<input type="number" min={0} value={s.price ?? ""} onChange={(e) => set(item.cat, { price: e.target.value === "" ? null : Number(e.target.value) })} /></label>
             <label>Delivery date<input type="date" value={s.delivery} onChange={(e) => set(item.cat, { delivery: e.target.value })} /></label>

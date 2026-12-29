@@ -127,10 +127,10 @@ function View({ sel, spin = true, page = false, card = true, photos, onReady }: 
     return () => eye.disconnect();
   }, []);
 
-  const saved = usePhotos(sel, !!photos), use = photos ?? saved, { gpu, board } = use;
+  const saved = usePhotos(sel, !!photos), use = photos ?? saved;
   const { version } = useParts(); // the sizes of a part can change in Admin > Parts
   // eslint-disable-next-line react-hooks/exhaustive-deps -- version stands for the parts list
-  const jobs = useMemo(() => pcJobs(sel, { gpu, board }, card), [sel, gpu, board, card, version]);
+  const jobs = useMemo(() => pcJobs(sel, use, card), [sel, use, card, version]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const { x1, y1, glass } = useMemo(() => layout(sel), [sel, version]);
   const turning = spin && !calm && slow < 2;

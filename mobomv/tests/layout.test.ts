@@ -45,5 +45,5 @@ test("a board photo moves the cooler and the memory", () => {
   assert.deepEqual(boardShape("ATX").socket, [108, 85.5]);
 });
 test("part ids in the photo records are safe names", () => {
-  for (const c of ["gpu", "board"] as Cat[]) for (const p of CATS[c].o) assert.match(`${c}-${p.id}`, /^[a-z]+-[a-z0-9]+$/i);
+  for (const c of Object.keys(CATS) as Cat[]) for (const p of CATS[c].o) assert.match(`${c}-${p.id}`, /^[a-z]+-[a-z0-9]+$/i);
 });

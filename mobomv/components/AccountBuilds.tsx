@@ -6,7 +6,7 @@ import Link from "next/link";
 import ReviewOrder from "./ReviewOrder";
 import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib/builds";
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
-import { CATS, get, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, get, mvr, partPrice, toSel, total, type Cat, type Sel } from "@/lib/parts";
 
 import { useParts } from "@/lib/partsStore";
 import ChipLoader from "./ChipLoader";
@@ -64,7 +64,7 @@ export default function AccountBuilds({ section }: { section: "saved" | "sent" }
             return (
               <Row key={build.id} open={openId === build.id} onToggle={() => toggle(build.id)} title={build.name} sub={mvr(total(sel))}>
                 <View3D sel={sel} />
-                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{mvr(get(sel, c).p)}</b></p>)}
+                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{partPrice(get(sel, c).n, get(sel, c).p)}</b></p>)}
                 <div className="acc-actions">
                   <Link className="btn" href={`/builder?build=${build.id}`}>Edit</Link>
                   <button type="button" className="btn" onClick={() => {
@@ -101,7 +101,7 @@ export default function AccountBuilds({ section }: { section: "saved" | "sent" }
                   return (
                     <p className="acc-part" key={item.cat}>
                       <span><small>{CATS[item.cat]?.t}</small>{item.name}<small>Shop: {s?.shop || item.shop || "not chosen yet"} · Delivery: {s?.delivery || "to be confirmed"}</small></span>
-                      <b>{mvr(s?.price ?? item.price)}{s?.price == null && <small>estimate</small>}</b>
+                      <b>{partPrice(item.name, s?.price ?? item.price)}{s?.price == null && item.price > 0 && <small>estimate</small>}</b>
                     </p>
                   );
                 })}

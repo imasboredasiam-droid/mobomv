@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { CATS, DEFAULT_SEL, check, get, onSale, startSel, total, type Cat, type Part, type Sel } from "../lib/parts.ts";
+import { CATS, DEFAULT_SEL, check, get, onSale, partPrice, powerNeed, startSel, total, type Cat, type Part, type Sel } from "../lib/parts.ts";
 import { applyParts, emptyForm, FIELDS, readPart, toForm, toPart } from "../lib/partForm.ts";
 import { layout } from "../lib/pc3d/layout.ts";
 
@@ -43,6 +43,19 @@ test("parts off the list can't be picked or sent, but old builds still show them
 test("a part that can't be found is never sold as another part", () => {
   const sel = { ...DEFAULT_SEL, gpu: "gone" };
   assert.equal(get(sel, "gpu").p, 0); assert.equal(get(sel, "gpu").n, "Part not found"); assert.equal(check(sel).problems, 1);
+});
+test("a part can cost 0, and is then shown as included", () => {
+  const free = make("cooler", { n: "AMD Wraith Stealth", p: "0", kind: "air", tall: "54" });
+  assert.equal(free.p, 0); assert.deepEqual(readPart("cooler-pnew1", free)!.part, free);
+  assert.equal(partPrice(free.n, free.p), "Included"); assert.equal(partPrice("No cooler", 0), "MVR 0"); assert.equal(partPrice("Part not found", 0), "MVR 0"); assert.equal(partPrice("x", 2900), "MVR 2,900");
+  assert.ok(toPart("cooler", "x1", { ...emptyForm("cooler"), n: "Test", p: "-5" }).error);
+});
+test("the power supply the card maker recommends can be left empty", () => {
+  const card = { n: "Colorful RTX 4060", len: "249", sl: "2", w: "115", fans: "2" }, empty = make("gpu", { ...card, minPsu: "" }), sel: Sel = { ...DEFAULT_SEL, gpu: "pnew1" };
+  assert.ok(!("minPsu" in empty)); assert.deepEqual(readPart("gpu-pnew1", empty)!.part, empty);
+  applyParts({ "gpu-pnew1": empty }); assert.equal(powerNeed(sel), 500); assert.equal(check(sel).problems, 0);
+  applyParts({ "gpu-pnew1": make("gpu", { ...card, minPsu: "750" }) }); assert.equal(powerNeed(sel), 750);
+  assert.ok(toPart("gpu", "x1", { ...emptyForm("gpu"), p: "100", ...card, minPsu: "50" }).error);
 });
 test("wrong answers and broken records are refused", () => {
   const bad = (c: Cat, f: Record<string, string>) => assert.ok(toPart(c, "x1", { ...emptyForm(c), n: "Test", p: "100", ...f }).error, JSON.stringify(f));

@@ -4,7 +4,7 @@ export type Part = {
   sock?: string; w?: number; ram?: string; ff?: string; type?: string;
   shop?: string;                      // the shop this part comes from, shown to customers
   k?: number; len?: number; sl?: number; max?: number; h?: number; ffs?: string[];
-  minPsu?: number;                    // graphics card: power supply the maker recommends
+  minPsu?: number;                    // graphics card: power supply the maker recommends (left out if not known)
   tall?: number; rad?: number;        // cooler: height in mm (air) or radiator size (liquid)
   slots?: number; coolMax?: number;   // case: graphics card thickness, air cooler height
   psus?: string[];                    // case: power supply sizes it takes
@@ -75,9 +75,10 @@ export const DEFAULT_SEL: Sel = { cpu: "9950x", cooler: "aio360", board: "x870e"
 export const toSel = (saved?: Record<string, string>): Sel =>
   ({ ...DEFAULT_SEL, cooler: "none", ssd: "none", color: "black", ...saved }) as Sel;
 
+const NOT_FOUND = "Part not found";
 const find = (sel: Sel, c: Cat) => CATS[c].o.find((o) => o.id === sel[c]);
 /** The picked part. A part that can't be found is drawn like the first one, but never sold under that name or price. */
-export const get = (sel: Sel, c: Cat): Part => find(sel, c) ?? { ...CATS[c].o[0], n: "Part not found", s: "Pick another one", p: 0 };
+export const get = (sel: Sel, c: Cat): Part => find(sel, c) ?? { ...CATS[c].o[0], n: NOT_FOUND, s: "Pick another one", p: 0 };
 
 /** Parts people can pick. A part that was taken off the list stays visible in a build that already has it. */
 export const onSale = (c: Cat, picked?: string) => CATS[c].o.filter((o) => !o.hidden || o.id === picked);
@@ -125,10 +126,13 @@ export function check(sel: Sel) {
 // Rough power draw: processor + graphics card + 100W for everything else.
 export const powerDraw = (sel: Sel) => get(sel, "cpu").w! + get(sel, "gpu").w! + 100;
 // Power supply to recommend: 20% spare, rounded up to 50W, never below the card maker's advice.
-export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu!, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
+export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu ?? 0, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
 
 export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, 0);
 export const mvr = (n: number) => "MVR " + n.toLocaleString("en-US");
+const nothing = new Set([NOT_FOUND, ...Object.values(CATS).flatMap((x) => x.o.filter((o) => o.id === "none").map((o) => o.n))]);
+/** The price of one part. A real part that costs 0 comes with another part, so it says "Included". */
+export const partPrice = (name: string, price: number) => (price === 0 && !nothing.has(name) ? "Included" : mvr(price));
 
 /** The parts that change between two PCs, for the Improve my PC reply. "None" parts are left out: there is nothing to buy. */
 export const upgrades = (now: Sel, after: Sel) =>
