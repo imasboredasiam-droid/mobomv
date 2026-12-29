@@ -58,12 +58,13 @@ function hubLabel() {
 }
 
 type Part = { geo: THREE.BufferGeometry; mat: THREE.Material; spins?: boolean; soft?: boolean };
-let caseFan: Part[] | null = null;
+const caseFan: Record<string, Part[]> = {};
 const cardFans = new Map<number, Part[]>();
 
-// The 120 mm fan used all around the case: white blades, black frame, red ring.
-function caseFanParts(): Part[] {
-  if (caseFan) return caseFan;
+// The 120 mm fan used all around the case: white blades, black frame, red ring. Or black blades with a light ring, like most fans that come with a case.
+function caseFanParts(look = "mobo"): Part[] {
+  if (caseFan[look]) return caseFan[look];
+  const black = look === "black";
   const body: THREE.BufferGeometry[] = [], metal: THREE.BufferGeometry[] = [], frame = "#212123";
   const plate = roundRect(119, 119, 7, 2);
   body.push(paint(slab(plate, 4, 0.7, [[0, 0, 56]], 40).translate(0, 0, -4), frame), paint(slab(plate, 4, 0, [[0, 0, 56]], 26).translate(0, 0, -25), frame));
@@ -75,17 +76,16 @@ function caseFanParts(): Part[] {
   }
   for (let i = 0; i < 4; i++) body.push(paint(chamferBox(38, 5, 3, 0).translate(37, 0, -22.5).rotateZ(0.5 + (i * Math.PI) / 2), "#1a1a1c"));
   body.push(paint(rod(21, 3, 18).translate(0, 0, -22.5), "#1a1a1c"));
-  const ring = [paint(new THREE.RingGeometry(55.4, 57.9, 60).translate(0, 0, 0.12), RED), paint(new THREE.CylinderGeometry(55.5, 55.5, 2.2, 60, 1, true).rotateX(Math.PI / 2).translate(0, 0, -1), "#b3040f")];
-  const white = new THREE.Color("#d9d9db"), dim = new THREE.Color("#8d8d92"), pink = new THREE.Color("#f0b9bb");
-  const blades = bladeShape({ count: 11, r0: 18, r1: 54.2, front: -3, back: -16, sweep: 0.72, cover: 0.99,
+  const ring = [paint(new THREE.RingGeometry(black ? 50.5 : 55.4, 57.9, 60).translate(0, 0, 0.12), black ? "#dfe3ea" : RED), paint(new THREE.CylinderGeometry(55.5, 55.5, 2.2, 60, 1, true).rotateX(Math.PI / 2).translate(0, 0, -1), black ? "#c9ced8" : "#b3040f")];
+  const white = new THREE.Color(black ? "#3a3a3e" : "#d9d9db"), dim = new THREE.Color(black ? "#111113" : "#8d8d92"), pink = new THREE.Color(black ? "#4b4c52" : "#f0b9bb");
+  const blades = bladeShape({ count: black ? 9 : 11, r0: 18, r1: black ? 50 : 54.2, front: -3, back: -16, sweep: 0.72, cover: 0.99,
     shade: (t, s, c) => { c.copy(dim).lerp(white, Math.min(1, 0.25 + t * 1.5) * Math.min(1, 0.45 + s * 1.2)).lerp(pink, Math.max(0, t - 0.55) * 0.9 * (1 - s)); } });
   const hub = new THREE.LatheGeometry([[20, -17], [20, -3.2], [18.2, -1.6], [0.01, -1.6]].map(([x, y]) => new THREE.Vector2(x, y)), 28).rotateX(Math.PI / 2);
-  caseFan = [
+  return (caseFan[look] = [
     { geo: mergeGeometries(body)!, mat: MATS.satin }, { geo: mergeGeometries(metal)!, mat: MATS.metal }, { geo: mergeGeometries(ring)!, mat: MATS.glow, soft: true },
-    { geo: blades.main, mat: bladeMat, spins: true }, { geo: paint(hub, "#202022"), mat: MATS.satin, spins: true },
-    { geo: new THREE.PlaneGeometry(33, 33).translate(0, 0, -1.45), mat: hubLabel(), spins: true, soft: true },
-  ];
-  return caseFan;
+    { geo: blades.main, mat: black ? greyMat : bladeMat, spins: true }, { geo: paint(hub, "#202022"), mat: MATS.satin, spins: true },
+    ...(black ? [] : [{ geo: new THREE.PlaneGeometry(33, 33).translate(0, 0, -1.45), mat: hubLabel(), spins: true, soft: true }]),
+  ]);
 }
 
 // The darker fans on the graphics card. r is the size of the hole they sit in.
@@ -107,9 +107,9 @@ function cardFanParts(r: number): Part[] {
 
 export type FanSpot = { at: V3; turn?: V3 };
 /** Many fans drawn together in a few steps. */
-export function makeFans(spots: FanSpot[], bad = false, cardHole = 0): Piece {
+export function makeFans(spots: FanSpot[], bad = false, cardHole = 0, look?: string): Piece {
   const group = new THREE.Group(), n = spots.length, base = spots.map((s) => matrix(s.at, s.turn)), meshes: THREE.InstancedMesh[] = [];
-  const parts = cardHole ? cardFanParts(cardHole) : caseFanParts();
+  const parts = cardHole ? cardFanParts(cardHole) : caseFanParts(look);
   const still = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), moving = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16);
   base.forEach((m, i) => m.toArray(still.array as Float32Array, i * 16));
   let angle = 0.4;

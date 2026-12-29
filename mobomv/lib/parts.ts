@@ -10,6 +10,10 @@ export type Part = {
   psus?: string[];                    // case: power supply sizes it takes
   rads?: Record<number, number>;      // case: radiator size -> longest card with it fitted
   look?: "show" | "tower" | "small";  // case: which 3D case it is drawn as
+  deep?: number; wide?: number;       // case: real depth and width in mm (worked out if left out)
+  inFans?: number;                    // case: fans in the front of a tower (as many as fit if left out)
+  fanLook?: "black" | "mobo";         // case: how its fans look in 3D
+  edge?: "black" | "thin";            // case: a wide black border on the glass
   fans?: number;                      // graphics card: fans on the front in 3D (3 if left out)
   lights?: boolean;                   // memory: false = no light bar in 3D
   hidden?: boolean;                   // taken off the list in Admin > Parts. Old builds can still show it

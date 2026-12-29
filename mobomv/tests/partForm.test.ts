@@ -83,3 +83,12 @@ test("any allowed case, card, board and cooler is drawn inside the case", () => 
   assert.ok(n > 1000, String(n));
 });
 test("every question has a sensible start", () => { for (const c of cats) for (const x of FIELDS[c]) assert.ok(x.key in emptyForm(c)); });
+
+test("a case keeps its real size and fans, and old cases stay the same", () => {
+  const f = { ...emptyForm("case"), n: "Tower", p: "1585", look: "tower", mm: "480", deep: "410", wide: "210", inFans: "1", fanLook: "black", edge: "black", max: "315", slots: "7", coolMax: "163" };
+  const { part } = toPart("case", "z", f);
+  assert.deepEqual([part!.deep, part!.wide, part!.inFans, part!.fanLook, part!.edge], [410, 210, 1, "black", "black"]);
+  assert.deepEqual(toPart("case", "z", toForm("case", part!)).part, part);
+  const plain = toPart("case", "z", { ...f, deep: "", wide: "", inFans: "auto", fanLook: "mobo", edge: "thin" }).part!;
+  for (const k of ["deep", "wide", "inFans", "fanLook", "edge"]) assert.ok(!(k in plain), k);
+});

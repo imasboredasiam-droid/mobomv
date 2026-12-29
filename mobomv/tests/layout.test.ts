@@ -47,3 +47,12 @@ test("a board photo moves the cooler and the memory", () => {
 test("part ids in the photo records are safe names", () => {
   for (const c of Object.keys(CATS) as Cat[]) for (const p of CATS[c].o) assert.match(`${c}-${p.id}`, /^[a-z]+-[a-z0-9]+$/i);
 });
+test("a photo of a case's open side sets the inside of the 3D case", () => {
+  const side = { inside: [0.035, 0.048, 0.861, 0.742], cover: [0.035, 0.744, 0.861, 0.923], pane: [0, 0, 0.916, 0.952] };
+  for (const b of CATS.board.o) {
+    const l = layout(build({ case: "mid", board: b.id }), undefined, side);
+    assert.ok(l.open && numbers(l).every(Number.isFinite));
+    assert.ok(l.board[1] - l.boardSize[1] >= l.shroud && l.board[1] <= l.lid && l.board[0] + l.boardSize[0] <= l.open.x1, b.id);
+  }
+  assert.equal(layout(build({ case: "large" }), undefined, side).open, undefined); // only for towers
+});

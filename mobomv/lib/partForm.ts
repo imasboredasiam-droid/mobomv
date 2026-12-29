@@ -45,6 +45,11 @@ export const FIELDS: Record<Cat, Field[]> = {
     { key: "ffs", label: "Motherboards that fit", kind: "many", options: BOARD_SIZES },
     { key: "psus", label: "Power supplies that fit", kind: "many", options: PSU_SIZES },
     { key: "mm", label: "Case height", kind: "number", min: 200, max: 700, unit: "mm" },
+    { key: "deep", label: "Case depth", kind: "number", min: 250, max: 700, unit: "mm", optional: true, help: "Front to back. Makes the 3D case the real size." },
+    { key: "wide", label: "Case width", kind: "number", min: 150, max: 400, unit: "mm", optional: true },
+    { key: "inFans", label: "Fans in the front (Tower)", kind: "choice", options: [["auto", "As many as fit"], ["0", "None"], ["1", "1"], ["2", "2"], ["3", "3"]] },
+    { key: "fanLook", label: "Look of the fans", kind: "choice", options: [["mobo", "White with a red ring"], ["black", "Black with a light ring"]] },
+    { key: "edge", label: "Border on the glass", kind: "choice", options: [["thin", "Thin line"], ["black", "Wide black border"]] },
     { key: "max", label: "Longest graphics card", kind: "number", min: 150, max: 600, unit: "mm" },
     { key: "slots", label: "Thickest graphics card", kind: "number", min: 1, max: 10, unit: "slots", help: "Usually the number of card slots at the back." },
     { key: "coolMax", label: "Tallest air cooler", kind: "number", min: 25, max: 200, unit: "mm" },
@@ -122,6 +127,9 @@ export function toPart(c: Cat, id: string, f: Form): { part: Part; error?: undef
   if (c === "ram") { if (out.lights === "no") out.lights = false; else delete out.lights; }
   if (c === "gpu") out.fans = Number(out.fans);
   if (c === "case") {
+    if (out.inFans === "auto") delete out.inFans; else out.inFans = Number(out.inFans);
+    if (out.fanLook === "mobo") delete out.fanLook;
+    if (out.edge === "thin") delete out.edge;
     if (out.look === "small" && String(out.ffs) !== "ITX") return { error: "The small box only holds mini-ITX boards. Untick the other sizes, or choose the Tower shape." };
     const rads: Record<number, number> = {}, max = out.max as number;
     for (const r of RADS) { const v = out[`rad${r}`] as number | undefined; delete out[`rad${r}`]; if (v) rads[r] = Math.min(v, max); }

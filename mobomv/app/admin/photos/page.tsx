@@ -7,12 +7,13 @@ import PhotoEditor from "@/components/PhotoEditor";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
-import { CATS } from "@/lib/parts";
+import { CATS, type Cat } from "@/lib/parts";
 import type { PartPhoto } from "@/lib/pc3d/photo";
 import { useParts } from "@/lib/partsStore";
-import { getPhoto, photoList, removePhoto, savePhoto, type PhotoCat } from "@/lib/photos";
+import type { Photos } from "@/lib/pc3d/pc";
+import { CASE_SIDES, getPhoto, nameOf, partOf, photoList, removePhoto, savePhoto, type PhotoCat } from "@/lib/photos";
 
-const KINDS = Object.keys(CATS) as PhotoCat[];
+const KINDS = Object.keys(CATS) as Cat[];
 
 export default function PhotosAdmin() {
   const { state } = useParts(), loaded = state !== "loading";
@@ -21,6 +22,7 @@ export default function PhotosAdmin() {
   const [id, setId] = useState(CATS.gpu.o[0].id);
   const [done, setDone] = useState<string[]>([]);
   const [saved, setSaved] = useState<PartPhoto | null>(null);
+  const [others, setOthers] = useState<Photos>();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -43,11 +45,15 @@ export default function PhotosAdmin() {
     if (!allowed || !loaded) return;
     let open = true;
     setReady(false);
-    getPhoto(cat, id).then((p) => { if (open) { setSaved(p); setReady(true); } });
+    const sides = partOf(cat) === "case" ? CASE_SIDES.map((s) => s.cat) : [cat];
+    Promise.all(sides.map((c) => getPhoto(c, id))).then((all) => {
+      if (!open) return;
+      setSaved(all[sides.indexOf(cat)]); setOthers(sides.length > 1 ? Object.fromEntries(sides.map((c, i) => [c, all[i]])) : undefined); setReady(true);
+    });
     return () => { open = false; };
   }, [allowed, loaded, cat, id]);
 
-  const part = CATS[cat].o.find((o) => o.id === id)!;
+  const kind = partOf(cat), part = CATS[kind].o.find((o) => o.id === id)!;
   function choose(value: string) { const [c, i] = value.split(":"); setCat(c as PhotoCat); setId(i); setStatus(""); }
   async function run(action: () => Promise<void>, photo: PartPhoto | null, text: string) {
     setBusy(true); setStatus("Working…");
@@ -71,12 +77,16 @@ export default function PhotosAdmin() {
               <p>Is the part not in the list? <Link href="/admin/parts">Add it in Parts</Link> first.</p>
               <p>Put the real product photo on any part in the 3D PC. Parts without a photo keep the MoboMV look.</p>
               <label>Part
-                <select value={`${cat}:${id}`} onChange={(e) => choose(e.target.value)}>
+                <select value={`${kind}:${id}`} onChange={(e) => choose(e.target.value)}>
                   {KINDS.map((k) => <optgroup key={k} label={CATS[k].t}>{CATS[k].o.filter((o) => o.id !== "none").map((o) => <option key={o.id} value={`${k}:${o.id}`}>{o.n}{o.hidden ? " (off the list)" : ""}{done.includes(`${k}-${o.id}`) ? " ✓ has a photo" : ""}</option>)}</optgroup>)}
                 </select>
               </label>
+              {kind === "case" && <>
+                <p>A case can have a photo on every side. Pick a side:</p>
+                <div className="row-actions">{CASE_SIDES.map((s) => <button key={s.cat} type="button" className="btn" disabled={busy} aria-pressed={cat === s.cat} onClick={() => { setCat(s.cat); setStatus(""); }}>{s.name}{done.includes(nameOf(s.cat, id)) ? " ✓" : ""}</button>)}</div>
+              </>}
               {status && <p role="status">{status}</p>}
-              {ready ? <PhotoEditor key={`${cat}:${id}`} cat={cat} part={part} saved={saved} busy={busy}
+              {ready ? <PhotoEditor key={`${cat}:${id}`} cat={cat} part={part} saved={saved} others={others} busy={busy}
                 onSave={(p) => run(() => savePhoto(cat, id, p), p, `Saved. ${part.n} now shows its photo in the builder.`)}
                 onRemove={() => { if (window.confirm(`Remove the photo of ${part.n}?`)) run(() => removePhoto(cat, id), null, "Photo removed."); }} /> : <p>Loading…</p>}
             </>

@@ -51,8 +51,11 @@ export type Layout = {
   rad: { side: "top" | "front"; start: number; edge: number; z: number };
   psu: { at: V3; visible: boolean };
   fans: { side: FanSpot[]; floor: FanSpot[]; rear: FanSpot[]; front: FanSpot[] };
+  open?: { x0: number; x1: number; pane: Rect }; // tower with a photo of its open side: where you look in (x) and the glass (left, top, right, bottom)
 };
 
+/** The areas of a photo of a case's open side: left, top, right, bottom from 0 to 1. */
+export type CaseSpots = { inside?: number[]; cover?: number[]; pane?: number[] };
 /** Where the processor and the memory sit on a board photo, as parts of its width and height (0 to 1). */
 export type BoardSpots = { cpu?: number[]; ram?: number[] };
 /** The board's shape. With a photo, the processor and memory move to where they are in that photo. */
@@ -65,18 +68,20 @@ export function boardShape(ff: string, spots?: BoardSpots): BoardShape {
   };
 }
 
-export function layout(sel: Sel, spots?: BoardSpots): Layout {
+export function layout(sel: Sel, spots?: BoardSpots, side?: CaseSpots): Layout {
   const c = get(sel, "case"), b = get(sel, "board"), l = get(sel, "cooler"), u = get(sel, "psu");
   const kind = c.look ?? (c.ffs?.length === 1 ? "small" : "tower"), ff = BOARDS[b.ff!] ? b.ff! : "ATX", { w, h } = BOARDS[ff];
   const show = kind === "show", tower = kind === "tower";
+  const seen = tower && side?.inside && side.cover ? { inside: side.inside, cover: side.cover, pane: side.pane ?? [0, 0, side.inside[2], 1] } : null; // the case follows its photo
   // The case is never drawn smaller than the biggest board it takes, whatever numbers were typed in.
   const big = (c.ffs ?? []).map((f) => BOARDS[f]).filter(Boolean), bigW = Math.max(170, ...big.map((x) => x.w)), bigH = Math.max(170, ...big.map((x) => x.h)), cool = c.coolMax ?? 0;
-  const D = Math.max(c.max! + (tower ? 57 : show ? 8 : 17), tower ? 90 + bigW : kind === "small" ? 366 : 24 + bigW), H = Math.max(c.h! * CASE_MM[kind], (tower ? 189 : show ? 128 : 106) + bigH);
-  const room = Math.max(kind === "small" ? 160 : 187, cool + 16), W = room + (show ? 97 : tower ? 31 : 24);
-  const x0 = -D / 2, x1 = D / 2, y1 = H / 2, y0 = -y1, lid = y1 - 8.5, floor = y0 + 12.5, glass = W / 2, back = -glass, tray = glass - room;
-  const shroud = tower ? floor + 88 : floor, frontRad = tower && l.rad === 360;
+  const D = c.deep && !show ? Math.max(c.deep, c.max! + 22, bigW + (tower ? 60 : 30)) : Math.max(c.max! + (tower ? 57 : show ? 8 : 17), tower ? 90 + bigW : kind === "small" ? 366 : 24 + bigW), H = seen ? Math.max(c.h! * CASE_MM[kind], bigH + 130) : Math.max(c.h! * CASE_MM[kind], (tower ? 189 : show ? 128 : 106) + bigH);
+  const rest = show ? 97 : tower ? 31 : 24, room = c.wide && !show ? Math.max(160, cool + 14, c.wide - rest) : Math.max(kind === "small" ? 160 : 187, cool + 16), W = room + rest;
+  const x0 = -D / 2, x1 = D / 2, y1 = H / 2, y0 = -y1, lid = y1 - (seen ? Math.min(0.12, Math.max(0.018, seen.inside[1])) * H : 8.5), floor = seen ? Math.min(y0 + 70, Math.max(y0 + 12.5, y1 - seen.cover[3] * H)) : y0 + 12.5, glass = W / 2, back = -glass, tray = glass - room;
+  const shroud = seen ? Math.max(floor + 20, Math.min(lid - bigH - 14, y1 - seen.cover[1] * H)) : tower ? floor + 88 : floor, frontRad = tower && l.rad === 360;
 
-  const top = show ? lid - 98 : tower ? lid - 80 : lid - 82, board: V3 = [x0 + 11.5, top, tray + 5.5];
+  const innerX1 = seen ? x0 + Math.min(1, Math.max((bigW + 50) / D, seen.inside[2])) * D : x1;
+  const top = seen ? Math.min(lid - 12, Math.max(lid - 50, shroud + bigH + 6)) : show ? lid - 98 : tower ? lid - 80 : lid - 82, board: V3 = [x0 + 11.5, top, tray + 5.5];
   const [su, sv] = boardShape(ff, spots).socket, cpu: V3 = [board[0] + su, top - sv, board[2]];
   const floorFans = tower ? 0 : Math.floor((D - 6) / 121.5), under = tower ? shroud : floor + 25;
   const cardY = Math.max(top - 240, under + 14 + 72.5), card: V3 = [x0 + 18, cardY, tray + 64];
@@ -87,7 +92,7 @@ export function layout(sel: Sel, spots?: BoardSpots): Layout {
   for (let i = 0; i < floorFans; i++) fans.floor.push({ at: [show ? x0 + 94 + i * 122 : (i - (floorFans - 1) / 2) * 121.5, floor + 25, tray + 92], turn: [-Math.PI / 2, 0, 0] });
   const rear: V3 = [x0 + 28, top - 73, Math.min(tray + 110, glass - 62)];
   fans.rear.push({ at: rear, turn: [0, Math.PI / 2, 0] });
-  if (tower && !frontRad) for (let i = 0; i < Math.min(3, Math.floor((H - 143) / 121.5) + 1); i++) fans.front.push({ at: [x1 - 46, lid - 62 - i * 121.5, tray + 92], turn: [0, -Math.PI / 2, 0] });
+  if (tower && !frontRad) for (let i = 0; i < Math.min(c.inFans ?? 3, Math.floor((H - 143) / 121.5) + 1); i++) fans.front.push({ at: [seen ? innerX1 - 26 : x1 - 46, c.inFans === 1 ? (lid + floor) / 2 : lid - 62 - i * 121.5, tray + 92], turn: [0, -Math.PI / 2, 0] });
 
   const psuSize = u.ff === "SFX" ? [125, 100, 63.5] : [150, 140, 86];
   const psu: V3 = kind === "small" ? [board[0] + 170 + 7 + psuSize[0] / 2, top - 2 - psuSize[1] / 2, tray + psuSize[2] / 2]
@@ -95,7 +100,8 @@ export function layout(sel: Sel, spots?: BoardSpots): Layout {
 
   return {
     kind, ff, x0, x1, y0, y1, lid, floor, shroud, tray, glass, back, board, boardSize: [w, h], cpu, rear, card, stand: Math.max(0, cardY - 72 - under),
-    rad: frontRad ? { side: "front", start: lid - 6, edge: x1 - 21, z: tray + 92 } : { side: "top", start: show ? x0 + 21.5 : Math.max(x0 + 21.5, -((l.rad ?? 240) + 38) / 2), edge: lid - 10, z: tray + 92 },
+    rad: frontRad ? { side: "front", start: lid - 6, edge: seen ? innerX1 - 2 : x1 - 21, z: tray + 92 } : { side: "top", start: show ? x0 + 21.5 : Math.max(x0 + 21.5, -((l.rad ?? 240) + 38) / 2), edge: lid - 10, z: tray + 92 },
     psu: { at: psu, visible: kind === "small" }, fans,
+    ...(seen && { open: { x0: x0 + Math.min(0.12, Math.max(0, seen.inside[0])) * D, x1: innerX1, pane: [x0 + seen.pane[0] * D, y1 - seen.pane[1] * H, x0 + seen.pane[2] * D, y1 - seen.pane[3] * H] as Rect } }),
   };
 }

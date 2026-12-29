@@ -5,11 +5,15 @@ import { db } from "@/lib/firebase";
 import { CATS, type Cat, type Sel } from "@/lib/parts";
 import type { Photos } from "@/lib/pc3d/pc";
 import type { PartPhoto } from "@/lib/pc3d/photo";
+import type { CaseSide } from "@/lib/pc3d/wear";
 
 // Real product photos for the 3D parts. You add them in Admin > Part photos.
-export type PhotoCat = Cat; // every part can have one
-const ALL = Object.keys(CATS) as Cat[];
-const nameOf = (cat: PhotoCat, id: string) => `${cat}-${id}`;
+export type PhotoCat = Cat | CaseSide; // every part can have one, and a case can have one for each side
+export const CASE_SIDES: { cat: PhotoCat; name: string }[] = [{ cat: "case", name: "Front" }, { cat: "caseLeft", name: "Glass side and inside" }, { cat: "caseTop", name: "Top" }, { cat: "caseRight", name: "Other side" }, { cat: "caseBack", name: "Back" }];
+const ALL = [...(Object.keys(CATS) as PhotoCat[]), "caseLeft", "caseRight", "caseTop", "caseBack"] as PhotoCat[];
+/** The kind of part a photo is for. */
+export const partOf = (cat: PhotoCat) => (cat.startsWith("case") ? "case" : cat) as Cat;
+export const nameOf = (cat: PhotoCat, id: string) => `${partOf(cat)}-${id}${cat === partOf(cat) ? "" : "-" + cat.slice(4).toLowerCase()}`; // like "case-abc-top"
 const LIST = "list"; // a small record with the names of the parts that have a photo
 const seen = new Map<string, Promise<PartPhoto | null>>(); // each photo is loaded once per visit
 let list: Promise<string[]> | null = null;
@@ -47,7 +51,7 @@ export async function removePhoto(cat: PhotoCat, id: string) {
 
 /** The photos for the picked parts. */
 export function usePhotos(sel: Sel, off = false): Photos {
-  const [got, setGot] = useState<Partial<Record<Cat, [string, PartPhoto | null]>>>({}), ids = ALL.map((c) => sel[c]).join(" ");
+  const [got, setGot] = useState<Partial<Record<PhotoCat, [string, PartPhoto | null]>>>({}), ids = ALL.map((c) => sel[partOf(c)]).join(" ");
   useEffect(() => {
     if (off) return;
     let open = true;

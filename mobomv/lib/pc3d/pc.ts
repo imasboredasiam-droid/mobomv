@@ -7,34 +7,39 @@ import { cardPlug, makeCard } from "./gpu";
 import type { Piece, V3 } from "./kit";
 import { boardShape, layout } from "./layout.ts";
 import { makePhotoBoard, makePhotoCard, photoCardHeight, type PartPhoto } from "./photo";
-import { makeCoolerFoot, makePhotoMemory, makePlate, placeFor } from "./wear";
+import { makeCaseSide, makeCoolerFoot, makePhotoMemory, makePlate, placeFor, type CaseSide } from "./wear";
 
 // Turns the picked parts into a list of 3D pieces. A piece is only built again when its key changes.
 export type Job = { key: string; make: () => Piece; at?: V3 };
 
 /** Real product photos for the picked parts, if they have one. */
-export type Photos = Partial<Record<Cat, PartPhoto | null>>;
+export type Photos = Partial<Record<Cat | CaseSide, PartPhoto | null>>;
 
 const ids = new WeakMap<PartPhoto, number>(); let nextId = 1;
 const photoId = (p?: PartPhoto | null) => { if (!p) return 0; if (!ids.has(p)) ids.set(p, nextId++); return ids.get(p)!; };
 
 /** card: false leaves the graphics card out, to see the whole motherboard. */
 export function pcJobs(sel: Sel, photos: Photos = {}, withCard = true): Job[] {
-  const spots = photos.board?.spots, { bad } = check(sel), l = layout(sel, spots), jobs: Job[] = [];
+  const spots = photos.board?.spots, { bad } = check(sel), l = layout(sel, spots, photos.caseLeft?.spots), jobs: Job[] = [];
   const add = (name: string, options: unknown, make: () => Piece, at?: V3) => jobs.push({ key: name + JSON.stringify([options, at]), make, at });
   const cpu = get(sel, "cpu"), board = get(sel, "board"), ram = get(sel, "ram"), gpu = get(sel, "gpu"), cooler = get(sel, "cooler"), psu = get(sel, "psu"), ssd = get(sel, "ssd");
   const b = boardShape(l.ff, spots), [bx, by, bz] = l.board;
 
   // a photo on a flat side of a part
-  const wear = (c: Cat) => {
-    const photo = photos[c], part = get(sel, c), place = photo && placeFor(c, part, photo, l, spots); if (!photo || !place) return null;
-    add(`${c}Photo`, [place, photoId(photo), bad[c]], () => makePlate({ ...place, photo, bad: bad[c] }));
+  const wear = (c: Cat | CaseSide) => {
+    const main = c.startsWith("case") ? "case" : (c as Cat), photo = photos[c], part = get(sel, main), place = photo && placeFor(c, part, photo, l, spots); if (!photo || !place) return null;
+    add(`${c}Photo`, [place, photoId(photo), bad[main]], () => makePlate({ ...place, photo, bad: bad[main] }));
     return place;
   };
-  const power = { w: psu.w!, sfx: psu.ff === "SFX", bad: bad.psu, photo: !!wear("psu") }, box = { l, white: sel.color === "white", bad: bad.case, psu: power };
-  add("case", [l.x0, l.y0, l.kind, l.ff, l.fans.side.length, l.rad.side, box.white, box.bad, power], () => makeCase(box));
+  const power = { w: psu.w!, sfx: psu.ff === "SFX", bad: bad.psu, photo: !!wear("psu") };
+  // a case with photos keeps the colour in its photos
+  const look = get(sel, "case"), tone = [photos.case, photos.caseRight, photos.caseTop, photos.caseBack, photos.caseLeft].find((p) => p?.tones?.side)?.tones?.side, light = tone ? parseInt(tone.slice(1, 3), 16) + parseInt(tone.slice(3, 5), 16) + parseInt(tone.slice(5, 7), 16) > 270 : sel.color === "white";
+  const worn = { front: !!photos.case, right: !!photos.caseRight, top: !!photos.caseTop, back: !!photos.caseBack }, box = { l, white: light, bad: bad.case, psu: power, worn, edge: look.edge === "black" };
+  if (l.open && photos.caseLeft) { const photo = photos.caseLeft; add("caseLeft", [l.open, l.x0, l.y0, l.shroud, l.floor, l.glass, l.tray, photoId(photo)], () => makeCaseSide({ l, photo })); }
+  wear("caseRight"); wear("caseTop"); wear("caseBack");
+  add("case", [l.x0, l.y0, l.glass, l.tray, l.lid, l.floor, l.shroud, l.open, l.kind, l.ff, l.fans.side.length, l.rad.side, box.white, box.bad, power, worn, box.edge], () => makeCase(box));
   const all = [...l.fans.side, ...l.fans.rear, ...l.fans.floor, ...l.fans.front];
-  add("fans", all, () => makeFans(all));
+  add("fans", [all, look.fanLook], () => makeFans(all, false, 0, look.fanLook));
 
   const cooled = !!(cooler.tall || cooler.rad), main = { ff: l.ff, socket: (bad.cpu ? cpu.sock : board.sock) ?? "", ram: board.ram ?? "", cooler: cooled, ssd: ssd.id === "none" ? "" : ssd.id, bad: bad.board || (bad.cpu && !cooled) };
   const boardPhoto = photos.board;
