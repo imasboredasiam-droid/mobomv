@@ -5,7 +5,10 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
-import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, powerDraw, powerNeed, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { getPrebuilt } from "@/lib/prebuilts";
+import { getRankedOne } from "@/lib/rankings";
+import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, onSale, partPrice, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { useParts } from "@/lib/partsStore";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
 import ChipLoader from "./ChipLoader";
@@ -19,6 +22,32 @@ export default function Builder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+
+  // When the parts list has loaded, start with parts that are still sold. A build that was already changed is left alone.
+  const { state } = useParts();
+  useEffect(() => { if (state === "ready") setSel((s) => (s === DEFAULT_SEL ? startSel() : s)); }, [state]);
+
+  // Opened from "View build" on the homepage.
+  useEffect(() => {
+    const ready = new URLSearchParams(window.location.search).get("ready");
+    if (!ready) return;
+    getPrebuilt(ready).then((b) => {
+      if (!b) return setSaveMessage("That ready-made build was not found.");
+      setSel(b.selections);
+      setSaveMessage(`Showing ${b.name}. Swap any part to make it yours.`);
+    }).catch(() => setSaveMessage("Could not load that build."));
+  }, []);
+
+  // Opened from "Build one like this" on the rankings.
+  useEffect(() => {
+    const rank = new URLSearchParams(window.location.search).get("rank");
+    if (!rank) return;
+    getRankedOne(rank).then((p) => {
+      if (!p) return setSaveMessage("That PC is not on the rankings any more.");
+      setSel(p.sel);
+      setSaveMessage(`Showing the closest match to ${p.name}'s PC. Swap any part to make it yours.`);
+    }).catch(() => setSaveMessage("Could not load that PC."));
+  }, []);
 
   useEffect(() => {
     if (!auth) return;
@@ -85,7 +114,7 @@ export default function Builder() {
               {list.filter((x) => !x.ok).map((x, i) => (
                 <li key={i} className="no">
                   <span className="ic"><AlertIcon /></span>
-                  <span><b>{x.title}: doesn’t fit.</b> {x.text}</span>
+                  <span><b>{x.title}: needs fixing.</b> {x.text}</span>
                 </li>
               ))}
             </ul>
@@ -113,13 +142,13 @@ export default function Builder() {
                   ))}
                 </div>
               )}
-              {CATS[c].o.map((o) => {
+              {onSale(c, sel[c]).map((o) => {
                 const on = sel[c] === o.id;
                 return (
                   <button key={o.id} type="button" className={"opt" + (on ? " on" : "") + (on && bad[c] ? " bad" : "")} aria-pressed={on} onClick={() => setSel({ ...sel, [c]: o.id })}>
                     <i className="dot" aria-hidden="true" />
-                    <span className="opt-text"><b>{o.n}</b><small>{o.s}</small></span>
-                    <em>{mvr(o.p)}</em>
+                    <span className="opt-text"><b>{o.n}</b><small>{o.s}</small>{o.shop && <small className="from-shop">From {o.shop}</small>}</span>
+                    <em>{partPrice(o.n, o.p)}</em>
                   </button>
                 );
               })}
@@ -131,7 +160,7 @@ export default function Builder() {
               {saved.map((build) => <button type="button" className={"opt" + (build.id === editId ? " on" : "")} key={build.id} onClick={() => loadBuild(build)}><span className="opt-text"><b>{build.name}</b></span><em>{mvr(build.totalMvr)}</em></button>)}
             </section>
           )}
-          <p className="fine">Sample parts with rough prices in MVR. Stock and prices from shops in Malé will replace these. The 3D view is a simplified drawing, not the exact product.</p>
+          <p className="fine">Prices in MVR are estimates. We confirm the final price with you. The 3D view is a simplified drawing, not the exact product.</p>
         </div>
 
         <div className="summary">

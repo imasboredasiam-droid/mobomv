@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { submitOrder } from "@/lib/orders";
-import { CATS, check, get, mvr, total, type Cat, type Sel } from "@/lib/parts";
+import { useParts } from "@/lib/partsStore";
+import { CATS, check, get, mvr, partPrice, total, type Cat, type Sel } from "@/lib/parts";
 
 
 export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signedIn: boolean; onSent?: () => void }) {
@@ -11,6 +12,7 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
   const [contact, setContact] = useState({ name: "", phone: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const { state } = useParts(), loading = state === "loading"; // never send a build with old prices
   const problems = check(sel).problems;
 
   async function submit(event: FormEvent) {
@@ -32,14 +34,14 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
   return (
     <section>
       {!open ? (
-        <button type="button" className="btn primary wide" style={{ width: "100%" }} disabled={problems > 0} onClick={() => { setOpen(true); setMessage(""); }}>
+        <button type="button" className="btn primary wide" style={{ width: "100%" }} disabled={problems > 0 || loading} onClick={() => { setOpen(true); setMessage(""); }}>
           {problems ? "Fix the problems above to continue" : "Review and send to shop"}
         </button>
       ) : (
         <div className="review">
           <h3>Review your build</h3>
           {(Object.keys(CATS) as Cat[]).map((c) => (
-            <p key={c}><span>{get(sel, c).n}</span><b>{mvr(get(sel, c).p)}</b></p>
+            <p key={c}><span>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{partPrice(get(sel, c).n, get(sel, c).p)}</b></p>
           ))}
           <p><b>Estimated total</b><b>{mvr(total(sel))}</b></p>
           <small>Nothing is charged here. Final prices are confirmed with you.</small>
@@ -48,7 +50,7 @@ export default function ReviewOrder({ sel, signedIn, onSent }: { sel: Sel; signe
               <label>Your name<input required maxLength={60} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></label>
               <label>Phone number<input required type="tel" minLength={7} maxLength={20} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></label>
               <label>Note (optional)<textarea maxLength={300} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} /></label>
-              <button className="btn primary" type="submit" disabled={busy || problems > 0}>{busy ? "Sending…" : "Send for review"}</button>
+              <button className="btn primary" type="submit" disabled={busy || problems > 0 || loading}>{busy ? "Sending…" : "Send for review"}</button>
             </form>
           ) : <p><Link href="/account">Sign in</Link> to send this build.</p>}
           <button type="button" className="btn" style={{ marginTop: 10 }} onClick={() => setOpen(false)}>Back</button>

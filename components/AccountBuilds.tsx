@@ -6,8 +6,9 @@ import Link from "next/link";
 import ReviewOrder from "./ReviewOrder";
 import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib/builds";
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
-import { CATS, get, mvr, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, get, mvr, partPrice, toSel, total, type Cat, type Sel } from "@/lib/parts";
 
+import { useParts } from "@/lib/partsStore";
 import ChipLoader from "./ChipLoader";
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <ChipLoader /> });
 const STEPS = ["Submitted", "Reviewing", "Ordered", "Delivered"];
@@ -28,8 +29,9 @@ function Row({ open, onToggle, title, sub, children }: { open: boolean; onToggle
   );
 }
 
-export default function AccountBuilds() {
-  const [section, setSection] = useState<"saved" | "sent" | null>(null);
+/** One part of the profile: saved builds, or builds sent to the shop. */
+export default function AccountBuilds({ section }: { section: "saved" | "sent" }) {
+  useParts(); // draw again when the parts list has loaded
   const [openId, setOpenId] = useState<string | null>(null);
   const [builds, setBuilds] = useState<SavedBuild[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -40,11 +42,6 @@ export default function AccountBuilds() {
   useEffect(() => { loadBuilds(); loadOrders(); }, []);
 
   const toggle = (id: string) => setOpenId(openId === id ? null : id);
-  const openSection = (next: "saved" | "sent") => {
-    setSection(section === next ? null : next);
-    setOpenId(null);
-    setMessage("");
-  };
 
   async function act(action: () => Promise<void>, done: string) {
     try {
@@ -58,9 +55,6 @@ export default function AccountBuilds() {
 
   return (
     <>
-      <button type="button" className="acc-section" aria-expanded={section === "saved"} onClick={() => openSection("saved")}>
-        My saved builds{builds ? ` (${builds.length})` : ""}
-      </button>
       {section === "saved" && (
         <div>
           {!builds && <p>Loading…</p>}
@@ -70,7 +64,7 @@ export default function AccountBuilds() {
             return (
               <Row key={build.id} open={openId === build.id} onToggle={() => toggle(build.id)} title={build.name} sub={mvr(total(sel))}>
                 <View3D sel={sel} />
-                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}</span><b>{mvr(get(sel, c).p)}</b></p>)}
+                {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{partPrice(get(sel, c).n, get(sel, c).p)}</b></p>)}
                 <div className="acc-actions">
                   <Link className="btn" href={`/builder?build=${build.id}`}>Edit</Link>
                   <button type="button" className="btn" onClick={() => {
@@ -88,9 +82,6 @@ export default function AccountBuilds() {
         </div>
       )}
 
-      <button type="button" className="acc-section" aria-expanded={section === "sent"} onClick={() => openSection("sent")}>
-        Sent to shop{orders ? ` (${orders.length})` : ""}
-      </button>
       {section === "sent" && (
         <div>
           {!orders && <p>Loading…</p>}
@@ -109,8 +100,8 @@ export default function AccountBuilds() {
                   const s = order.supply?.[item.cat];
                   return (
                     <p className="acc-part" key={item.cat}>
-                      <span><small>{CATS[item.cat]?.t}</small>{item.name}<small>Shop: {s?.shop || "not chosen yet"} · Delivery: {s?.delivery || "to be confirmed"}</small></span>
-                      <b>{mvr(s?.price ?? item.price)}{s?.price == null && <small>estimate</small>}</b>
+                      <span><small>{CATS[item.cat]?.t}</small>{item.name}<small>Shop: {s?.shop || item.shop || "not chosen yet"} · Delivery: {s?.delivery || "to be confirmed"}</small></span>
+                      <b>{partPrice(item.name, s?.price ?? item.price)}{s?.price == null && item.price > 0 && <small>estimate</small>}</b>
                     </p>
                   );
                 })}

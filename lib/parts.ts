@@ -2,20 +2,25 @@ export type Cat = "cpu" | "cooler" | "board" | "ram" | "gpu" | "ssd" | "psu" | "
 export type Part = {
   id: string; n: string; s: string; p: number;
   sock?: string; w?: number; ram?: string; ff?: string; type?: string;
-  shop?: { name: string; url: string };
+  shop?: string;                      // the shop this part comes from, shown to customers
   k?: number; len?: number; sl?: number; max?: number; h?: number; ffs?: string[];
-  minPsu?: number;                    // graphics card: power supply the maker recommends
+  minPsu?: number;                    // graphics card: power supply the maker recommends (left out if not known)
   tall?: number; rad?: number;        // cooler: height in mm (air) or radiator size (liquid)
   slots?: number; coolMax?: number;   // case: graphics card thickness, air cooler height
   psus?: string[];                    // case: power supply sizes it takes
   rads?: Record<number, number>;      // case: radiator size -> longest card with it fitted
+  look?: "show" | "tower" | "small";  // case: which 3D case it is drawn as
+  fans?: number;                      // graphics card: fans on the front in 3D (3 if left out)
+  lights?: boolean;                   // memory: false = no light bar in 3D
+  hidden?: boolean;                   // taken off the list in Admin > Parts. Old builds can still show it
 };
 export type Sel = Record<Cat, string> & { color?: string };
 // Case colours people can pick. The case is drawn in this colour in 3D.
 export const CASE_COLORS = [{ id: "black", n: "Black" }, { id: "white", n: "White" }] as const;
 
-// Sample catalogue. Prices are rough estimates in MVR; check sizes and power
-// figures against each maker before launch. Shops will replace this later.
+// The parts the site starts with. Prices are rough estimates in MVR; check sizes and power
+// figures against each maker before launch. Parts you add or change in Admin > Parts are
+// put on top of these when the site opens (see lib/partsStore.ts).
 export const CATS: Record<Cat, { t: string; o: Part[] }> = {
   cpu: { t: "Processor", o: [
     { id: "9950x", n: "AMD Ryzen 9 9950X", s: "AM5, 170W", sock: "AM5", w: 170, p: 8500 },
@@ -38,12 +43,12 @@ export const CATS: Record<Cat, { t: string; o: Part[] }> = {
   ram: { t: "Memory", o: [
     { id: "64", n: "G.Skill Trident Z5 Neo 64GB", s: "2x32GB DDR5-6000 CL30", type: "DDR5", k: 2, p: 6000 },
     { id: "32", n: "Corsair Vengeance 32GB", s: "2x16GB DDR5-6000", type: "DDR5", k: 2, p: 3000 },
-    { id: "32d4", n: "Kingston Fury Beast 32GB", s: "2x16GB DDR4-3200", type: "DDR4", k: 2, p: 1700 },
+    { id: "32d4", n: "Kingston Fury Beast 32GB", s: "2x16GB DDR4-3200", type: "DDR4", k: 2, lights: false, p: 1700 },
   ] },
   gpu: { t: "Graphics card", o: [
     { id: "5090a", n: "ASUS ROG Astral RTX 5090", s: "358 mm, 3.8 slots, 575W", len: 358, w: 575, minPsu: 1000, sl: 3.8, p: 66700 },
-    { id: "5090", n: "NVIDIA RTX 5090 Founders", s: "304 mm, 2 slots, 575W", len: 304, w: 575, minPsu: 1000, sl: 2, p: 30800 },
-    { id: "5080", n: "NVIDIA RTX 5080 Founders", s: "304 mm, 2 slots, 360W", len: 304, w: 360, minPsu: 850, sl: 2, p: 15400 },
+    { id: "5090", n: "NVIDIA RTX 5090 Founders", s: "304 mm, 2 slots, 575W", len: 304, fans: 2, w: 575, minPsu: 1000, sl: 2, p: 30800 },
+    { id: "5080", n: "NVIDIA RTX 5080 Founders", s: "304 mm, 2 slots, 360W", len: 304, fans: 2, w: 360, minPsu: 850, sl: 2, p: 15400 },
   ] },
   ssd: { t: "Storage", o: [
     { id: "990p2", n: "Samsung 990 PRO 2TB", s: "NVMe M.2, PCIe 4.0", p: 3500 },
@@ -57,9 +62,9 @@ export const CATS: Record<Cat, { t: string; o: Part[] }> = {
     { id: "650", n: "Corsair CX650", s: "650W Bronze, ATX size", ff: "ATX", w: 650, p: 1100 },
   ] },
   case: { t: "Case", o: [
-    { id: "large", n: "Lian Li O11 Dynamic EVO XL", s: "GPU up to 460 mm, ATX", max: 460, slots: 8, coolMax: 167, psus: ["ATX", "SFX"], rads: { 240: 460, 360: 460 }, h: 5.3, ffs: ["ATX", "mATX", "ITX"], p: 3800 },
-    { id: "mid", n: "Fractal Design North", s: "GPU up to 355 mm, ATX", max: 355, slots: 7, coolMax: 170, psus: ["ATX", "SFX"], rads: { 240: 355, 360: 300 }, h: 4.7, ffs: ["ATX", "mATX", "ITX"], p: 2200 },
-    { id: "mini", n: "Cooler Master NR200P V2", s: "GPU up to 357 mm, mini-ITX", max: 357, slots: 3, coolMax: 67, psus: ["SFX"], rads: { 240: 357 }, h: 3.9, ffs: ["ITX"], p: 1700 },
+    { id: "large", look: "show", n: "Lian Li O11 Dynamic EVO XL", s: "GPU up to 460 mm, ATX", max: 460, slots: 8, coolMax: 167, psus: ["ATX", "SFX"], rads: { 240: 460, 360: 460 }, h: 5.3, ffs: ["ATX", "mATX", "ITX"], p: 3800 },
+    { id: "mid", look: "tower", n: "Fractal Design North", s: "GPU up to 355 mm, ATX", max: 355, slots: 7, coolMax: 170, psus: ["ATX", "SFX"], rads: { 240: 355, 360: 300 }, h: 4.7, ffs: ["ATX", "mATX", "ITX"], p: 2200 },
+    { id: "mini", look: "small", n: "Cooler Master NR200P V2", s: "GPU up to 357 mm, mini-ITX", max: 357, slots: 3, coolMax: 67, psus: ["SFX"], rads: { 240: 357 }, h: 3.9, ffs: ["ITX"], p: 1700 },
   ] },
 };
 
@@ -70,7 +75,24 @@ export const DEFAULT_SEL: Sel = { cpu: "9950x", cooler: "aio360", board: "x870e"
 export const toSel = (saved?: Record<string, string>): Sel =>
   ({ ...DEFAULT_SEL, cooler: "none", ssd: "none", color: "black", ...saved }) as Sel;
 
-export const get = (sel: Sel, c: Cat): Part => CATS[c].o.find((o) => o.id === sel[c]) ?? CATS[c].o[0];
+const NOT_FOUND = "Part not found";
+const find = (sel: Sel, c: Cat) => CATS[c].o.find((o) => o.id === sel[c]);
+/** The picked part. A part that can't be found is drawn like the first one, but never sold under that name or price. */
+export const get = (sel: Sel, c: Cat): Part => find(sel, c) ?? { ...CATS[c].o[0], n: NOT_FOUND, s: "Pick another one", p: 0 };
+
+/** Parts people can pick. A part that was taken off the list stays visible in a build that already has it. */
+export const onSale = (c: Cat, picked?: string) => CATS[c].o.filter((o) => !o.hidden || o.id === picked);
+
+/** The build the builder opens with. Parts that were taken off the list are swapped for the best fit. */
+export function startSel(): Sel {
+  let sel = DEFAULT_SEL;
+  for (const c of Object.keys(CATS) as Cat[]) {
+    if (!find(sel, c)?.hidden) continue;
+    const tries = onSale(c).map((o) => ({ ...sel, [c]: o.id }) as Sel);
+    if (tries.length) sel = tries.reduce((best, t) => (check(t).problems < check(best).problems ? t : best));
+  }
+  return sel;
+}
 
 export function check(sel: Sel) {
   const c = get(sel, "cpu"), b = get(sel, "board"), r = get(sel, "ram"), g = get(sel, "gpu"), u = get(sel, "psu"), k = get(sel, "case"), l = get(sel, "cooler");
@@ -93,13 +115,26 @@ export function check(sel: Sel) {
   add(k.psus!.includes(u.ff!), "Power supply size", `${u.ff} power supply fits the case`, `Case needs an ${k.psus!.join(" or ")} power supply, this one is ${u.ff}`, ["psu", "case"]);
   const need = powerNeed(sel);
   add(u.w! >= need, "Power", `Power is enough (needs about ${need}W)`, `Power too low: ${u.w}W, needs about ${need}W`, ["psu"]);
+  for (const x of Object.keys(CATS) as Cat[]) { // only shown when something is wrong
+    const o = find(sel, x);
+    if (!o) add(false, CATS[x].t, "", "This part could not be found. Pick another one.", []);
+    else if (o.hidden) add(false, CATS[x].t, "", `${o.n} is no longer sold. Pick another one.`, []);
+  }
   return { list, bad, problems: list.filter((x) => !x.ok).length };
 }
 
 // Rough power draw: processor + graphics card + 100W for everything else.
 export const powerDraw = (sel: Sel) => get(sel, "cpu").w! + get(sel, "gpu").w! + 100;
 // Power supply to recommend: 20% spare, rounded up to 50W, never below the card maker's advice.
-export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu!, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
+export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu ?? 0, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
 
 export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, 0);
 export const mvr = (n: number) => "MVR " + n.toLocaleString("en-US");
+const nothing = new Set([NOT_FOUND, ...Object.values(CATS).flatMap((x) => x.o.filter((o) => o.id === "none").map((o) => o.n))]);
+/** The price of one part. A real part that costs 0 comes with another part, so it says "Included". */
+export const partPrice = (name: string, price: number) => (price === 0 && !nothing.has(name) ? "Included" : mvr(price));
+
+/** The parts that change between two PCs, for the Improve my PC reply. "None" parts are left out: there is nothing to buy. */
+export const upgrades = (now: Sel, after: Sel) =>
+  (Object.keys(CATS) as Cat[]).filter((c) => now[c] !== after[c] && after[c] !== "none")
+    .map((cat) => { const { n, p, shop } = get(after, cat); return { cat, name: n, price: p, ...(shop && { shop }) }; });
