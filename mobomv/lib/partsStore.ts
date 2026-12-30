@@ -9,11 +9,11 @@ import type { Cat, Part } from "@/lib/parts";
 // so opening the site costs one read, however many parts there are.
 type Store = { state: "loading" | "ready" | "failed"; version: number };
 const FIRST: Store = { state: db ? "loading" : "ready", version: 0 };
-let store = FIRST, saved: Record<string, unknown> = {}, loading: Promise<boolean> | null = null;
+let store = FIRST, saved: Record<string, unknown> = {}, trying: Record<string, unknown> = {}, loading: Promise<boolean> | null = null;
 const listeners = new Set<() => void>();
 
 function show(state: Store["state"]) {
-  applyParts(saved);
+  applyParts({ ...saved, ...trying });
   store = { state, version: store.version + 1 };
   listeners.forEach((f) => f());
 }
@@ -34,11 +34,20 @@ export function useParts(): Store {
   return now;
 }
 
-export async function savePart(cat: Cat, part: Part) {
-  const key = partKey(cat, part.id), clean = Object.fromEntries(Object.entries(part).filter(([, v]) => v !== undefined)); // Firestore refuses empty values
-  await setDoc(record(), { [key]: clean }, { mergeFields: [new FieldPath(key)] }); // only touches this part
-  saved = { ...saved, [key]: clean }; show("ready");
+type Own = { cat: Cat; part: Part };
+const byKey = (list: Own[]): Record<string, unknown> =>
+  Object.fromEntries(list.map(({ cat, part }) => [partKey(cat, part.id), Object.fromEntries(Object.entries(part).filter(([, v]) => v !== undefined))])); // Firestore refuses empty values
+
+/** Saves parts in one go, so either all of them are saved or none. */
+export async function saveParts(list: Own[]) {
+  const all = byKey(list), keys = Object.keys(all);
+  if (!keys.length) return;
+  await setDoc(record(), all, { mergeFields: keys.map((k) => new FieldPath(k)) }); // only touches these parts
+  saved = { ...saved, ...all }; show("ready");
 }
+export const savePart = (cat: Cat, part: Part) => saveParts([{ cat, part }]);
+/** Shows parts that are not saved yet, only in this browser. Admin > Paste a build uses it for its 3D view. Call it empty to take them away. */
+export function tryParts(list: Own[] = []) { trying = byKey(list); show(store.state); }
 /** Built-in parts only: back to the version in lib/parts.ts. */
 export async function resetPart(cat: Cat, id: string) {
   const key = partKey(cat, id);

@@ -18,6 +18,8 @@ On Vercel, add the same names under Settings > Environment Variables.
 - `lib/parts.ts`: the parts the site starts with, and the compatibility checks
 - `app/admin/parts`, `lib/partsStore.ts`: add, change and remove parts and prices on the site,
   without touching code. `lib/partForm.ts` has the questions asked for each kind of part
+- `app/admin/paste`, `lib/pasteBuild.ts`: paste the text of a whole PC, and the site adds its parts and the
+  ready-made build. "Copy the form for Claude" makes that text from the same questions as Admin > Parts
 - `components/Scene.tsx`: the 3D view (camera, lights, dragging)
 - `lib/pc3d`: the 3D PC itself, drawn in code with no downloaded models.
   `layout.ts` decides where every part goes, and each part has its own file

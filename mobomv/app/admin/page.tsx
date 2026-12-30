@@ -81,6 +81,7 @@ export default function AdminPage() {
               <Link href="/admin/shop" className="btn">Manage shop</Link>
               <Link href="/admin/orders" className="btn">Orders and saved builds</Link>
               <Link href="/admin/messages" className="btn">Homepage messages</Link>
+              <Link href="/admin/paste" className="btn">Paste a build</Link>
               <Link href="/admin/builds" className="btn">Ready-made builds</Link>
               <Link href="/admin/parts" className="btn">Parts and prices</Link>
               <Link href="/admin/photos" className="btn">Part photos</Link>

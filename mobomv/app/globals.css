@@ -442,6 +442,12 @@ b, strong, label { font-weight: 700; }
   .part-row .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
+/* admin: paste a build */
+.paste-label { margin-top: 18px; }
+.paste-text { min-height: 230px; font-family: var(--mono); font-size: 14.5px; line-height: 1.5; }
+.part-row > p, .part-row > .pick-grid { grid-column: 1 / -1; margin: 0; }
+.photo-side details ul, .warn ul { margin: 6px 0 0; padding-left: 20px; }
+
 /* coming soon page: black like the footer, in light and dark mode. No ads and no menu. */
 html:has(.soon), body:has(.soon) { background: #0b0b0b; padding-bottom: 0; }
 body:has(.soon) .ad-strip { display: none; }

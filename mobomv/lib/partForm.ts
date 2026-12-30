@@ -72,6 +72,9 @@ export function autoLine(c: Cat, p: Partial<Part>): string {
   }
 }
 
+/** The id of a new part. */
+export const newId = () => "p" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => (n % 36).toString(36)).join("");
+
 /** Empty answers for a new part. */
 export function emptyForm(c: Cat): Form {
   const f: Form = { n: "", s: "", p: "", shop: "" };

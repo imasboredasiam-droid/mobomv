@@ -47,8 +47,9 @@ export async function getPrebuilt(id: string): Promise<Prebuilt | null> {
 /** The price people see: yours if you typed one, otherwise the parts added up. */
 export const shownPrice = (b: Prebuilt) => b.price ?? total(b.selections);
 
-export const addPrebuilt = (b: PrebuiltInput) =>
-  addDoc(collection(need(), "prebuilts"), { ...b, updatedAt: serverTimestamp() }).then(() => {});
+/** Gives back the id of the new build. */
+export const addPrebuilt = (b: PrebuiltInput): Promise<string> =>
+  addDoc(collection(need(), "prebuilts"), { ...b, updatedAt: serverTimestamp() }).then((d) => d.id);
 export const updatePrebuilt = (id: string, b: PrebuiltInput) =>
   updateDoc(doc(need(), "prebuilts", id), { ...b, updatedAt: serverTimestamp() });
 export const removePrebuilt = (id: string) => deleteDoc(doc(need(), "prebuilts", id));

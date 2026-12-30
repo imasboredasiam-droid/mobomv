@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
+import Ask from "@/components/Ask";
 import ChipLoader from "@/components/ChipLoader";
 import SiteHeader from "@/components/SiteHeader";
 import { auth } from "@/lib/firebase";
 import { isAdmin } from "@/lib/ads";
 import { CATS, partPrice, startSel, type Cat, type Part } from "@/lib/parts";
-import { autoLine, emptyForm, FIELDS, isBuiltIn, toForm, toPart, type Field, type Form } from "@/lib/partForm";
+import { autoLine, emptyForm, FIELDS, isBuiltIn, newId, toForm, toPart, type Form } from "@/lib/partForm";
 import { isChanged, resetPart, savePart, useParts } from "@/lib/partsStore";
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false, loading: () => <ChipLoader /> });
 
@@ -17,28 +18,6 @@ const cats = Object.keys(CATS) as Cat[];
 const LINE: Record<Cat, string> = {
   cpu: "e.g. AM5, 8 cores, 120W", cooler: "", board: "", ram: "e.g. 2x16GB DDR5-6000", gpu: "", ssd: "e.g. 1TB NVMe M.2, PCIe 4.0", psu: "e.g. 850W Gold, ATX size", case: "",
 };
-const newId = () => "p" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => (n % 36).toString(36)).join("");
-
-function Ask({ x, form, set }: { x: Field; form: Form; set: (key: string, value: string) => void }) {
-  const v = form[x.key] ?? "", help = x.help && <small className="field-help">{x.help}</small>;
-  if (x.kind === "many") {
-    const on = v.split(",").filter(Boolean);
-    return (
-      <fieldset className="pick-many"><legend>{x.label}</legend>
-        {x.options.map(([o, name]) => <label key={o} className="check-line"><input type="checkbox" checked={on.includes(o)} onChange={(e) => set(x.key, x.options.map(([y]) => y).filter((y) => (y === o ? e.target.checked : on.includes(y))).join(","))} />{name}</label>)}
-        {help}
-      </fieldset>
-    );
-  }
-  return (
-    <label>{x.label}{x.kind === "number" && ` (${x.unit})`}{x.optional && " (optional)"}
-      {x.kind === "choice" ? <select value={v} onChange={(e) => set(x.key, e.target.value)}>{x.options.map(([o, name]) => <option key={o} value={o}>{name}</option>)}</select>
-        : <input value={v} inputMode={x.kind === "number" ? "decimal" : undefined} list={x.kind === "text" ? `list-${x.key}` : undefined} placeholder={x.kind === "text" ? `e.g. ${x.list[0]}` : undefined} onChange={(e) => set(x.key, e.target.value)} />}
-      {x.kind === "text" && <datalist id={`list-${x.key}`}>{x.list.map((o) => <option key={o} value={o} />)}</datalist>}
-      {help}
-    </label>
-  );
-}
 
 export default function PartsAdmin() {
   const { state } = useParts();
