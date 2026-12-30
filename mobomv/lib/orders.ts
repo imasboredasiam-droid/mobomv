@@ -2,16 +2,16 @@ import { addDoc, collection, collectionGroup, doc, getDoc, getDocs, query, serve
 import { auth, db } from "@/lib/firebase";
 import { notify } from "@/lib/notify";
 import { loadParts } from "@/lib/partsStore";
-import { CATS, get, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, fee, feeName, get, total, type Cat, type Sel } from "@/lib/parts";
 
 export const STATUSES = ["Submitted", "Reviewing", "Ordered", "Delivered", "Cancelled"] as const;
-export type Item = { cat: Cat; name: string; price: number; shop?: string };
+export type Item = { cat: Cat | "fee"; name: string; price: number; shop?: string }; // "fee" = building and testing
 export type Supply = { shop: string; price: number | null; delivery: string };
 export type Order = {
   id: string; userId: string; email: string; name: string; phone: string; note: string;
   items: Item[]; total: number; status: string;
   selections?: Record<string, string>; paid?: boolean;
-  supply?: Partial<Record<Cat, Supply>>;
+  supply?: Partial<Record<Item["cat"], Supply>>;
   createdAt?: { toDate(): Date };
 };
 export type CustomerBuild = { id: string; email: string; name: string; selections: Record<string, string>; totalMvr: number };
@@ -25,7 +25,9 @@ const newestFirst = (a: Order, b: Order) => (b.createdAt?.toDate().getTime() ?? 
 
 export async function submitOrder(sel: Sel, contact: { name: string; phone: string; note: string }) {
   const { db, user } = need();
-  const items = (Object.keys(CATS) as Cat[]).map((cat) => { const { n, p, shop } = get(sel, cat); return { cat, name: n, price: p, ...(shop && { shop }) }; });
+  const items: Item[] = (Object.keys(CATS) as Cat[]).map((cat) => { const { n, p, shop } = get(sel, cat); return { cat, name: n, price: p, ...(shop && { shop }) }; });
+  const extra = fee(sel);
+  if (extra) items.push({ cat: "fee", name: feeName(extra), price: extra });
   const sent = await addDoc(collection(db, "orders"), {
     userId: user.uid, email: user.email, ...contact, selections: sel, items,
     total: total(sel), status: "Submitted", createdAt: serverTimestamp(),

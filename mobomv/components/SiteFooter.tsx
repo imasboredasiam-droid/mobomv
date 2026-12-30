@@ -5,7 +5,7 @@ import RankingsLink from "./RankingsLink";
 // ---- Footer words: change these to edit the bottom of the page ----
 const PROMISE = ["Your build,", "our promise."];
 export const STORY = "Founded in Malé. Building for every island, no matter what.";
-const NOTE = "The parts and prices on this site are samples until shops list their own.";
+const NOTE = "Part prices are estimates. We confirm the final price with you before you pay.";
 const LINKS: { title: string; links: [string, string][] }[] = [
   { title: "Build", links: [["Open the builder", "/builder"], ["Improve my PC", "/improve"], ["Ready builds", "/#builds"], ["What it checks", "/#checks"]] },
   { title: "Shop", links: [["Browse the shop", "/shop"], ["Sell a part", "/shop?tab=sell"], ["For shops", "/#shops"]] },

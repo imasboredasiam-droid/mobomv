@@ -6,7 +6,7 @@ import Link from "next/link";
 import ReviewOrder from "./ReviewOrder";
 import { deleteBuild, getSavedBuilds, renameBuild, type SavedBuild } from "@/lib/builds";
 import { cancelOrder, getMyOrders, type Order } from "@/lib/orders";
-import { CATS, get, mvr, partPrice, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { CATS, fee, feeName, get, mvr, partPrice, toSel, total, type Cat, type Sel } from "@/lib/parts";
 
 import { useParts } from "@/lib/partsStore";
 import ChipLoader from "./ChipLoader";
@@ -65,6 +65,7 @@ export default function AccountBuilds({ section }: { section: "saved" | "sent" }
               <Row key={build.id} open={openId === build.id} onToggle={() => toggle(build.id)} title={build.name} sub={mvr(total(sel))}>
                 <View3D sel={sel} />
                 {cats.map((c) => <p className="acc-part" key={c}><span><small>{CATS[c].t}</small>{get(sel, c).n}{get(sel, c).shop && <small className="from-shop">From {get(sel, c).shop}</small>}</span><b>{partPrice(get(sel, c).n, get(sel, c).p)}</b></p>)}
+                {fee(sel) !== 0 && <p className="acc-part"><span>{feeName(fee(sel))}</span><b>{mvr(fee(sel))}</b></p>}
                 <div className="acc-actions">
                   <Link className="btn" href={`/builder?build=${build.id}`}>Edit</Link>
                   <button type="button" className="btn" onClick={() => {
@@ -97,6 +98,7 @@ export default function AccountBuilds({ section }: { section: "saved" | "sent" }
                 )}
                 <View3D sel={toSel(order.selections)} />
                 {order.items.map((item) => {
+                  if (item.cat === "fee") return <p className="acc-part" key="fee"><span>{item.name}</span><b>{mvr(item.price)}</b></p>;
                   const s = order.supply?.[item.cat];
                   return (
                     <p className="acc-part" key={item.cat}>

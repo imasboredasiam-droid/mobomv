@@ -34,15 +34,17 @@ function OrderEditor({ order }: { order: Order }) {
       <summary>{order.name} · {order.createdAt?.toDate().toLocaleDateString()} · {status} · {mvr(order.total)}</summary>
       <p>Phone: <a href={`tel:${order.phone}`}>{order.phone}</a><br />Email: {order.email}{order.note && <><br />Note: {order.note}</>}<br /><b>Case colour: {order.selections?.color === "white" ? "White" : "Black"}</b></p>
       {order.items.map((item) => {
-        const listed = CATS[item.cat]?.o.find((o) => o.n === item.name)?.p;
-        const s = supply[item.cat] ?? blank;
+        if (item.cat === "fee") return <p key="fee"><b>{item.name}: {mvr(item.price)}</b></p>;
+        const cat = item.cat;
+        const listed = CATS[cat]?.o.find((o) => o.n === item.name)?.p;
+        const s = supply[cat] ?? blank;
         return (
-          <fieldset key={item.cat} style={{ marginBottom: 10 }}>
-            <legend>{CATS[item.cat]?.t}: {item.name} ({partPrice(item.name, item.price)}){item.shop && `, from ${item.shop}`}</legend>
+          <fieldset key={cat} style={{ marginBottom: 10 }}>
+            <legend>{CATS[cat]?.t}: {item.name} ({partPrice(item.name, item.price)}){item.shop && `, from ${item.shop}`}</legend>
             {listed !== item.price && <p>Check this price. Current list price: {listed === undefined ? "not listed" : partPrice(item.name, listed)}</p>}
-            <label>Bought from<input value={s.shop} placeholder={item.shop} maxLength={60} onChange={(e) => set(item.cat, { shop: e.target.value })} /></label>
-            <label>Price (MVR)<input type="number" min={0} value={s.price ?? ""} onChange={(e) => set(item.cat, { price: e.target.value === "" ? null : Number(e.target.value) })} /></label>
-            <label>Delivery date<input type="date" value={s.delivery} onChange={(e) => set(item.cat, { delivery: e.target.value })} /></label>
+            <label>Bought from<input value={s.shop} placeholder={item.shop} maxLength={60} onChange={(e) => set(cat, { shop: e.target.value })} /></label>
+            <label>Price (MVR)<input type="number" min={0} value={s.price ?? ""} onChange={(e) => set(cat, { price: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+            <label>Delivery date<input type="date" value={s.delivery} onChange={(e) => set(cat, { delivery: e.target.value })} /></label>
           </fieldset>
         );
       })}

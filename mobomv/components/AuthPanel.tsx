@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
@@ -46,6 +47,9 @@ export default function AuthPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const router = useRouter(), [back, setBack] = useState(false); // back = they were building a PC (lib/keep.ts)
+  useEffect(() => setBack(new URLSearchParams(window.location.search).get("next") === "builder"), []);
+  useEffect(() => { if (user && back) router.replace("/builder?back=1"); }, [user, back, router]);
 
   useEffect(() => {
     if (!auth) return;
@@ -124,6 +128,8 @@ export default function AuthPanel() {
   }
 
   if (!ready) return <section className="card" style={{ maxWidth: 460 }}><p role="status">Loading your account…</p></section>;
+
+  if (user && back) return <section className="card" style={{ maxWidth: 460 }}><p role="status">Taking you back to your build…</p></section>;
 
   if (user) {
     return (

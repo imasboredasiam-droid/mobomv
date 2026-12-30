@@ -7,7 +7,7 @@ import { useParts } from "@/lib/partsStore";
 import { getPrebuilts, shownPrice, type Prebuilt } from "@/lib/prebuilts";
 
 // The parts shown on each card, in this order (the rest are on the builder page).
-const SHOW: Cat[] = ["cpu", "gpu", "ram", "board", "ssd", "case"];
+const SHOW: Cat[] = ["cpu", "gpu", "ram", "board", "ssd", "psu", "case"];
 
 export default function ReadyBuilds() {
   useParts(); // draw again when the parts list has loaded

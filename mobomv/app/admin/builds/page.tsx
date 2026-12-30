@@ -36,6 +36,8 @@ export default function ReadyBuildsAdmin() {
   const set = (k: keyof Omit<Form, "sel">) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const problems = check(form.sel).list.filter((x) => !x.ok);
   const autoTotal = total(form.sel);
+  const typed = Math.round(Number(form.price)) || 0;
+  const profit = (price: number, parts: number) => (price < parts ? `you lose ${mvr(parts - price)}` : `you keep ${mvr(price - parts)}`);
 
   function edit(b: Prebuilt) {
     setEditing(b.id);
@@ -97,6 +99,7 @@ export default function ReadyBuildsAdmin() {
                 )}
                 <label>Your price in MVR (optional)
                   <input inputMode="numeric" value={form.price} onChange={set("price")} placeholder={`Empty = parts added up (${mvr(autoTotal)})`} />
+                  {typed > 0 && <small className="field-help">The parts add up to {mvr(autoTotal)}, so {profit(typed, autoTotal)}.</small>}
                 </label>
                 <label>Order on the homepage (1 shows first)<input inputMode="numeric" value={form.order} onChange={set("order")} /></label>
                 <div className="row-actions">
@@ -111,7 +114,7 @@ export default function ReadyBuildsAdmin() {
               {builds.map((b) => (
                 <div key={b.id} className="subcard">
                   <b>{b.name}</b> {b.label && <span className="ready-tag">{b.label}</span>}
-                  <p>{mvr(shownPrice(b))} {b.price == null ? "(parts added up)" : `(your price; parts add up to ${mvr(total(b.selections))})`}</p>
+                  <p>{mvr(shownPrice(b))} {b.price == null ? "(parts added up)" : `(your price; parts add up to ${mvr(total(b.selections))}, so ${profit(b.price, total(b.selections))})`}</p>
                   <div className="row-actions">
                     <button className="btn" type="button" onClick={() => edit(b)}>Edit</button>
                     <Link className="btn" href={`/builder?ready=${encodeURIComponent(b.id)}`}>View in builder</Link>

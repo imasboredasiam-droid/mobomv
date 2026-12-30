@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CATS, DEFAULT_SEL, check, get, toSel, total, upgrades, type Cat, type Sel } from "../lib/parts.ts";
+import { atPrice, CATS, DEFAULT_SEL, check, fee, get, toSel, total, upgrades, type Cat, type Sel } from "../lib/parts.ts";
 
 const small: Sel = { cpu: "9800x3d", cooler: "aio240", board: "b650i", ram: "32", gpu: "5090", ssd: "sn7100", psu: "sf1000", case: "mini" };
 const failed = (change: Partial<Sel>, base = DEFAULT_SEL) => check({ ...base, ...change }).list.filter((x) => !x.ok).map((x) => x.title);
@@ -27,6 +27,17 @@ test("socket, memory and power", () => {
 test("old saved builds keep their price", () => {
   const old = toSel({ cpu: "9950x", board: "x870e", ram: "64", gpu: "5090a", psu: "1200", case: "large" });
   assert.equal(total(old), 8500 + 10800 + 6000 + 66700 + 4200 + 3800);
+});
+test("a ready-made build costs your price, and the fee stays when a part is swapped", () => {
+  const parts = total(DEFAULT_SEL), ready = atPrice(DEFAULT_SEL, parts + 1250);
+  assert.deepEqual([fee(ready), total(ready)], [1250, parts + 1250]);
+  assert.equal(total({ ...ready, gpu: "5080" }), total({ ...DEFAULT_SEL, gpu: "5080" }) + 1250);
+  assert.equal(total(toSel(JSON.parse(JSON.stringify(ready)))), parts + 1250); // saved, then opened again
+  assert.equal(total(atPrice(ready, parts + 900)), parts + 900); // never added twice
+  assert.equal(total(atPrice(DEFAULT_SEL, parts - 500)), parts - 500); // a deal below the parts
+  assert.equal(atPrice(DEFAULT_SEL, null), DEFAULT_SEL);
+  assert.equal(fee(atPrice({ ...DEFAULT_SEL, gpu: "gone" }, 20000)), 0); // the parts could not load
+  assert.equal(fee({ ...DEFAULT_SEL, fee: "abc" }), 0);
 });
 test("part ids are unique and defaults exist", () => {
   for (const [cat, { o }] of Object.entries(CATS)) {

@@ -319,6 +319,8 @@ form > .btn { margin-top: 4px; }
   .panel { display: block; border-left: 0; }
   .panel-parts { overflow: visible; }
   .summary { max-height: none; box-shadow: none; border: 2px solid var(--ink); border-radius: 14px; margin: 0 12px 16px; }
+  .panel.order-first { display: flex; flex-direction: column; }
+  .panel.order-first .summary { order: -1; margin: 16px 12px 0; }
 
   /* bottom button bar on phones */
   .site-header nav {

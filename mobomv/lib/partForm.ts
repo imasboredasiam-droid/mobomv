@@ -34,7 +34,7 @@ export const FIELDS: Record<Cat, Field[]> = {
   gpu: [
     { key: "len", label: "Length", kind: "number", min: 120, max: 450, unit: "mm" },
     { key: "sl", label: "Thickness", kind: "number", min: 1, max: 4.5, unit: "slots", help: "For example 2 or 2.5." },
-    { key: "w", label: "Power", kind: "number", min: 20, max: 800, unit: "watts" },
+    { key: "w", label: "Power", kind: "number", min: 20, max: 800, unit: "watts", help: "What the card itself uses, for example 300. Not the size of the power supply." },
     { key: "minPsu", label: "Power supply the maker recommends", kind: "number", min: 200, max: 2000, unit: "watts", optional: true, help: "Leave empty if you don't know it. The site works it out from the watts." },
     { key: "fans", label: "Fans on the front", kind: "choice", options: [["1", "1"], ["2", "2"], ["3", "3"]] },
   ],

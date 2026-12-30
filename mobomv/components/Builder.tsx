@@ -5,9 +5,10 @@ import { onAuthStateChanged } from "firebase/auth";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { getSavedBuilds, saveBuild, updateBuild, type SavedBuild } from "@/lib/builds";
+import { keepBuild, keptBuild, SIGN_IN } from "@/lib/keep";
 import { getPrebuilt } from "@/lib/prebuilts";
 import { getRankedOne } from "@/lib/rankings";
-import { CASE_COLORS, CATS, DEFAULT_SEL, check, get, mvr, onSale, partPrice, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
+import { atPrice, CASE_COLORS, CATS, DEFAULT_SEL, check, fee, feeName, get, mvr, onSale, partPrice, powerDraw, powerNeed, startSel, toSel, total, type Cat, type Sel } from "@/lib/parts";
 import { useParts } from "@/lib/partsStore";
 import { AlertIcon, CheckIcon } from "./Icons";
 import ReviewOrder from "./ReviewOrder";
@@ -22,6 +23,8 @@ export default function Builder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false); // a ready-made build is on its way
+  const [orderFirst, setOrderFirst] = useState(false); // phones: the price and the order button come before the parts
 
   // When the parts list has loaded, start with parts that are still sold. A build that was already changed is left alone.
   const { state } = useParts();
@@ -31,11 +34,20 @@ export default function Builder() {
   useEffect(() => {
     const ready = new URLSearchParams(window.location.search).get("ready");
     if (!ready) return;
+    setOpening(true); setOrderFirst(true);
     getPrebuilt(ready).then((b) => {
       if (!b) return setSaveMessage("That ready-made build was not found.");
-      setSel(b.selections);
+      setSel(atPrice(b.selections, b.price)); // the total is the same as on the homepage
       setSaveMessage(`Showing ${b.name}. Swap any part to make it yours.`);
-    }).catch(() => setSaveMessage("Could not load that build."));
+    }).catch(() => setSaveMessage("Could not load that build.")).finally(() => setOpening(false));
+  }, []);
+
+  // Back from signing in: the PC they were building is still here.
+  useEffect(() => {
+    const kept = new URLSearchParams(window.location.search).has("back") ? keptBuild() : null;
+    if (!kept) return;
+    setSel(kept); setOrderFirst(true);
+    setSaveMessage("You're signed in, and your build is still here.");
   }, []);
 
   // Opened from "Build one like this" on the rankings.
@@ -107,7 +119,7 @@ export default function Builder() {
         </div>
         <p className="stage-hint">Drag to rotate. Pinch or scroll to zoom.</p>
       </div>
-      <aside className="panel">
+      <aside className={"panel" + (orderFirst ? " order-first" : "")}>
         <div className="panel-parts">
           {problems > 0 && (
             <ul className="checks" aria-label="Problems to fix">
@@ -164,7 +176,8 @@ export default function Builder() {
         </div>
 
         <div className="summary">
-          <div className="total"><span>Total</span><span className="mono">{mvr(total(sel))}</span></div>
+          {fee(sel) !== 0 && <div className="power" style={{ marginBottom: 4 }}><span>{feeName(fee(sel))}</span><b>{mvr(fee(sel))}</b></div>}
+          <div className="total"><span>Total</span><span className="mono">{state === "loading" || opening ? "…" : mvr(total(sel))}</span></div>
           <div className="power"><span>Power draw (estimate)</span><b>~{draw}W · PSU {psu}W</b></div>
           <div className="power-bar" aria-hidden="true"><i className={psu < need ? "over" : ""} style={{ width: `${Math.min(100, Math.round((draw / psu) * 100))}%` }} /></div>
           <div className="summary-actions">
@@ -172,7 +185,7 @@ export default function Builder() {
             {userEmail ? (
               <button type="button" className="btn wide" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : editId ? "Save changes" : "Save this build"}</button>
             ) : authReady ? (
-              <Link href="/account" className="btn wide">Sign in to save this build</Link>
+              <Link href={SIGN_IN} className="btn wide" onClick={() => keepBuild(sel)}>Sign in to save this build</Link>
             ) : null}
           </div>
           {saveMessage && <p className="signed-in" role="status">{saveMessage}</p>}

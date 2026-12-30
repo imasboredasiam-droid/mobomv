@@ -18,7 +18,10 @@ export type Part = {
   lights?: boolean;                   // memory: false = no light bar in 3D
   hidden?: boolean;                   // taken off the list in Admin > Parts. Old builds can still show it
 };
-export type Sel = Record<Cat, string> & { color?: string };
+export type Sel = Record<Cat, string> & {
+  color?: string;
+  fee?: string; // MVR on top of the parts, for building and testing. Only in builds that started from a ready-made one
+};
 // Case colours people can pick. The case is drawn in this colour in 3D.
 export const CASE_COLORS = [{ id: "black", n: "Black" }, { id: "white", n: "White" }] as const;
 
@@ -132,7 +135,14 @@ export const powerDraw = (sel: Sel) => get(sel, "cpu").w! + get(sel, "gpu").w! +
 // Power supply to recommend: 20% spare, rounded up to 50W, never below the card maker's advice.
 export const powerNeed = (sel: Sel) => Math.max(get(sel, "gpu").minPsu ?? 0, Math.ceil((powerDraw(sel) * 1.2) / 50) * 50);
 
-export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, 0);
+/** What comes on top of the parts. Below 0 when your ready-made price is lower than the parts. */
+export const fee = (sel: Sel) => Math.round(Number(sel.fee)) || 0;
+export const feeName = (n: number) => (n > 0 ? "Building and testing" : "Ready-made discount");
+export const total = (sel: Sel) => (Object.keys(CATS) as Cat[]).reduce((s, c) => s + get(sel, c).p, fee(sel));
+/** A ready-made build at your own price: the difference with the parts becomes the fee.
+ *  Without a price, or when a part could not be loaded, only the parts count. */
+export const atPrice = (sel: Sel, price: number | null): Sel =>
+  price === null || !(Object.keys(CATS) as Cat[]).every((c) => find(sel, c)) ? sel : { ...sel, fee: String(price - total({ ...sel, fee: "0" })) };
 export const mvr = (n: number) => "MVR " + n.toLocaleString("en-US");
 const nothing = new Set([NOT_FOUND, ...Object.values(CATS).flatMap((x) => x.o.filter((o) => o.id === "none").map((o) => o.n))]);
 /** The price of one part. A real part that costs 0 comes with another part, so it says "Included". */
