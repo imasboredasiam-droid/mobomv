@@ -58,7 +58,7 @@ export function makeCase({ l, white, bad, psu, worn = {}, edge }: CaseOptions): 
   kit.span("satin", inn, [x0 + 2, floor, tray - 3], [x1 - (tower ? 20.2 : 2), lid, tray - (open ? 0.6 : 0)], 0); // it stops behind the wooden front
   const bx = l.board[0], by = l.board[1], bw = l.boardSize[0], bh = l.boardSize[1];
   if (open) { /* the photo has its own openings */ }
-  else if (by + 40 < lid) slot(kit, bx + 7, by + 23, bx + 121, by + 38, tray + 0.1, rim);
+  else if (by + 24 < lid) { const q = by + Math.min(23, lid - by - 18); slot(kit, bx + 7, q, bx + 121, q + 15, tray + 0.1, rim); }
   if (l.fans.side.length) {
     const f = l.fans.side, sx = f[0].at[0], top = f[0].at[1] + 69, low = f[f.length - 1].at[1] - 77;
     slot(kit, sx - 90, by - 113, sx - 80, by - 33, tray + 0.1, rim); slot(kit, sx - 90, by - 213, sx - 80, by - 123, tray + 0.1, rim);

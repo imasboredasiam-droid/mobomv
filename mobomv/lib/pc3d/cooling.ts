@@ -11,14 +11,15 @@ export type LiquidOptions = {
   start: number;          // top: its left end. front: its top end
   edge: number;           // top: its upper face. front: its outer face
   z: number;              // middle of the radiator
+  look?: string;          // how its fans look
   bad?: boolean;
 };
-const joined = (kit: Kit, spots: FanSpot[], bad?: boolean): Piece => {
-  const fans = makeFans(spots, bad), piece = kit.piece(fans.tick, [fans.group]);
+const joined = (kit: Kit, spots: FanSpot[], bad?: boolean, look?: string): Piece => {
+  const fans = makeFans(spots, bad, 0, look), piece = kit.piece(fans.tick, [fans.group]);
   return { ...piece, dispose() { piece.dispose(); fans.dispose(); } };
 };
 
-export function makeLiquid({ size, cpu, side, start, edge, z, bad }: LiquidOptions): Piece {
+export function makeLiquid({ size, cpu, side, start, edge, z, look, bad }: LiquidOptions): Piece {
   const kit = new Kit(bad), [cx, cy, cz] = cpu, n = Math.round(size / 120), long = size + 38, thick = 27, half = 60;
 
   // pump on the processor: white light frame around a black screen
@@ -52,7 +53,7 @@ export function makeLiquid({ size, cpu, side, start, edge, z, bad }: LiquidOptio
     ends.forEach((e) => { kit.add("metal", "#f6f6f8", rod(6.4, 9, 24).rotateY(Math.PI / 2), e); });
     hoses(kit, cx, cy, cz, y1 - 8, (i) => [[cx + 80, cy + 96 + (i ? -8 : 6), cz + 47 + i * 6], [(cx + x0) / 2 + 20, cy + 98 + (i ? -9 : 5), cz + 66 + i * 8], [x0 - 60, y1 - 26 + i * 4, z - 6 + i * 24], [ends[i][0] - 4, ends[i][1], ends[i][2]]]);
   }
-  return joined(kit, spots, bad);
+  return joined(kit, spots, bad, look);
 }
 
 /** Two hoses from the pump. They never go higher than top, so they stay under the fans and the roof. */
@@ -66,24 +67,25 @@ function hoses(kit: Kit, cx: number, cy: number, cz: number, top: number, rest: 
   });
 }
 
-/** Air cooler: two towers of metal fins with a fan in between. tall is in mm above the processor. */
-export function makeAir({ tall, cpu, bad }: { tall: number; cpu: V3; bad?: boolean }): Piece {
+/** Air cooler: two towers of metal fins with a fan in between, or one tower with a fan in front. tall is in mm above the processor. */
+export function makeAir({ tall, towers: many = 2, look, cpu, bad }: { tall: number; towers?: number; look?: string; cpu: V3; bad?: boolean }): Piece {
   if (tall < 80) return makeLow(tall, cpu, bad);
-  const kit = new Kit(bad), [cx, cy, cz] = cpu, low = 38, top = tall - 4, big = tall > 160, H = big ? 140 : 122, thin = big ? 42 : 36, gap = 27;
+  const one = many === 1, kit = new Kit(bad), [cx, cy, cz] = cpu, low = 38, top = tall - 4, big = tall > 160, H = big ? 140 : 122, thin = one ? 46 : big ? 42 : 36, gap = 27;
   kit.box("metal", "#a9aaae", [46, 46, 14], [cx, cy, cz + 12], 1.5); kit.box("satin", "#2b2b2e", [86, 12, 5], [cx, cy, cz + 18], 1);
-  const towers = [cx - gap / 2 - thin / 2 - 1, cx + gap / 2 + thin / 2 + 1];
+  const towers = one ? [cx - 6] : [cx - gap / 2 - thin / 2 - 1, cx + gap / 2 + thin / 2 + 1];
   for (const x of towers) {
     const count = Math.floor((top - low) / 3);
     for (let i = 0; i < count; i++) { const o: P2[] = cutRect(-thin / 2, -H / 2, thin / 2, H / 2, [7, 7, 7, 7]); kit.add("metal", i % 2 ? "#5e6065" : "#6c6e73", slab(o, 0.7, 0), [x, cy, cz + low + i * 3]); }
     kit.add("satin", "#1b1b1e", slab(cutRect(-thin / 2, -H / 2, thin / 2, H / 2, [7, 7, 7, 7]), 4, 1), [x, cy, cz + top]);
   }
-  for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { // copper pipes, bent up into each tower
-    const y = cy + (i - 2) * (H / 6.4), x = d < 0 ? towers[0] : towers[1];
+  for (const d of [-1, 1]) for (let i = 0; i < (one ? 4 : 5); i++) { // copper pipes, bent up into each tower
+    const y = one ? cy + (i - 1.5) * (H / 5.2) : cy + (i - 2) * (H / 6.4), x = one ? towers[0] + d * 12 : d < 0 ? towers[0] : towers[1];
     kit.add("metal", "#c98a63", tube([[cx, cy + (i - 2) * 8.5, cz + 12], [cx + d * 16, cy + (i - 2) * 9, cz + 13], [x - d * 4, y, cz + 24], [x, y, cz + 42], [x, y, cz + top + 2]], 3, 18, 7)); kit.add("metal", "#d9a27d", rod(3, 6, 12, 1.2), [x, y, cz + top + 6]);
   }
-  const plate = towers[1]; kit.text("MOBOMV", 9.5, WHITE, [plate, cy, cz + top + 4.3], [0, 0, -Math.PI / 2]); kit.box("glow", "#f0202c", [2, 60, 0.4], [towers[0], cy, cz + top + 4.2], 0);
+  const plate = towers[one ? 0 : 1]; kit.text("MOBOMV", 9.5, WHITE, [plate, cy, cz + top + 4.3], [0, 0, -Math.PI / 2]); if (!one) kit.box("glow", "#f0202c", [2, 60, 0.4], [towers[0], cy, cz + top + 4.2], 0);
   const z = cz + low + 60;
-  return joined(kit, [{ at: [cx + gap / 2 - 1, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }, { at: [towers[1] + thin / 2 + 26, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }], bad);
+  if (one) return joined(kit, [{ at: [plate + thin / 2 + 26, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }], bad, look);
+  return joined(kit, [{ at: [cx + gap / 2 - 1, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }, { at: [towers[1] + thin / 2 + 26, cy, Math.min(z, cz + top - 58)], turn: [0, Math.PI / 2, 0] }], bad, look);
 }
 
 /** Low cooler for small cases: one block of fins with a fan on top that blows down. */

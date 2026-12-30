@@ -61,10 +61,10 @@ type Part = { geo: THREE.BufferGeometry; mat: THREE.Material; spins?: boolean; s
 const caseFan: Record<string, Part[]> = {};
 const cardFans = new Map<number, Part[]>();
 
-// The 120 mm fan used all around the case: white blades, black frame, red ring. Or black blades with a light ring, like most fans that come with a case.
+// The 120 mm fan used all around the case: white blades, black frame, red ring. Or black blades with a light ring ("black") or without any light ("plain"), like most fans that come with a case.
 function caseFanParts(look = "mobo"): Part[] {
   if (caseFan[look]) return caseFan[look];
-  const black = look === "black";
+  const plain = look === "plain", black = look === "black" || plain;
   const body: THREE.BufferGeometry[] = [], metal: THREE.BufferGeometry[] = [], frame = "#212123";
   const plate = roundRect(119, 119, 7, 2);
   body.push(paint(slab(plate, 4, 0.7, [[0, 0, 56]], 40).translate(0, 0, -4), frame), paint(slab(plate, 4, 0, [[0, 0, 56]], 26).translate(0, 0, -25), frame));
@@ -76,13 +76,13 @@ function caseFanParts(look = "mobo"): Part[] {
   }
   for (let i = 0; i < 4; i++) body.push(paint(chamferBox(38, 5, 3, 0).translate(37, 0, -22.5).rotateZ(0.5 + (i * Math.PI) / 2), "#1a1a1c"));
   body.push(paint(rod(21, 3, 18).translate(0, 0, -22.5), "#1a1a1c"));
-  const ring = [paint(new THREE.RingGeometry(black ? 50.5 : 55.4, 57.9, 60).translate(0, 0, 0.12), black ? "#dfe3ea" : RED), paint(new THREE.CylinderGeometry(55.5, 55.5, 2.2, 60, 1, true).rotateX(Math.PI / 2).translate(0, 0, -1), black ? "#c9ced8" : "#b3040f")];
+  const ring = [paint(new THREE.RingGeometry(black ? 50.5 : 55.4, 57.9, 60).translate(0, 0, 0.12), plain ? "#19191b" : black ? "#dfe3ea" : RED), paint(new THREE.CylinderGeometry(55.5, 55.5, 2.2, 60, 1, true).rotateX(Math.PI / 2).translate(0, 0, -1), plain ? "#141416" : black ? "#c9ced8" : "#b3040f")];
   const white = new THREE.Color(black ? "#3a3a3e" : "#d9d9db"), dim = new THREE.Color(black ? "#111113" : "#8d8d92"), pink = new THREE.Color(black ? "#4b4c52" : "#f0b9bb");
   const blades = bladeShape({ count: black ? 9 : 11, r0: 18, r1: black ? 50 : 54.2, front: -3, back: -16, sweep: 0.72, cover: 0.99,
     shade: (t, s, c) => { c.copy(dim).lerp(white, Math.min(1, 0.25 + t * 1.5) * Math.min(1, 0.45 + s * 1.2)).lerp(pink, Math.max(0, t - 0.55) * 0.9 * (1 - s)); } });
   const hub = new THREE.LatheGeometry([[20, -17], [20, -3.2], [18.2, -1.6], [0.01, -1.6]].map(([x, y]) => new THREE.Vector2(x, y)), 28).rotateX(Math.PI / 2);
   return (caseFan[look] = [
-    { geo: mergeGeometries(body)!, mat: MATS.satin }, { geo: mergeGeometries(metal)!, mat: MATS.metal }, { geo: mergeGeometries(ring)!, mat: MATS.glow, soft: true },
+    { geo: mergeGeometries(body)!, mat: MATS.satin }, { geo: mergeGeometries(metal)!, mat: MATS.metal }, { geo: mergeGeometries(ring)!, mat: plain ? MATS.satin : MATS.glow, soft: true },
     { geo: blades.main, mat: black ? greyMat : bladeMat, spins: true }, { geo: paint(hub, "#202022"), mat: MATS.satin, spins: true },
     ...(black ? [] : [{ geo: new THREE.PlaneGeometry(33, 33).translate(0, 0, -1.45), mat: hubLabel(), spins: true, soft: true }]),
   ]);

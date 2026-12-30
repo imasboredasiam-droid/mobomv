@@ -20,6 +20,7 @@ const PSU_SIZES: [string, string][] = [["ATX", "ATX (normal size)"], ["SFX", "SF
 const DDR: [string, string][] = [["DDR5", "DDR5"], ["DDR4", "DDR4"]];
 const RADS = [120, 240, 280, 360];
 const SOCKETS = ["AM5", "AM4", "LGA1851", "LGA1700", "LGA1200", "LGA1151"];
+const fanLook: Field = { key: "fanLook", label: "Look of the fans", kind: "choice", options: [["mobo", "White with a red ring"], ["black", "Black with a light ring"], ["plain", "Plain black"]] };
 const socket: Field = { key: "sock", label: "Socket", kind: "text", list: SOCKETS, help: "The processor and motherboard must have the same one." };
 
 export const FIELDS: Record<Cat, Field[]> = {
@@ -27,10 +28,13 @@ export const FIELDS: Record<Cat, Field[]> = {
   cooler: [
     { key: "kind", label: "Type", kind: "choice", options: [["air", "Air cooler"], ["liquid", "Liquid cooler (AIO)"]] },
     { key: "tall", label: "Height", kind: "number", min: 25, max: 190, unit: "mm", when: (f) => f.kind !== "liquid" },
+    { key: "towers", label: "Towers", kind: "choice", options: [["2", "Two towers"], ["1", "One tower"]], when: (f) => f.kind !== "liquid", help: "How many blocks of metal fins it has. Slim coolers have one." },
     { key: "rad", label: "Radiator size", kind: "choice", options: RADS.map((r) => [String(r), `${r} mm`]), when: (f) => f.kind === "liquid" },
+    fanLook,
   ],
   board: [socket, { key: "ram", label: "Memory type", kind: "choice", options: DDR }, { key: "ff", label: "Size", kind: "choice", options: BOARD_SIZES }],
-  ram: [{ key: "type", label: "Memory type", kind: "choice", options: DDR }, { key: "lights", label: "RGB lights", kind: "choice", options: [["yes", "Yes"], ["no", "No"]] }],
+  ram: [{ key: "type", label: "Memory type", kind: "choice", options: DDR }, { key: "lights", label: "RGB lights", kind: "choice", options: [["yes", "Yes"], ["no", "No"]] },
+    { key: "sticks", label: "Sticks", kind: "choice", options: [["auto", "Fill every slot"], ["1", "1"], ["2", "2"], ["4", "4"]], help: "How many are in the box. A 2x8GB kit has 2." }],
   gpu: [
     { key: "len", label: "Length", kind: "number", min: 120, max: 450, unit: "mm" },
     { key: "sl", label: "Thickness", kind: "number", min: 1, max: 4.5, unit: "slots", help: "For example 2 or 2.5." },
@@ -48,7 +52,7 @@ export const FIELDS: Record<Cat, Field[]> = {
     { key: "deep", label: "Case depth", kind: "number", min: 250, max: 700, unit: "mm", optional: true, help: "Front to back. Makes the 3D case the real size." },
     { key: "wide", label: "Case width", kind: "number", min: 150, max: 400, unit: "mm", optional: true },
     { key: "inFans", label: "Fans in the front (Tower)", kind: "choice", options: [["auto", "As many as fit"], ["0", "None"], ["1", "1"], ["2", "2"], ["3", "3"]] },
-    { key: "fanLook", label: "Look of the fans", kind: "choice", options: [["mobo", "White with a red ring"], ["black", "Black with a light ring"]] },
+    fanLook,
     { key: "edge", label: "Border on the glass", kind: "choice", options: [["thin", "Thin line"], ["black", "Wide black border"]] },
     { key: "max", label: "Longest graphics card", kind: "number", min: 150, max: 600, unit: "mm" },
     { key: "slots", label: "Thickest graphics card", kind: "number", min: 1, max: 10, unit: "slots", help: "Usually the number of card slots at the back." },
@@ -126,12 +130,12 @@ export function toPart(c: Cat, id: string, f: Form): { part: Part; error?: undef
       out[x.key] = picked;
     }
   }
-  if (c === "cooler") { delete out.kind; if (out.rad) out.rad = Number(out.rad); }
-  if (c === "ram") { if (out.lights === "no") out.lights = false; else delete out.lights; }
+  if (c === "cooler") { delete out.kind; if (out.rad) out.rad = Number(out.rad); if (out.towers === "1") out.towers = 1; else delete out.towers; }
+  if (out.fanLook === "mobo") delete out.fanLook;
+  if (c === "ram") { if (out.lights === "no") out.lights = false; else delete out.lights; if (out.sticks === "auto") delete out.sticks; else out.sticks = Number(out.sticks); }
   if (c === "gpu") out.fans = Number(out.fans);
   if (c === "case") {
     if (out.inFans === "auto") delete out.inFans; else out.inFans = Number(out.inFans);
-    if (out.fanLook === "mobo") delete out.fanLook;
     if (out.edge === "thin") delete out.edge;
     if (out.look === "small" && String(out.ffs) !== "ITX") return { error: "The small box only holds mini-ITX boards. Untick the other sizes, or choose the Tower shape." };
     const rads: Record<number, number> = {}, max = out.max as number;

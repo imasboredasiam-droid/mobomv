@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { boardShape, type BoardShape, type BoardSpots, type Rect } from "./layout.ts";
+import { boardShape, filled, type BoardShape, type BoardSpots, type Rect } from "./layout.ts";
 import { Kit, MARK_RATIO, RED, STEEL, WHITE, chamferBox, cutRect, drawMark, drawText, rod, slab, tube, whenFontReady, type P2, type Piece, type V3 } from "./kit";
 import { lit } from "./light";
 
@@ -173,19 +173,19 @@ export function makeBoard({ ff, socket, ram, cooler, ssd, bad }: BoardOptions): 
 }
 
 /** Memory sticks. Lights go white, red, white, red. */
-export function makeMemory({ ff, lights, spots, bad }: { ff: string; lights: boolean; spots?: BoardSpots; bad?: boolean }): Piece {
+export function makeMemory({ ff, lights, sticks, spots, bad }: { ff: string; lights: boolean; sticks?: number; spots?: BoardSpots; bad?: boolean }): Piece {
   const b = boardShape(ff, spots), kit = new Kit(bad); kit.deep = (_x, _y, z) => (z > 46 ? 1 : 0.35 + 0.65 * Math.max(0, z / 46));
-  const { u, pitch, n, top, bottom } = b.ram, len = bottom - top, mid = -(top + bottom) / 2;
-  for (let i = 0; i < n; i++) {
-    const x = u + i * pitch;
+  const { u, pitch, n, top, bottom } = b.ram, len = bottom - top, mid = -(top + bottom) / 2, used = filled(n, sticks);
+  used.forEach((slot, i) => {
+    const x = u + slot * pitch;
     kit.box("satin", "#2b2b2e", [6.6, len, 41], [x, mid, 27.5], 0.9); kit.box("satin", "#202022", [7.3, len, 3], [x, mid, 47.6], 0.8);
     const bar = roundBar(6.2, len, 6.5);
     if (lights) kit.add("glow", i % 2 ? RED : WHITE, bar, [x, mid, 48.5]); else kit.add("satin", "#3a3a3d", bar, [x, mid, 48.5]);
     // grey plates and the name on the side: [distance from the top, height above the board]
     const y = (d: number) => -(top + d);
     for (const o of [[[5, 44], [5, 13], [28, 13], [47, 44]], [[56, 44], [73, 13], [125, 13], [125, 44]]]) kit.add("metal", "#7d7f84", slab(o.map(([d, z]) => [-z, y(d)] as P2), 0.5, 0.15).rotateY(Math.PI / 2), [x + 3.3, 0, 0]);
-    if (i === n - 1) kit.text("MOBOMV", 7.2, WHITE, [x + 4, y(94), 28], [0, Math.PI / 2, Math.PI / 2]);
-  }
+    if (i === used.length - 1) kit.text("MOBOMV", 7.2, WHITE, [x + 4, y(94), 28], [0, Math.PI / 2, Math.PI / 2]);
+  });
   return kit.piece();
 }
 function roundBar(w: number, len: number, d: number) { const g = chamferBox(w, len, d, 1.6); return g.translate(0, 0, d / 2 - 1); }

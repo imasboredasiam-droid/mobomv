@@ -84,6 +84,12 @@ test("any allowed case, card, board and cooler is drawn inside the case", () => 
 });
 test("every question has a sensible start", () => { for (const c of cats) for (const x of FIELDS[c]) assert.ok(x.key in emptyForm(c)); });
 
+test("the look of a cooler and memory is kept, and the standard look is not saved", () => {
+  const air = make("cooler", { kind: "air", tall: "148", towers: "1", fanLook: "plain" }), aio = make("cooler", { kind: "liquid", rad: "240", towers: "1", fanLook: "black" }), kit = make("ram", { type: "DDR5", lights: "no", sticks: "2" });
+  assert.deepEqual([air.towers, air.fanLook, aio.towers, aio.fanLook, kit.sticks, kit.lights], [1, "plain", undefined, "black", 2, false]);
+  for (const [c, p] of [["cooler", air], ["cooler", aio], ["ram", kit]] as [Cat, Part][]) { assert.deepEqual(toPart(c, p.id, toForm(c, p)).part, p); assert.deepEqual(readPart(`${c}-${p.id}`, p)!.part, p); }
+  for (const p of [make("cooler", { kind: "air", tall: "148" }), make("ram", { type: "DDR5" })]) for (const k of ["towers", "fanLook", "sticks"]) assert.ok(!(k in p), k);
+});
 test("a case keeps its real size and fans, and old cases stay the same", () => {
   const f = { ...emptyForm("case"), n: "Tower", p: "1585", look: "tower", mm: "480", deep: "410", wide: "210", inFans: "1", fanLook: "black", edge: "black", max: "315", slots: "7", coolMax: "163" };
   const { part } = toPart("case", "z", f);

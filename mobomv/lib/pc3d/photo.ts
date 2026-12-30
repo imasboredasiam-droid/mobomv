@@ -43,10 +43,10 @@ export function cutPhoto(geo: THREE.BufferGeometry, w: number, h: number) {
   return geo;
 }
 
-export type PhotoCardOptions = { len: number; slots: number; name: string; stand: number; photo: PartPhoto; bad?: boolean };
+export type PhotoCardOptions = { len: number; slots: number; name: string; stand: number; free?: number; photo: PartPhoto; bad?: boolean };
 export const photoCardHeight = (len: number, ratio: number) => Math.min(172, Math.max(96, len / ratio));
 
-export function makePhotoCard({ len, slots, name, stand, photo, bad }: PhotoCardOptions): Piece {
+export function makePhotoCard({ len, slots, name, stand, free, photo, bad }: PhotoCardOptions): Piece {
   const kit = new Kit(bad), L = len, H = photoCardHeight(len, photo.ratio), T = Math.max(36, slots * 20), side = photo.tones?.side ?? "#232325", skin = photoSkin(photo.img, bad), y0 = H / 2;
   const o = photo.outline?.length ? photo.outline : [0.01, 0, 0.99, 0, 1, 0.02, 1, 0.98, 0.99, 1, 0.01, 1, 0, 0.98, 0, 0.02], edge: P2[] = [];
   for (let i = 0; i < o.length; i += 2) edge.push([o[i] * L, -o[i + 1] * H]);
@@ -56,8 +56,8 @@ export function makePhotoCard({ len, slots, name, stand, photo, bad }: PhotoCard
   // thin lines along the top, like the fins of a cooler, and the card's name
   for (let z = 12; z < T - 24; z += 3.4) kit.span("matte", "#0c0c0d", [L * 0.05, y0 - 0.4, z], [L * 0.95, y0 + 0.12, z + 1.1], 0);
   const cap = Math.min(8, (L * 0.8) / (name.length * 0.95)); kit.text(name.toUpperCase(), cap, WHITE, [L * 0.04, y0 + 0.4, T - 13], [-Math.PI / 2, 0, 0], 0.06, "left");
-  const plug = cardPlug({ len, slots, fans: 3 }); kit.span("matte", "#1b1b1d", [plug[0] - 13, y0 - 6, plug[2] - 7], [plug[0] + 13, Math.max(plug[1], y0 + 6), plug[2] + 7], 0.8);
-  if (stand > 0) for (const x of [L * 0.07, L * 0.39]) kit.span("satin", "#1c1c1e", [x - 7, -72 - stand, 12], [x + 7, -H / 2 + 6, 17], 0.6);
+  const plug = cardPlug({ len, slots, fans: 3, free }, H); kit.span("matte", "#1b1b1d", [plug[0] - 13, y0 - 6, plug[2] - 7], [plug[0] + 13, plug[1], plug[2] + 7], 0.8);
+  if (72 + stand > H / 2 + 1) for (const x of [L * 0.07, L * 0.39]) kit.span("satin", "#1c1c1e", [x - 7, -72 - stand, 12], [x + 7, -H / 2 + 6, 17], 0.6);
 
   const extra: THREE.Object3D[] = [], drop: { dispose(): void }[] = [skin], blades: THREE.Mesh[] = [];
   const front = cutPhoto(new THREE.ShapeGeometry(new THREE.Shape(edge.map(([x, y]) => new THREE.Vector2(x, y)))), L, H), face = new THREE.Mesh(front, skin.mat);

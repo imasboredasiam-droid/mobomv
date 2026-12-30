@@ -29,7 +29,7 @@ const TOP: Record<string, Top> = { name: "name", "price group tag": "label", tag
 const ANYWHERE = ["price group tag", "short note", "your price", "order on the homepage", "case colour", "case color"]; // these are about the whole build, also when they come after the parts
 const COMMON: Record<string, string> = { name: "n", price: "p", shop: "shop", "short line": "s" };
 const UNUSED = ["link", "links", "url", "source", "sources"]; // customers can read the parts list, so links to shops are not kept
-const LOOKS = ["lights", "fans", "look", "inFans", "fanLook", "edge"]; // these only change how a part looks in 3D
+const LOOKS = ["lights", "fans", "look", "inFans", "fanLook", "edge", "towers", "sticks"]; // these only change how a part looks in 3D
 
 /** Lower case, without signs and without what is between brackets, so small differences in the text don't matter. */
 const words = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9.]+/g, " ").trim();

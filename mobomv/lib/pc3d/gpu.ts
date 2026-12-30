@@ -5,11 +5,14 @@ import { makeFans } from "./fans";
 // Graphics cards. The card stands up with its fans towards the glass, like in the MoboMV video.
 // x = 0 is the end with the video ports, y = 0 is the middle, z = 0 is the back plate.
 
-export type CardOptions = { len: number; slots: number; fans: number; stand: number; bad?: boolean };
+export type CardOptions = { len: number; slots: number; fans: number; stand: number; free?: number; bad?: boolean };
 export const cardSize = ({ len, slots }: { len: number; slots: number }) => ({ L: len - 7, H: 145, T: Math.max(36, slots * 20) });
 
-/** Top of the power plug, so the cable knows where to go. */
-export const cardPlug = ({ len, slots, fans }: { len: number; slots: number; fans: number }): V3 => { const { L, T } = cardSize({ len, slots }); return [(fans === 3 ? 0.668 : 0.6) * L, 84, Math.min(27, T * 0.4)]; };
+/** Top of the power plug, so the cable knows where to go. free: how far along the card the space next to the cooler starts. high: the height of a card with a photo. */
+export const cardPlug = ({ len, slots, fans, free = 0 }: { len: number; slots: number; fans: number; free?: number }, high = 0): V3 => {
+  const { L, T } = cardSize({ len, slots });
+  return [Math.max((high || fans === 3 ? 0.668 : 0.6) * L, Math.min(free, L - (high ? 14 : 42))), high ? high / 2 + 11 : 84, Math.min(27, T * 0.4)];
+};
 
 /** Where the fans sit and how big their holes are. */
 export function cardFanSpots(L: number, fans: number) {
@@ -18,7 +21,7 @@ export function cardFanSpots(L: number, fans: number) {
   return Array.from({ length: n }, (_, i) => ({ x: n === 1 ? first : first + ((last - first) * i) / (n - 1), r }));
 }
 
-export function makeCard({ len, slots, fans, stand, bad }: CardOptions): Piece {
+export function makeCard({ len, slots, fans, stand, free, bad }: CardOptions): Piece {
   const kit = new Kit(bad), { L, T } = cardSize({ len, slots }), k = L / 351, spots = cardFanSpots(L, fans);
   const deep = Math.min(30, T * 0.55), front = T;
   const a = (fans === 3 ? 0.392 : 0.36) * L, b = (fans === 3 ? 0.672 : 0.6) * L; // the lower part of the top edge
@@ -59,7 +62,7 @@ export function makeCard({ len, slots, fans, stand, bad }: CardOptions): Piece {
   const up: V3 = [-Math.PI / 2, 0, 0];
   kit.text("MOBOMV", 13 * Math.min(1, T / 60), WHITE, [14 * k, 72.8, front - 22 * Math.min(1, T / 70)], up, 0.1, "left"); kit.box("glow", RED, [112 * k, 0.5, 1.6], [66 * k, 72.8, front - 5.5], 0);
   kit.text(`${len} MM`, 8 * Math.min(1, T / 60), "#d9d9dc", [L - 38, 72.8, front - 18 * Math.min(1, T / 70)], up, 0.1, "right");
-  const plug = cardPlug({ len, slots, fans }); kit.span("matte", "#1b1b1d", [plug[0] - 13, 62, plug[2] - 7], [plug[0] + 13, plug[1], plug[2] + 7], 0.8); // power plug
+  const plug = cardPlug({ len, slots, fans, free }); kit.span("matte", "#1b1b1d", [plug[0] - 13, 62, plug[2] - 7], [plug[0] + 13, plug[1], plug[2] + 7], 0.8); // power plug
   if (stand > 0) for (const x of [L * 0.07, L * 0.39]) { kit.span("satin", "#1c1c1e", [x - 7, -72 - stand, 12], [x + 7, -68, 17], 0.6); }
 
   const blades = makeFans(spots.map((s) => ({ at: [s.x, 0, front - 2] as V3 })), bad, spots[0].r), piece = kit.piece(blades.tick, [blades.group]);

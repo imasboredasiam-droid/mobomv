@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CATS, DEFAULT_SEL, check, get, type Cat, type Sel } from "../lib/parts.ts";
-import { boardShape, layout } from "../lib/pc3d/layout.ts";
+import { airReach, boardShape, filled, layout } from "../lib/pc3d/layout.ts";
 
 const build = (change: Partial<Sel>): Sel => ({ ...DEFAULT_SEL, ...change });
 const every = function* () { // all combinations that change the 3D layout
@@ -36,6 +36,21 @@ test("a board that fits stays inside the case", () => {
     const l = layout(sel);
     assert.ok(l.board[0] + l.boardSize[0] <= l.x1 && l.board[1] - l.boardSize[1] >= l.floor, JSON.stringify(sel));
   }
+});
+test("the graphics card stays out of a tall cooler, also on a small board in a small tower", () => {
+  const timber = { ...get(build({ case: "mid" }), "case"), id: "timber", h: 3.849, ffs: ["mATX", "ITX"], deep: 370, wide: 220, max: 320, coolMax: 175 };
+  CATS.case.o.push(timber);
+  try {
+    for (const c of ["mid", "large", "timber"]) for (const b of ["x870e", "b650m"]) for (const cooler of ["pa120", "d15g2"]) for (const cardH of [146, 116]) {
+      if (c === "timber" && b === "x870e") continue; // too big for this case
+      const sel = build({ case: c, board: b, cooler }), l = layout(sel, undefined, undefined, cardH), { half } = airReach(get(sel, "cooler").tall!);
+      assert.ok(l.card[1] + cardH / 2 <= l.cpu[1] - half + 10, `${c} ${b} ${cooler} ${cardH}`);
+      assert.ok(l.card[1] - cardH / 2 >= (l.kind === "tower" ? l.shroud : l.floor + 25) && l.board[1] <= l.lid - 28 && l.board[1] - l.boardSize[1] >= l.shroud, `${c} ${b} ${cooler} ${cardH}`);
+    }
+  } finally { CATS.case.o.pop(); }
+});
+test("memory sticks go in the right slots", () => {
+  assert.deepEqual([filled(4), filled(4, 4), filled(4, 2), filled(4, 1), filled(2, 1), filled(2, 2), filled(2, 4)], [[0, 1, 2, 3], [0, 1, 2, 3], [1, 3], [1], [1], [0, 1], [0, 1]]);
 });
 test("a board photo moves the cooler and the memory", () => {
   const spots = { cpu: [0.4, 0.2, 0.6, 0.4], ram: [0.7, 0.1, 0.8, 0.5] }, b = boardShape("ATX", spots);

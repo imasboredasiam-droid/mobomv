@@ -118,6 +118,15 @@ test("a part you already have is used again, and its changes are shown", () => {
   const short = readBuild("GPU: colorful rtx-4060").parts.gpu!;
   assert.deepEqual([short.id, short.form.n, missing(short)], ["mine", "Colorful RTX 4060", []]);
 });
+test("the text can say how the cooler, fans and memory look, and old text still works", () => {
+  const first = readBuild(TEXT); save(first);
+  const text = TEXT.replace("Height: 148 mm", "Height: 148 mm\nTowers: One tower\nLook of the fans: Plain black").replace("RGB lights: No", "RGB lights: No\nSticks: 2").replace("Black with a light ring", "Plain black");
+  const p = readBuild(text); assert.deepEqual(problems(p), []); assert.deepEqual(p.skipped, []);
+  assert.deepEqual(toSave(p).map(({ cat }) => cat).sort(), ["case", "cooler", "ram"]);
+  assert.deepEqual(changes(p.parts.cooler!), ["Towers: Two towers → One tower", "Look of the fans: White with a red ring → Plain black"]);
+  assert.deepEqual(changes(p.parts.ram!), ["Sticks: Fill every slot → 2"]); assert.deepEqual(changes(p.parts.case!), ["Look of the fans: Black with a light ring → Plain black"]);
+  applyParts(Object.fromEntries([...toSave(first), ...toSave(p)].map(({ cat, part }) => [partKey(cat, part.id), part]))); assert.deepEqual(toSave(readBuild(text)), []);
+});
 test("a simple table is read, and the sizes are asked for", () => {
   const p = readBuild(`3,190
 Part\tPick\tShop\tMVR

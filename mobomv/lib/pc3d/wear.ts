@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Cat, Part } from "../parts.ts";
 import { Kit, slab, type P2, type Piece, type V3 } from "./kit";
-import { boardShape, type BoardSpots, type Layout } from "./layout.ts";
+import { boardShape, filled, type BoardSpots, type Layout } from "./layout.ts";
 import { cutPhoto, photoSkin, type PartPhoto } from "./photo";
 
 // Photos on the smaller parts: processor, cooler, memory, storage, power supply and case.
@@ -90,14 +90,14 @@ export function makeCoolerFoot({ cpu: [x, y, z], high, bad }: { cpu: V3; high: n
 }
 
 /** Memory sticks with the photo on their side. */
-export function makePhotoMemory({ ff, lights, spots, photo, bad }: { ff: string; lights: boolean; spots?: BoardSpots; photo: PartPhoto; bad?: boolean }): Piece {
+export function makePhotoMemory({ ff, lights, sticks, spots, photo, bad }: { ff: string; lights: boolean; sticks?: number; spots?: BoardSpots; photo: PartPhoto; bad?: boolean }): Piece {
   const { u, pitch, n, top, bottom } = boardShape(ff, spots).ram, len = bottom - top, mid = -(top + bottom) / 2, high = Math.min(52, Math.max(24, len / photo.ratio)), low = 6, thick = Math.min(6, pitch * 0.62);
   const group = new THREE.Group(), all: Piece[] = [], bars = new Kit(bad);
-  for (let i = 0; i < n; i++) {
-    const x = u + i * pitch, p = makePlate({ w: len, h: high, deep: thick, at: [x - thick / 2, mid, low + high / 2], turn: [0, Math.PI / 2, Math.PI / 2], photo, bad });
+  filled(n, sticks).forEach((slot, i) => {
+    const x = u + slot * pitch, p = makePlate({ w: len, h: high, deep: thick, at: [x - thick / 2, mid, low + high / 2], turn: [0, Math.PI / 2, Math.PI / 2], photo, bad });
     all.push(p); group.add(p.group);
     if (lights) bars.box("glow", i % 2 ? "#e20613" : "#ffffff", [thick, len - 2, 2.4], [x, mid, low + high + 1.1], 0.6);
-  }
+  });
   if (lights) { const b = bars.piece(); all.push(b); group.add(b.group); }
   return { group, dispose: () => all.forEach((p) => p.dispose()) };
 }

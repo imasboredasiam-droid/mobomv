@@ -68,7 +68,20 @@ export function boardShape(ff: string, spots?: BoardSpots): BoardShape {
   };
 }
 
-export function layout(sel: Sel, spots?: BoardSpots, side?: CaseSpots): Layout {
+/** The memory slots that get a stick. Two sticks go in the second and fourth slot, like the maker of the board says. */
+export function filled(slots: number, sticks = slots): number[] {
+  const all = Array.from({ length: slots }, (_, i) => i);
+  return sticks >= slots ? all : sticks === 2 ? all.filter((i) => i % 2) : all.slice(1, 1 + sticks);
+}
+
+/** How far an air cooler reaches from the middle of the processor: up and down, and to the front with its fan. */
+export function airReach(tall: number, towers = 2, photo = false) {
+  const half = tall < 80 ? 52 : tall > 160 ? 73 : 64;
+  return { half, front: tall < 80 || photo ? half : towers === 1 ? 44 : tall > 160 ? 83 : 77 };
+}
+
+/** cardH: how high the graphics card is drawn. A card with a photo has the height in its photo. */
+export function layout(sel: Sel, spots?: BoardSpots, side?: CaseSpots, cardH = 146): Layout {
   const c = get(sel, "case"), b = get(sel, "board"), l = get(sel, "cooler"), u = get(sel, "psu");
   const kind = c.look ?? (c.ffs?.length === 1 ? "small" : "tower"), ff = BOARDS[b.ff!] ? b.ff! : "ATX", { w, h } = BOARDS[ff];
   const show = kind === "show", tower = kind === "tower";
@@ -81,10 +94,16 @@ export function layout(sel: Sel, spots?: BoardSpots, side?: CaseSpots): Layout {
   const shroud = seen ? Math.max(floor + 20, Math.min(lid - bigH - 14, y1 - seen.cover[1] * H)) : tower ? floor + 88 : floor, frontRad = tower && l.rad === 360;
 
   const innerX1 = seen ? x0 + Math.min(1, Math.max((bigW + 50) / D, seen.inside[2])) * D : x1;
-  const top = seen ? Math.min(lid - 12, Math.max(lid - 50, shroud + bigH + 6)) : show ? lid - 98 : tower ? lid - 80 : lid - 82, board: V3 = [x0 + 11.5, top, tray + 5.5];
-  const [su, sv] = boardShape(ff, spots).socket, cpu: V3 = [board[0] + su, top - sv, board[2]];
-  const floorFans = tower ? 0 : Math.floor((D - 6) / 121.5), under = tower ? shroud : floor + 25;
-  const cardY = Math.max(top - 240, under + 14 + 72.5), card: V3 = [x0 + 18, cardY, tray + 64];
+  const [su, sv] = boardShape(ff, spots).socket, floorFans = tower ? 0 : Math.floor((D - 6) / 121.5), under = tower ? shroud : floor + 25;
+  let top = seen ? Math.min(lid - 12, Math.max(lid - 50, shroud + bigH + 6)) : show ? lid - 98 : tower ? lid - 80 : lid - 82, cardY = Math.max(top - 240, under + 14 + 72.5);
+  // The card stands in front of the board, so on a small board it can end up inside a tall air cooler, or cover the pump of a liquid one.
+  // Then the card moves down. For an air cooler the board also moves up, into the space that is kept free for a radiator.
+  const tall = l.tall ?? 0, reach = sv + (l.rad ? 40 : airReach(tall).half); // how far the cooler comes down from the top of the board
+  if ((tall > 58 || (l.rad && tower)) && cardY + cardH / 2 > top - reach + 5) {
+    cardY = under + 6 + cardH / 2;
+    if (!l.rad) top = Math.max(top, Math.min(lid - (seen ? 12 : 28), cardY + cardH / 2 + 14 + reach)); // 14: the card's power plug
+  }
+  const board: V3 = [x0 + 11.5, top, tray + 5.5], cpu: V3 = [board[0] + su, top - sv, board[2]], card: V3 = [x0 + 18, cardY, tray + 64];
   const sideX = x1 - 104, sideRoom = show && sideX - 60 > board[0] + 244 + 20;
 
   const fans: Layout["fans"] = { side: [], floor: [], rear: [], front: [] };
@@ -99,7 +118,7 @@ export function layout(sel: Sel, spots?: BoardSpots, side?: CaseSpots): Layout {
     : show ? [x1 - 14 - psuSize[0] / 2, lid - 30 - psuSize[1] / 2, back + 5 + psuSize[2] / 2] : [x0 + 30 + psuSize[0] / 2, floor + psuSize[2] / 2, tray + 92];
 
   return {
-    kind, ff, x0, x1, y0, y1, lid, floor, shroud, tray, glass, back, board, boardSize: [w, h], cpu, rear, card, stand: Math.max(0, cardY - 72 - under),
+    kind, ff, x0, x1, y0, y1, lid, floor, shroud, tray, glass, back, board, boardSize: [w, h], cpu, rear, card, stand: cardY - 72 - under,
     rad: frontRad ? { side: "front", start: lid - 6, edge: seen ? innerX1 - 2 : x1 - 21, z: tray + 92 } : { side: "top", start: show ? x0 + 21.5 : Math.max(x0 + 21.5, -((l.rad ?? 240) + 38) / 2), edge: lid - 10, z: tray + 92 },
     psu: { at: psu, visible: kind === "small" }, fans,
     ...(seen && { open: { x0: x0 + Math.min(0.12, Math.max(0, seen.inside[0])) * D, x1: innerX1, pane: [x0 + seen.pane[0] * D, y1 - seen.pane[1] * H, x0 + seen.pane[2] * D, y1 - seen.pane[3] * H] as Rect } }),
